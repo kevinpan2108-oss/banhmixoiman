@@ -24,3 +24,10 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - **Độ thân thiết** mở giá sỉ, ưu tiên hàng và hợp đồng giữ giá 3 đến 5 ngày (thiếu số lượng tối thiểu sẽ bị phạt).
 - **Dự báo** khách, tỷ lệ bánh mì/xôi và món bán chạy từ lịch sử 3 đến 5 ngày, khách quen và cấp quán. Chỉ hiện khoảng ước tính.
 - **Chuẩn bị nhập hàng**: tồn kho, số món làm được, nguyên liệu thiếu và số lượng gợi ý theo dự báo.
+
+## Hạn dùng và kho lạnh (mới)
+- Mỗi lần nhập là một **lô** riêng (số lượng, giá vốn, ngày nhập, hạn). Món làm ra dùng lô cũ trước (FIFO).
+- Mỗi nguyên liệu có hạn riêng. Hàng hết hạn bị loại sau khi đóng cửa, không hỏng giữa lúc bán, và được tính vào chi phí và lợi nhuận cuối ngày.
+- **Kho lạnh**: mỗi cấp thêm sức chứa và kéo dài hạn dùng 15% (tối đa 60%).
+- **Nhập khẩn cấp**: đang bán chịu thêm 15% phí, trước giờ mở cửa và sau khi đóng cửa mua giá thường. Hiển thị giá gốc, phí và tổng.
+- Save cũ tự chuyển thành các lô hàng, không mất tiền hay tiến trình.

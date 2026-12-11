@@ -280,6 +280,12 @@ svg{display:block}
 .supcard .tile{width:52px;height:52px}
 .supcard .tile svg{width:46px;height:46px}
 .mini.pk i{background:#e8344e}
+.evcard.feecard{border-color:#d9534f;background:linear-gradient(#ffe9e5,#ffd2cb)}
+.evcard.warncard{border-color:var(--warn);background:#fff0d2}
+.rs.lot{font-size:11px;color:var(--ink2)}
+.rs.lot.warn{color:#b86e00;font-weight:800}
+.rs.lot.bad{color:#c0392b;font-weight:800}
+.ing.exp::after{content:'⏳';position:absolute;left:2px;top:0;font-size:12px}
 .rt .tag:not(.good):not(.bad):not(.warn){background:var(--paper2);color:var(--ink)}
 
 /* ---------- Thông báo & hiệu ứng ---------- */
@@ -463,7 +469,7 @@ const UPS={
   bm:{n:'Quầy Bánh Mì',e:'🥖',max:5,desc:'+8% giá bán bánh mì mỗi cấp',cost:[150000,300000,600000,1200000,2400000]},
   xoi:{n:'Quầy Xôi',e:'🍚',max:5,desc:'+8% giá bán xôi mỗi cấp',cost:[150000,300000,600000,1200000,2400000]},
   seats:{n:'Ghế chờ',e:'🪑',max:2,desc:'+1 chỗ cho khách chờ',cost:[150000,400000]},
-  fridge:{n:'Kho lạnh',e:'🧊',max:4,desc:'+20 sức chứa mỗi loại nguyên liệu',cost:[100000,200000,400000,800000]}
+  fridge:{n:'Kho lạnh',e:'🧊',max:4,desc:'+20 sức chứa và +15% hạn dùng mỗi cấp (tối đa +60%)',cost:[100000,200000,400000,800000]}
 };
 const STAFF={
   bm:{n:'Chị Hai',role:'Phụ quầy bánh mì',e:'👩‍🍳'},
@@ -543,6 +549,11 @@ const SUP_DISC=[0,.05,.08,.11];
 const SUP_PERK={2:'Mở giá sỉ giảm 5% và hợp đồng giữ giá 3 ngày',3:'Giá sỉ giảm 8%, ưu tiên hàng (nguồn nhiều hơn 50%, không thiếu khi khan hiếm), thêm 1 lượt trả giá mỗi ngày',4:'Giá sỉ giảm 11% và hợp đồng giữ giá 5 ngày'};
 const bulkDisc=q=>q>=40?.08:q>=20?.04:0;
 const sup=id=>SUPS.find(s=>s.id===id);
+
+/* ----- Lô hàng, hạn dùng, phí nhập khẩn cấp ----- */
+const SHELF={banh:2,pate:6,thit:5,cha:5,trung:4,dualeo:3,duachua:8,heo:3,xiumai:3,tuong:12,xoitrang:3,dauxanh:3,xoigac:3,lapxuong:8,ruoc:8,hanhphi:6,mohanh:5,ga:3,dua:4,phong:10,duong:30};
+const FEE=.15;
+const shelfFor=(i,fr)=>Math.max(SHELF[i],Math.round(SHELF[i]*(1+.15*fr)));
 
 /* ----- Lời thoại ----- */
 const L_ARR=['Cho con {m} nha Bà Tuyền!','{m} một phần nha Bà!','Bà Tuyền ơi, lấy giùm {m}!','Cho em {m} đi bà!','Lấy {m} nha bà ơi!'];
@@ -657,11 +668,12 @@ function faceSVG(L,mood){
 
 /* =====================  TRẠNG THÁI  ===================== */
 function freshState(){
-  const s={v:1,day:1,money:120000,xp:0,lv:1,rating:3.5,stock:{},avg:{},market:{},owned:{},reg:{},walk:{},dem:{},mprev:{},mhist:{},event:null,rumorEv:null,sup:{},supUsed:{},supTry:{},contracts:[],dh:[],
+  const s={v:1,day:1,money:120000,xp:0,lv:1,rating:3.5,stock:{},lots:{},avg:{},market:{},owned:{},reg:{},walk:{},dem:{},mprev:{},mhist:{},event:null,rumorEv:null,sup:{},supUsed:{},supTry:{},contracts:[],dh:[],
     up:{bm:0,xoi:0,seats:0,fridge:0},staff:{bm:0,xoi:0},decor:{},quests:[],qid:1,hist:[],
     life:{served:0,earned:0,days:0},settings:{sound:true,hints:true,music:false},seenTut:false};
-  Object.keys(ING).forEach(i=>{s.stock[i]=0;s.avg[i]=ING[i].c;s.market[i]=1;s.walk[i]=1;s.dem[i]=0;s.mprev[i]=1;s.mhist[i]=[1]});
+  Object.keys(ING).forEach(i=>{s.stock[i]=0;s.avg[i]=ING[i].c;s.market[i]=1;s.walk[i]=1;s.dem[i]=0;s.mprev[i]=1;s.mhist[i]=[1];s.lots[i]=[]});
   START_DISHES.forEach(d=>{s.owned[d]=1;DISHES[d].ing.forEach(i=>s.stock[i]=8)});
+  Object.keys(ING).forEach(i=>{if(s.stock[i]>0)s.lots[i]=[{q:s.stock[i],c:ING[i].c,d:1,e:1+shelfFor(i,0)}]});
   return s;
 }
 function load(){
@@ -675,6 +687,13 @@ function load(){
         ['stock','avg','market','up','staff','decor','settings','life','walk','dem','mprev','sup','supUsed','supTry'].forEach(k=>{s[k]=Object.assign({},f[k],o[k]||{})});
         s.mhist=Object.assign({},f.mhist,o.mhist||{});Object.keys(ING).forEach(i=>{if(!Array.isArray(s.mhist[i])||!s.mhist[i].length)s.mhist[i]=[s.market[i]]});
         if(!Array.isArray(s.contracts))s.contracts=[];if(!Array.isArray(s.dh))s.dh=[];
+        /* chuyển save cũ: mỗi nguyên liệu tồn thành 1 lô với đủ hạn dùng, không mất hàng */
+        s.lots={};
+        Object.keys(ING).forEach(i=>{
+          const L=o.lots&&Array.isArray(o.lots[i])?o.lots[i].filter(x=>x&&x.q>0&&isFinite(x.e)):null;
+          if(L){s.lots[i]=L.map(x=>({q:Math.round(x.q),c:Math.round(x.c)||ING[i].c,d:x.d|0,e:x.e|0}));s.stock[i]=s.lots[i].reduce((a,x)=>a+x.q,0)}
+          else{const q=Math.max(0,Math.round(s.stock[i]||0));s.stock[i]=q;s.lots[i]=q>0?[{q,c:Math.round(s.avg[i]||ING[i].c),d:s.day,e:s.day+shelfFor(i,s.up.fridge)}]:[]}
+        });
         s.owned=Object.assign({},o.owned||{});
         s.reg=Object.assign({},o.reg||{});
         START_DISHES.forEach(d=>s.owned[d]=1);
@@ -687,8 +706,8 @@ function load(){
   return f;
 }
 let S=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const newStats=()=>({arr:0,ord:{},penalty:0,ctEnd:[],fc:null,rev:0,tips:0,cogs:0,buy:0,served:0,cust:0,left:0,regV:0,byDish:{},wages:0,loan:0,lvUps:[],regUps:[],profit:0,day:0});
+function save(){try{fixAllLots()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const newStats=()=>({waste:0,wasteQty:0,wasteBy:{},fee:0,arr:0,ord:{},penalty:0,ctEnd:[],fc:null,rev:0,tips:0,cogs:0,buy:0,served:0,cust:0,left:0,regV:0,byDish:{},wages:0,loan:0,lvUps:[],regUps:[],profit:0,day:0});
 const R={phase:'prep',t:DAY_LEN,closeT:0,spawnT:1,customers:[],cid:0,stall:'bm',trays:{bm:[],xoi:[]},cooks:{bm:null,xoi:null},
   modal:null,streak:0,shopTab:'dish',D:newStats(),sum:null,confirmReset:false,regToday:{},ready:{bm:null,xoi:null},dm:S.money,bubbles:0,khoTab:'mk',sup:{id:null,ing:null,qty:10,deal:null,offer:null,msg:null,mk:''}};
 
@@ -792,12 +811,12 @@ function supBuy(){
   const left=supSupplyLeft(s,i),room=capacity()-S.stock[i];
   let dealOk=r.deal&&r.deal.ing===i&&r.deal.qty===q;
   let unit=dealOk?r.deal.unit:quote(s,i,q,0);
-  let k=Math.min(q,left,room,Math.floor(S.money/unit));
+  const fr=feeRate();let pu=Math.round(unit*(1+fr));
+  let k=Math.min(q,left,room,Math.floor(S.money/pu));
   if(k<=0){toast(left<=0?'Thương lái hết hàng hôm nay':room<=0?'Kho đã đầy':'Không đủ tiền','bad');snd('nope');return}
   if(k<s.min){toast('Không đủ chỗ/tiền để mua tối thiểu '+s.min+' phần','bad');return}
-  if(k!==q){dealOk=false;unit=quote(s,i,k,0)}
-  S.avg[i]=(S.avg[i]*S.stock[i]+unit*k)/(S.stock[i]+k);
-  S.stock[i]+=k;S.money-=unit*k;R.D.buy+=unit*k;ev('buy',{n:k});
+  if(k!==q){dealOk=false;unit=quote(s,i,k,0);pu=Math.round(unit*(1+fr));while(k>0&&pu*k>S.money)k--;if(k<=0||k<s.min){toast('Không đủ tiền để mua','bad');return}}
+  addLot(i,k,pu);S.money-=pu*k;R.D.buy+=pu*k;R.D.fee+=(pu-unit)*k;ev('buy',{n:k});
   S.dem[i]=Math.min(.15,(S.dem[i]||0)+k*.002);
   const key=s.id+':'+i;S.supUsed[key]=(S.supUsed[key]||0)+k;
   const ct=contractFor(s.id,i);if(ct)ct.bought+=k;
@@ -805,7 +824,7 @@ function supBuy(){
   st.deals++;st.aff+=k>=30?2:1;
   const after=supLv(st.aff);
   r.deal=null;r.offer=null;
-  r.msg={k:'good',t:'Đã mua '+k+' '+ING[i].n+' với giá '+fmt(unit)+'/phần, tổng '+fmt(unit*k)+'.'};
+  r.msg={k:'good',t:'Đã mua '+k+' '+ING[i].n+': giá gốc '+fmt(unit*k)+(fr?' + phí khẩn cấp '+fmt((pu-unit)*k)+' = '+fmt(pu*k):' = '+fmt(unit*k))+'.'};
   if(after>before){
     r.msg.t+=' '+s.n+' giờ '+SUP_LVN[after].toLowerCase()+' với bạn: '+SUP_PERK[after]+'.';
     snd('lvl');
@@ -831,6 +850,76 @@ function bestSource(i,qty){
     if(u<best.u)best={n:s.n,u,sid:s.id};
   });
   return best;
+}
+
+
+const shelf=i=>shelfFor(i,S.up.fridge);
+const feeRate=()=>(R.phase==='open'||R.phase==='closing')?FEE:0;
+const withFee=p=>Math.round(p*(1+feeRate()));
+const unitNow=i=>withFee(buyPrice(i));
+const daysLeft=x=>x.e-S.day;
+function recalcAvg(i){
+  const L=S.lots[i]||[],q=L.reduce((a,x)=>a+x.q,0);
+  if(q>0)S.avg[i]=L.reduce((a,x)=>a+x.q*x.c,0)/q;
+}
+/* đối chiếu lô với tồn kho (tồn kho là chuẩn nếu bị chỉnh tay) */
+function fixLot(i){
+  const L=S.lots[i]||(S.lots[i]=[]);
+  const sum=L.reduce((a,x)=>a+x.q,0),st=Math.max(0,Math.round(S.stock[i]||0));
+  if(sum<st)L.push({q:st-sum,c:Math.round(S.avg[i]||ING[i].c),d:S.day,e:S.day+shelf(i)});
+  else if(sum>st){let ex=sum-st;for(let k=L.length-1;k>=0&&ex>0;k--){const t=Math.min(L[k].q,ex);L[k].q-=t;ex-=t}S.lots[i]=L.filter(x=>x.q>0)}
+  S.stock[i]=st;
+}
+const fixAllLots=()=>Object.keys(ING).forEach(fixLot);
+function addLot(i,k,unit){
+  fixLot(i);
+  S.lots[i].push({q:k,c:unit,d:S.day,e:S.day+shelf(i)});
+  S.stock[i]+=k;recalcAvg(i);
+}
+/* lấy 1 phần từ lô cũ nhất (FIFO), trả về giá vốn của phần đó */
+function takeOne(i){
+  fixLot(i);
+  const L=S.lots[i];
+  if(!L.length)return Math.round(S.avg[i]||ING[i].c);
+  const x=L[0],c=x.c;x.q--;if(x.q<=0)L.shift();
+  S.stock[i]=Math.max(0,S.stock[i]-1);recalcAvg(i);
+  return c;
+}
+const minDl=i=>{const L=S.lots[i]||[];return L.length?Math.min.apply(null,L.map(daysLeft)):99};
+/* tồn dùng được cho ngày kế tiếp (trừ lô sẽ hỏng cuối ngày nay khi đang bán) */
+function usable(i){
+  const L=S.lots[i]||[];
+  if(R.phase==='open'||R.phase==='closing')return L.filter(x=>x.e>S.day+1).reduce((a,x)=>a+x.q,0);
+  return S.stock[i];
+}
+function expiring(maxDl){
+  const out=[];
+  Object.keys(ING).forEach(i=>{
+    let q=0,v=0;(S.lots[i]||[]).forEach(x=>{if(daysLeft(x)<=maxDl){q+=x.q;v+=x.q*x.c}});
+    if(q>0)out.push({i,q,v});
+  });
+  return out;
+}
+/* cuối ngày: loại bỏ hàng hết hạn, trả về thống kê */
+function spoilLots(D){
+  fixAllLots();
+  Object.keys(ING).forEach(i=>{
+    const keep=[];let q=0,v=0;
+    (S.lots[i]||[]).forEach(x=>{if(x.e<=S.day+1){q+=x.q;v+=x.q*x.c}else keep.push(x)});
+    if(q>0){S.lots[i]=keep;S.stock[i]-=q;recalcAvg(i);D.waste+=v;D.wasteQty+=q;D.wasteBy[i]={q,v}}
+  });
+}
+function lotLines(i,max){
+  const L=S.lots[i]||[];
+  return L.slice(0,max).map(x=>{const dl=daysLeft(x);
+    return '<div class="rs lot'+(dl<=1?' bad':dl<=2?' warn':'')+'">'+x.q+' phần · còn '+dl+' ngày · vốn '+fmt(x.c)+' · nhập N'+x.d+(dl<=1?' · hỏng cuối ngày':dl<=2?' · sắp hỏng':'')+'</div>'}).join('')+
+    (L.length>max?'<div class="rs">+'+(L.length-max)+' lô khác</div>':'');
+}
+const feeBanner=()=>feeRate()?'<div class="evcard feecard"><b>⚡ Đang bán: phí nhập khẩn cấp +'+Math.round(FEE*100)+'%</b><br>Giá hiện bên dưới đã gồm phí. Mua trước giờ mở cửa hoặc sau khi đóng cửa để có giá thường.</div>':'';
+function warnExpiring(){
+  const e=expiring(1);if(!e.length)return '';
+  const v=e.reduce((a,x)=>a+x.v,0);
+  return '<div class="evcard warncard"><b>⚠️ Hàng sẽ hỏng cuối ngày nay</b><br>'+e.map(x=>ING[x.i].e+' '+x.q+' '+ING[x.i].n.toLowerCase()).join(', ')+'. Ước tính mất '+fmt(v)+'.<br><span style="color:var(--ink2)">Hàng hết hạn chỉ bị loại sau khi đóng cửa, không hỏng giữa lúc bán.</span></div>';
 }
 
 /* ----- Dự báo ----- */
@@ -1181,7 +1270,7 @@ function updTabs(){
   });
 }
 function consume(dishId){
-  DISHES[dishId].ing.forEach(i=>{S.stock[i]=Math.max(0,S.stock[i]-1);R.D.cogs+=S.avg[i]});
+  DISHES[dishId].ing.forEach(i=>{R.D.cogs+=takeOne(i)});
 }
 function regBond(c,f){
   const r=c.reg,st=S.reg[r.id],before=affLv(st.aff);
@@ -1317,7 +1406,7 @@ function staffTick(dt){
 /* =====================  VÒNG LẶP NGÀY  ===================== */
 function startDay(){
   if(R.phase!=='prep')return;
-  R.phase='open';R.t=DAY_LEN;R.spawnT=1;R.closeT=0;R.streak=0;R.regToday={};
+  fixAllLots();R.phase='open';R.t=DAY_LEN;R.spawnT=1;R.closeT=0;R.streak=0;R.regToday={};
   snd('open');toast('Ngày '+S.day+': Mở cửa!','good');renderPrep();updHUD();
 }
 function step(dt){
@@ -1346,9 +1435,10 @@ function step(dt){
 }
 function endDay(){
   const D=R.D;D.day=S.day;
+  spoilLots(D);
   let wages=0;['bm','xoi'].forEach(st=>{if(S.staff[st])wages+=wage(S.staff[st])});
   S.money-=Math.min(S.money,wages);D.wages=wages;
-  D.profit=D.rev+D.tips-D.cogs-wages;D.rating=S.rating;
+  D.profit=D.rev+D.tips-D.cogs-D.waste-wages;D.rating=S.rating;
   S.hist.push({d:S.day,p:D.profit});if(S.hist.length>7)S.hist.shift();
   S.life.days++;S.life.earned+=D.rev+D.tips;
   const can=Object.keys(DISHES).some(id=>S.owned[id]&&canMake(id));
@@ -1432,7 +1522,7 @@ function refreshGrid(newIng){
   $$('.ing',el.grid).forEach(b=>{
     const i=b.dataset.i,q=S.stock[i];
     $('.qty',b).textContent=q;
-    b.classList.toggle('sel',t.includes(i));b.classList.toggle('out',q<=0);b.classList.toggle('low',q>0&&q<=3);
+    b.classList.toggle('sel',t.includes(i));b.classList.toggle('out',q<=0);b.classList.toggle('low',q>0&&q<=3);b.classList.toggle('exp',q>0&&minDl(i)<=1);
   });
   renderPlate(newIng);
 }
@@ -1469,6 +1559,7 @@ function renderPrep(){
     (lastP!==null?'<p>Hôm qua lãi <b class="'+(lastP>=0?'pos':'neg')+'">'+fmt(lastP)+'</b></p>':'<p>Chào mừng đến quán Bà Tuyền!</p>')+
     (low.length?'<p class="warn">Sắp hết: '+low.slice(0,5).map(i=>ING[i].n).join(', ')+(low.length>5?'…':'')+'</p>':'<p>Kho đủ hàng, sẵn sàng bán.</p>')+
     (!anyMake?'<p class="warn">Chưa đủ nguyên liệu làm món nào! Hãy vào Kho nhập hàng.</p>':'')+
+    (function(){const e=expiring(1);return e.length?'<p class="warn">⏳ Sắp hỏng: '+e.slice(0,4).map(x=>x.q+' '+ING[x.i].n.toLowerCase()).join(', ')+(e.length>4?'…':'')+'</p>':''})()+
     (S.event?'<p>'+EVENTS[S.event].e+' <b>'+EVENTS[S.event].n+'</b>: '+EVENTS[S.event].d+'</p>':'')+
     (function(){const f=curFc();return '<p>Dự kiến hôm nay: <b>'+f.arr.lo+'–'+f.arr.hi+'</b> khách (ước tính)</p>'})()+
     '<div class="two"><button class="b" data-a="gokho">📦 Nhập hàng</button><button class="b" data-a="gofc">📊 Dự báo</button></div><div class="two"><button class="b" data-a="goshop">🏪 Cửa hàng</button></div>'+
@@ -1488,6 +1579,7 @@ function refreshAll(){
 function openModal(m){$('#toast').className='';R.modal=m;R.confirmReset=false;el.ov.hidden=false;renderModal();el.shBody.scrollTop=0}
 function closeModal(){
   if(R.modal==='summary'&&R.phase==='summary'){nextDay();return}
+  if(R.phase==='summary'&&R.modal){openModal('summary');return}
   R.modal=null;el.ov.hidden=true;refreshAll();
 }
 function renderModal(){
@@ -1499,7 +1591,7 @@ function renderModal(){
     case 'menu':title='Thực đơn';body=menuHTML();break;
     case 'pause':title='Tạm dừng';body=pauseHTML();foot='<button class="b green wide" data-a="close">Tiếp tục chơi</button>';break;
     case 'tut':title='Cách chơi';body=tutHTML();foot='<button class="b green wide" data-a="tutok">Bắt đầu bán hàng</button>';closable=false;break;
-    case 'summary':title='Kết thúc ngày '+R.sum.day;body=summaryHTML();foot='<button class="b green wide" data-a="next">Sang ngày '+S.day+'</button>';closable=false;break;
+    case 'summary':title='Kết thúc ngày '+R.sum.day;body=summaryHTML();foot='<div class="stack" style="width:100%"><button class="b wide" data-a="gokho">📦 Nhập hàng cho ngày mai (giá thường)</button><button class="b green wide" data-a="next">Sang ngày '+S.day+'</button></div>';closable=false;break;
   }
   el.shTitle.textContent=title;el.shBody.innerHTML=body;el.shFoot.innerHTML=foot;
   $('#shClose').style.display=closable?'':'none';
@@ -1515,27 +1607,29 @@ function trendOf(i){
 function mkHTML(){
   const cap=capacity();let quick=0;
   const ev1=S.event&&EVENTS[S.event],ru=S.rumorEv&&EVENTS[S.rumorEv];
-  let top='<div class="evcard'+(ev1?'':' calm')+'">'+(ev1?'<b>'+ev1.e+' Hôm nay: '+ev1.n+'</b><br>'+ev1.d:'<b>Chợ hôm nay bình thường</b><br>Giá nhích lên xuống theo cung cầu.')+
+  let top=feeBanner()+warnExpiring()+'<div class="evcard'+(ev1?'':' calm')+'">'+(ev1?'<b>'+ev1.e+' Hôm nay: '+ev1.n+'</b><br>'+ev1.d:'<b>Chợ hôm nay bình thường</b><br>Giá nhích lên xuống theo cung cầu.')+
     (ru?'<br><span style="color:var(--ink2)">Tin đồn ngày mai: '+ru.e+' '+ru.n.toLowerCase()+' (chưa chắc đúng).</span>':'')+'</div>';
+  const fr=feeRate();
   const groups=['bm','xoi'].map(st=>{
     const ids=visibleIng(st);
     return '<div class="hd">'+(st==='bm'?'Quầy bánh mì':'Quầy xôi')+'</div>'+ids.map(i=>{
-      const p=buyPrice(i),q=S.stock[i],m=S.market[i],y=histPrice(i,S.mprev[i]||1);
-      if(q<12)quick+=(12-q)*p;
+      const p=buyPrice(i),pu=withFee(p),q=S.stock[i],y=histPrice(i,S.mprev[i]||1);
+      if(q<12)quick+=(12-q)*pu;
       const t=trendOf(i);
       const hist=(S.mhist[i]||[1]);
       const col=t[0]==='up'?'#c0392b':t[0]==='dn'?'#2e8b57':'#8a7a66';
-      const full=q>=cap,poor=S.money<p;
+      const full=q>=cap,poor=S.money<pu;
       return '<div class="row wrapb"><div class="tile">'+ING[i].e+'</div><div class="rb"><div class="rt">'+ING[i].n+' <em class="tr '+t[0]+'">'+t[1]+'</em></div>'+
-        '<div class="rs">Nay <b>'+fmt(p)+'</b> · Qua '+fmt(y)+' · Kho <b>'+q+'</b>/'+cap+'</div>'+
+        '<div class="rs">'+(fr?'Gốc '+fmt(p)+' + phí '+fmt(pu-p)+' = <b>'+fmt(pu)+'</b>':'Nay <b>'+fmt(p)+'</b>')+' · Qua '+fmt(y)+' · Kho <b>'+q+'</b>/'+cap+'</div>'+
+        lotLines(i,2)+
         '<div class="rs">'+spark(hist,col)+' <span>giá '+hist.length+' ngày</span></div></div>'+
         '<div class="btns h"><button class="b sm" data-a="buy" data-i="'+i+'" data-n="5"'+(full||poor?' disabled':'')+'>+5</button>'+
         '<button class="b sm" data-a="buy" data-i="'+i+'" data-n="10"'+(full||poor?' disabled':'')+'>+10</button>'+
         '<button class="b sm" data-a="buy" data-i="'+i+'" data-n="max"'+(full||poor?' disabled':'')+'>Đầy</button></div></div>';
     }).join('');
   }).join('');
-  return top+'<button class="b green wide" style="margin-bottom:6px" data-a="quick"'+(quick<=0||S.money<=0?' disabled':'')+'>Nhập nhanh: đủ 12 phần mỗi loại ('+fmt(quick)+')</button>'+
-    '<p class="note">Mua nhiều ở chợ lẻ sẽ đẩy giá ngày mai lên một chút. Thương lái quen thường rẻ hơn.</p>'+groups;
+  return top+'<button class="b green wide" style="margin-bottom:6px" data-a="quick"'+(quick<=0||S.money<=0?' disabled':'')+'>Nhập nhanh đủ 12 phần ('+fmt(quick)+(fr?' gồm phí':'')+')</button>'+
+    '<p class="note">Mua nhiều ở chợ lẻ sẽ đẩy giá ngày mai lên một chút. Thương lái quen thường rẻ hơn. Kho lạnh cấp '+S.up.fridge+': hạn dùng dài hơn '+Math.round(S.up.fridge*15)+'%.</p>'+groups;
 }
 function supListHTML(){
   return '<p class="note">Thương lái quen bán rẻ hơn chợ lẻ khi bạn thân hơn. Mỗi lần mua, độ thân thiết tăng.</p>'+SUPS.map(s=>{
@@ -1551,7 +1645,7 @@ function supListHTML(){
 }
 function supSuggest(i){
   const fc=curFc(),nd=fc.need[i];
-  return Math.max(5,Math.min(capacity()-S.stock[i],Math.ceil(((nd?nd.hi:10)-S.stock[i])/5)*5));
+  return Math.max(5,Math.min(capacity()-S.stock[i],Math.ceil(((nd?nd.hi:10)-usable(i))/5)*5));
 }
 function supDetailHTML(){
   const r=R.sup,s=sup(r.id),lv=supLevel(s.id),st=supState(s.id);
@@ -1564,7 +1658,7 @@ function supDetailHTML(){
   const ct=contractFor(s.id,i);
   const unit=dealOk?r.deal.unit:quote(s,i,q,0);
   const e=S.event&&EVENTS[S.event],scarce=e&&e.short&&e.short.includes(i);
-  let h='<button class="b sm" data-a="supback" style="margin-bottom:8px">‹ Danh sách thương lái</button>'+
+  let h=feeBanner()+'<button class="b sm" data-a="supback" style="margin-bottom:8px">‹ Danh sách thương lái</button>'+
    '<div class="supcard"><div class="tile">'+faceSVG(s.look,'happy')+'</div><div class="rb"><div class="rt">'+s.n+' <em class="tag">'+SUP_LVN[lv]+'</em></div><div class="rs">'+s.role+'</div><div class="rs">Thân thiết '+st.aff+(SAFF[lv]!==undefined?'/'+SAFF[lv]:'')+' · Còn '+triesLeft(s.id)+' lượt trả giá hôm nay</div></div></div>'+
    '<div class="rs" style="margin-bottom:6px">'+(lv>=2?'Giá sỉ giảm '+Math.round(lvd*100)+'%. ':'Chưa có giá sỉ (cần thân hơn). ')+(lv>=3?'Ưu tiên hàng. ':'')+'</div>'+
    '<div class="qrow">'+items.map(x=>'<button class="b sm'+(x===i?' on':'')+'" data-a="supi" data-i="'+x+'">'+ING[x].e+' '+ING[x].n+'</button>').join('')+'</div>';
@@ -1574,12 +1668,12 @@ function supDetailHTML(){
    (bd?'<div class="kv sm"><span>Chiết khấu mua nhiều ('+q+' phần)</span><b class="pos">-'+Math.round(bd*100)+'%</b></div>':'<div class="kv sm"><span>Mua từ 20 giảm 4%, từ 40 giảm 8%</span><b>-</b></div>')+
    (dealOk?'<div class="kv sm"><span>Đã trả giá được</span><b class="pos">-'+Math.round(r.deal.pct*100)+'%</b></div>':'')+
    (ct?'<div class="kv sm"><span>Hợp đồng giữ giá</span><b class="pos">'+fmt(ct.price)+'</b></div>':'')+
-   '<div class="kv sm total"><span>Giá/phần</span><b>'+fmt(unit)+'</b></div>'+
+   '<div class="kv sm"><span>Giá gốc/phần</span><b>'+fmt(unit)+'</b></div>'+(feeRate()?'<div class="kv sm"><span>Phí nhập khẩn cấp +'+Math.round(FEE*100)+'%</span><b class="neg">+'+fmt((withFee(unit)-unit)*q)+'</b></div>':'')+
    '<div class="kv sm"><span>Hàng còn hôm nay</span><b>'+left+'</b></div>'+
    '<div class="qrow"><button class="b sm" data-a="supq" data-q="-5">−5</button><span class="tr fl" style="font-size:15px;padding:3px 10px">'+q+' phần</span><button class="b sm" data-a="supq" data-q="+5">+5</button>'+
    [10,20,40].map(n=>'<button class="b sm'+(q===n?' on':'')+'" data-a="supq" data-q="='+n+'">'+n+'</button>').join('')+
    '<button class="b sm" data-a="supq" data-q="sg">Gợi ý '+supSuggest(i)+'</button></div>'+
-   '<div class="kv sm total"><span>Tổng tiền</span><b>'+fmt(unit*q)+'</b></div>'+
+   '<div class="kv sm total"><span>Tổng tiền ('+q+' phần)</span><b>'+fmt(withFee(unit)*q)+'</b></div>'+
    '<button class="b green wide" data-a="supbuy"'+(left<=0||q<s.min?' disabled':'')+'>Mua ngay '+q+' phần</button>';
   if(!ct){
     const tl=triesLeft(s.id);
@@ -1615,8 +1709,8 @@ function fcHTML(){
   return h;
 }
 function prepHTML(){
-  const f=curFc(),cap=capacity();
-  let h='<p class="note">'+f.title+': khoảng '+f.arr.lo+'–'+f.arr.hi+' khách. Gợi ý nhập đủ cho mức cao của dự báo.</p>';
+  const f=curFc(),cap=capacity(),fr=feeRate();
+  let h=feeBanner()+warnExpiring()+'<p class="note">'+f.title+': khoảng '+f.arr.lo+'–'+f.arr.hi+' khách. Gợi ý nhập đủ cho mức cao của dự báo, đã trừ hàng sẽ hỏng cuối ngày.</p>';
   h+='<div class="hd">Món có thể làm ngay</div>';
   h+=Object.keys(DISHES).filter(id=>S.owned[id]).map(id=>{
     const d=DISHES[id];let mn=1e9,bn=null;
@@ -1627,19 +1721,19 @@ function prepHTML(){
   let tot=0,list=[];
   h+='<div class="hd">Nguyên liệu và gợi ý nhập</div>';
   h+=visibleAll().map(i=>{
-    const nd=f.need[i]||{lo:0,m:0,hi:0},q=S.stock[i];
-    const want=Math.max(0,Math.min(cap-q,Math.ceil((nd.hi-q)/5)*5));
-    const stt=q<nd.lo?['bad','Thiếu']:q<nd.hi?['warn','Sắp thiếu']:['good','Đủ'];
-    let btn='';
+    const nd=f.need[i]||{lo:0,m:0,hi:0},q=S.stock[i],u=usable(i);
+    const want=Math.max(0,Math.min(cap-q,Math.ceil((nd.hi-u)/5)*5));
+    const stt=u<nd.lo?['bad','Thiếu']:u<nd.hi?['warn','Sắp thiếu']:['good','Đủ'];
+    let btn='',bt='';
     if(want>0){
-      const b=bestSource(i,want),cost=b.u*want;tot+=cost;list.push(i);
-      btn='<div class="rs">Rẻ nhất: '+b.n+' ~'+fmt(b.u)+'/phần</div>';
-      var bt='<div class="btns h"><button class="b sm" data-a="prepbuy" data-i="'+i+'" data-n="'+want+'"'+(S.money<buyPrice(i)?' disabled':'')+'>Mua '+want+'</button></div>';
-    }else var bt='';
+      const b=bestSource(i,want),pu=withFee(b.u),cost=pu*want;tot+=cost;list.push(i);
+      btn='<div class="rs">Rẻ nhất: '+b.n+' ~'+fmt(pu)+'/phần'+(fr?' (gồm phí)':'')+'</div>';
+      bt='<div class="btns h"><button class="b sm" data-a="prepbuy" data-i="'+i+'" data-n="'+want+'"'+(S.money<unitNow(i)?' disabled':'')+'>Mua '+want+' · '+fmt(unitNow(i)*want)+'</button></div>';
+    }
     return '<div class="row wrapb"><div class="tile">'+ING[i].e+'</div><div class="rb"><div class="rt">'+ING[i].n+' <em class="tag '+stt[0]+'">'+stt[1]+'</em></div>'+
-      '<div class="rs">Kho <b>'+q+'</b> · Cần '+nd.lo+'–'+nd.hi+(want>0?' · Nên mua <b>'+want+'</b>':'')+'</div>'+btn+'</div>'+bt+'</div>';
+      '<div class="rs">Kho <b>'+q+'</b>'+(u<q?' (dùng được ngày mai '+u+')':'')+' · Cần '+nd.lo+'–'+nd.hi+(want>0?' · Nên mua <b>'+want+'</b>':'')+'</div>'+lotLines(i,1)+btn+'</div>'+bt+'</div>';
   }).join('');
-  h='<button class="b green wide" style="margin-bottom:6px" data-a="prepall"'+(list.length?'':' disabled')+'>Mua tất cả theo gợi ý ở chợ lẻ (~'+fmt(tot)+')</button>'+h;
+  h='<button class="b green wide" style="margin-bottom:6px" data-a="prepall"'+(list.length?'':' disabled')+'>Mua tất cả theo gợi ý ở chợ lẻ (~'+fmt(tot)+(fr?', gồm phí':'')+')</button>'+h;
   return h;
 }
 function khoHTML(){
@@ -1741,6 +1835,7 @@ function tutHTML(){
    '<li>Đĩa khớp công thức sẽ sáng lên và hiện dấu ✔. Bấm <b>GIAO</b> để giao cho khách gọi món đó, hoặc chạm thẳng vào khách. <b>Chạm nhầm khách không bị phạt</b>, món vẫn còn trên đĩa.</li>'+
    '<li>Hết hàng thì vào <b>Kho</b> nhập thêm. Giá chợ đổi mỗi ngày nên nhập lúc rẻ sẽ lời hơn.</li>'+
    '<li><b>Khách quen</b> (có ♥ trên mặt) ghé theo ngày. Giao nhanh để họ thân hơn: boa nhiều hơn, kiên nhẫn hơn và có quà.</li>'+
+   '<li><b>Hạn dùng</b>: mỗi lần nhập là một lô có hạn riêng, món làm ra dùng lô cũ trước. Hàng hết hạn bị loại sau khi đóng cửa và tính vào chi phí. <b>Kho lạnh</b> tăng sức chứa và kéo dài hạn. Nhập hàng lúc đang bán bị thêm <b>15% phí khẩn cấp</b>.</li>'+
    '<li><b>Chợ biến động</b>: giá đổi theo cung cầu và sự kiện (mưa, khan trứng, heo về nhiều, lễ hội). Vào <b>Kho</b> xem giá nay/qua, xu hướng, <b>Dự báo</b> khách và <b>Chuẩn bị</b> số lượng nên nhập. Kết bạn với <b>Thương lái</b> để trả giá, mua sỉ và ký hợp đồng giữ giá.</li>'+
    '<li>Cuối ngày xem doanh thu và lợi nhuận. Dùng tiền ở <b>Cửa hàng</b> để mở món, nâng cấp quầy, thuê nhân viên và trang trí. Làm <b>Nhiệm vụ</b> để lên cấp quán.</li></ol>'+
    '<p class="note" style="margin-top:10px">Mở Kho, Cửa hàng hay menu khác khi đang bán sẽ tạm dừng thời gian.</p>';
@@ -1753,13 +1848,16 @@ function summaryHTML(){
    '<div class="kv"><span>Doanh thu bán món</span><b>'+fmt(D.rev)+'</b></div>'+
    '<div class="kv"><span>Tiền boa</span><b>'+fmt(D.tips)+'</b></div>'+
    '<div class="kv"><span>Giá vốn nguyên liệu đã dùng</span><b class="neg">-'+fmt(D.cogs)+'</b></div>'+
+   '<div class="kv"><span>Hàng hỏng hết hạn ('+D.wasteQty+' phần)</span><b class="neg">-'+fmt(D.waste)+'</b></div>'+
    '<div class="kv"><span>Lương nhân viên</span><b class="neg">-'+fmt(D.wages)+'</b></div>'+
    '<div class="kv total"><span>Lợi nhuận</span><b class="'+(D.profit>=0?'pos':'neg')+'">'+fmt(D.profit)+'</b></div>'+
+   (D.wasteQty?'<p class="note">Đã bỏ: '+Object.keys(D.wasteBy).map(i=>D.wasteBy[i].q+' '+ING[i].n.toLowerCase()+' ('+fmt(D.wasteBy[i].v)+')').join(', ')+'.</p>':'')+
    '<div class="hd">Trong ngày</div>'+
+   (D.fee?'<div class="kv"><span>Phí nhập khẩn cấp đã trả</span><b class="neg">'+fmt(D.fee)+'</b></div>':'')+
    '<div class="kv"><span>Khách đã phục vụ</span><b>'+D.cust+'</b></div>'+
    '<div class="kv"><span>Khách bỏ về</span><b>'+D.left+'</b></div>'+
    '<div class="kv"><span>Khách quen ghé</span><b>'+D.regV+'</b></div>'+
-   '<div class="kv"><span>Chi nhập hàng (trước ngày)</span><b>'+fmt(D.buy)+'</b></div>'+
+   '<div class="kv"><span>Chi nhập hàng trong ngày</span><b>'+fmt(D.buy)+'</b></div>'+
    '<div class="kv"><span>Món bán chạy</span><b>'+(top?DISHES[top].n+' ×'+D.byDish[top]:'Chưa có')+'</b></div>'+
    '<div class="kv"><span>Đánh giá quán</span><b>★ '+D.rating.toFixed(1)+'</b></div>'+
    '<div class="kv"><span>Tiền hiện có</span><b>'+fmt(S.money)+'</b></div>'+
@@ -1778,15 +1876,17 @@ function spend(c){
   S.money-=c;return true;
 }
 function buyIng(i,n,silent){
-  const cap=capacity(),p=buyPrice(i);
+  fixLot(i);
+  const cap=capacity(),p=buyPrice(i),pu=withFee(p);
   let k=n==='max'?cap-S.stock[i]:Math.min(+n,cap-S.stock[i]);
-  k=Math.min(k,Math.floor(S.money/p));
+  k=Math.min(k,Math.floor(S.money/pu));
   if(k<=0){if(!silent)toast(S.stock[i]>=cap?'Kho đã đầy':'Không đủ tiền','bad');return 0}
-  S.avg[i]=(S.avg[i]*S.stock[i]+p*k)/(S.stock[i]+k);
-  S.stock[i]+=k;S.money-=p*k;R.D.buy+=p*k;ev('buy',{n:k});
+  addLot(i,k,pu);S.money-=pu*k;R.D.buy+=pu*k;R.D.fee+=(pu-p)*k;ev('buy',{n:k});
   S.dem[i]=Math.min(.15,(S.dem[i]||0)+k*.003);
+  R.lastBuy={base:p*k,fee:(pu-p)*k,total:pu*k};
   return k;
 }
+const buyMsg=(k,name,b)=>'Nhập '+k+' '+name+(b.fee?': gốc '+fmt(b.base)+' + phí khẩn cấp '+fmt(b.fee)+' = '+fmt(b.total):' · '+fmt(b.total));
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-a]');if(!a)return;
   const act=a.dataset.a;
@@ -1809,23 +1909,23 @@ document.addEventListener('click',e=>{
     case 'decline':R.sup.offer=null;R.sup.msg={k:'',t:'Bạn từ chối giá đó.'};renderModal();break;
     case 'supbuy':supBuy();break;
     case 'contract':supContract();renderModal();break;
-    case 'prepbuy':{const k=buyIng(a.dataset.i,a.dataset.n);if(k){snd('coin');toast('Đã nhập '+k+' '+ING[a.dataset.i].n,'good');save();refreshAll();bumpMoney()}else toast('Không đủ tiền hoặc kho đầy','bad');break}
+    case 'prepbuy':{const k=buyIng(a.dataset.i,a.dataset.n);if(k){snd('coin');toast(buyMsg(k,ING[a.dataset.i].n,R.lastBuy),'good');save();refreshAll();bumpMoney()}else toast('Không đủ tiền hoặc kho đầy','bad');break}
     case 'prepall':{
-      const f=curFc();let tot=0;
-      visibleAll().forEach(i=>{const nd=f.need[i]||{hi:0},q=S.stock[i];const w=Math.max(0,Math.min(capacity()-q,Math.ceil((nd.hi-q)/5)*5));if(w>0)tot+=buyIng(i,w,true)});
-      if(tot){snd('coin');toast('Đã nhập '+tot+' phần theo gợi ý','good');save();refreshAll();bumpMoney()}else toast('Không cần nhập thêm hoặc không đủ tiền','bad');
+      const f=curFc();let tot=0;const b0=R.D.buy,f0=R.D.fee;
+      visibleAll().forEach(i=>{const nd=f.need[i]||{hi:0},q=usable(i);const w=Math.max(0,Math.min(capacity()-S.stock[i],Math.ceil((nd.hi-q)/5)*5));if(w>0)tot+=buyIng(i,w,true)});
+      if(tot){snd('coin');const t=R.D.buy-b0,fe=R.D.fee-f0;toast(buyMsg(tot,'phần theo gợi ý',{base:t-fe,fee:fe,total:t}),'good');save();refreshAll();bumpMoney()}else toast('Không cần nhập thêm hoặc không đủ tiền','bad');
       break}
     case 'tab':R.shopTab=a.dataset.t;snd('click');renderModal();el.shBody.scrollTop=0;break;
-    case 'buy':{const k=buyIng(a.dataset.i,a.dataset.n);if(k){snd('coin');toast('Đã nhập '+k+' '+ING[a.dataset.i].n,'good');save();refreshAll();bumpMoney()}break}
+    case 'buy':{const k=buyIng(a.dataset.i,a.dataset.n);if(k){snd('coin');toast(buyMsg(k,ING[a.dataset.i].n,R.lastBuy),'good');save();refreshAll();bumpMoney()}break}
     case 'quick':{
-      let tot=0;[...visibleIng('bm'),...visibleIng('xoi')].forEach(i=>{const need=12-S.stock[i];if(need>0)tot+=buyIng(i,need,true)});
-      if(tot){snd('coin');toast('Đã nhập '+tot+' phần nguyên liệu','good');save();refreshAll();bumpMoney()}else toast('Không đủ tiền hoặc kho đã đủ','bad');
+      let tot=0;const b0=R.D.buy,f0=R.D.fee;[...visibleIng('bm'),...visibleIng('xoi')].forEach(i=>{const need=12-S.stock[i];if(need>0)tot+=buyIng(i,need,true)});
+      if(tot){snd('coin');const t=R.D.buy-b0,f=R.D.fee-f0;toast(buyMsg(tot,'phần nguyên liệu',{base:t-f,fee:f,total:t}),'good');save();refreshAll();bumpMoney()}else toast('Không đủ tiền hoặc kho đã đủ','bad');
       break}
     case 'buyDish':{
       const id=a.dataset.id,d=DISHES[id];if(S.owned[id]||S.lv<d.lv)break;
       if(!spend(d.cost))break;
       const before=new Set(['bm','xoi'].flatMap(visibleIng));
-      S.owned[id]=1;d.ing.forEach(i=>{if(!before.has(i))S.stock[i]=Math.max(S.stock[i],6)});
+      S.owned[id]=1;d.ing.forEach(i=>{if(!before.has(i)&&S.stock[i]<6)addLot(i,6-S.stock[i],ING[i].c)});
       ev('up');snd('lvl');toast('Đã mở món '+d.n+'! Tặng sẵn nguyên liệu mới','good');save();refreshAll();bumpMoney();break}
     case 'buyUp':{
       const k=a.dataset.k,u=UPS[k],l=S.up[k];if(l>=u.max)break;
