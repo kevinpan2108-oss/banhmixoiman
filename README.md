@@ -38,3 +38,10 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Liên tiếp hoàn hảo hoặc ngon tạo combo tăng giá bán. Vùng vàng thu hẹp và vạch chạy nhanh dần theo ngày và độ phức tạp món.
 - Bấm GIAO với đĩa sai công thức từ 3 nguyên liệu sẽ mất nguyên liệu. Chạm nhầm khách làm khách chờ mất thêm 3 giây.
 - Khách đông hơn và kiên nhẫn ngắn hơn một chút. Nhân viên vẫn tự làm món như cũ.
+
+## Nâng cấp hình ảnh (mới)
+- 21 nguyên liệu và 8 món trang trí đổi từ emoji sang icon SVG vẽ riêng, đồng bộ trên mọi máy.
+- Món ăn có bóng, vân vỏ bánh, hạt mè, rau mùi, hành lá và hơi nóng khi hoàn thành.
+- Quầy có nồi hấp xôi, bảng thực đơn, chai tương ớt, rổ rau cùng đồ trang trí đã mua.
+- Khách đa dạng: trẻ em, học sinh, người lớn, cụ già; nhiều kiểu tóc, nón lá, khăn rằn, mũ bảo hiểm, râu, khẩu trang, kính, áo bà ba, áo đồng phục, áo shipper. Biểu cảm: vui, đói, sốt ruột, lo, giận, ngạc nhiên khi nhận món, yêu thích.
+- Hiệu ứng: lửa nướng và hơi xới, màu bánh đổi từ sống đến cháy, tia sáng khi hoàn hảo, khói khi cháy, món bay theo cung, combo có ngọn lửa.
