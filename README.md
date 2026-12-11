@@ -45,3 +45,8 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Quầy có nồi hấp xôi, bảng thực đơn, chai tương ớt, rổ rau cùng đồ trang trí đã mua.
 - Khách đa dạng: trẻ em, học sinh, người lớn, cụ già; nhiều kiểu tóc, nón lá, khăn rằn, mũ bảo hiểm, râu, khẩu trang, kính, áo bà ba, áo đồng phục, áo shipper. Biểu cảm: vui, đói, sốt ruột, lo, giận, ngạc nhiên khi nhận món, yêu thích.
 - Hiệu ứng: lửa nướng và hơi xới, màu bánh đổi từ sống đến cháy, tia sáng khi hoàn hảo, khói khi cháy, món bay theo cung, combo có ngọn lửa.
+
+## Sửa lỗi theo review
+- Mục **Chuẩn bị**: nút Mua / Mua tất cả giờ mua đúng nguồn rẻ nhất đang hiển thị (thương lái hoặc chợ lẻ), tính đúng giá và phí.
+- **Lợi nhuận cuối ngày** đã trừ phạt hợp đồng thương lái trước khi ghi vào lịch sử, khớp với tiền thực còn lại.
+- Mini-game nấu: nới độ khó ở ngày cao (vùng chạm không nhỏ quá, tốc độ có trần thấp hơn) cho màn hình cảm ứng.
