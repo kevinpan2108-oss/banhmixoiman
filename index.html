@@ -248,6 +248,23 @@ svg{display:block}
 .stack{display:grid;gap:8px}
 
 
+
+/* ---------- Chế biến có kỹ năng ---------- */
+.skill{position:absolute;inset:0;background:rgba(61,30,16,.86);display:grid;place-items:center;padding:8px 16px;z-index:3;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.sk-card{width:100%;max-width:340px;background:#fff7e0;border:3px solid var(--gold);border-radius:18px;padding:10px 12px 12px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.sk-t{font:800 17px/1.2 var(--font-d);color:var(--ink)}
+.sk-prev svg{width:92px;height:70px}
+.sk-bar{position:relative;height:30px;border-radius:15px;background:#e0644e;overflow:hidden;margin:8px 0 2px;border:3px solid var(--ink)}
+.sk-bar i{position:absolute;top:0;bottom:0}
+.sk-bar .z3{background:#f2c14e}.sk-bar .z2{background:#7ac36a}.sk-bar .z1{background:#ffd23f;box-shadow:inset 0 0 0 2px #fff8;}
+.sk-bar .mk{position:absolute;top:-2px;bottom:-2px;width:8px;margin-left:-4px;background:#fff;border:2px solid var(--ink);border-radius:5px;box-shadow:0 0 8px #fff}
+.sk-lb{display:flex;justify-content:space-between;font:700 10px var(--font-b);color:var(--ink2);margin-bottom:6px}
+.sk-go{width:100%;min-height:52px;font-size:22px}
+.sk-h{font:700 11.5px/1.3 var(--font-b);color:var(--ink2);margin-top:6px}
+.sk-h b{color:#c0392b}
+@media (max-height:660px){.sk-prev,.sk-h{display:none}.skill{padding:4px 16px}.sk-card{padding:5px 10px 7px}.sk-t{font-size:15px}.sk-bar{height:24px;margin:5px 0 1px}.sk-go{min-height:40px;font-size:19px}.sk-lb{margin-bottom:4px}}
+.combo{position:absolute;right:8px;top:30px;background:#ffd23f;border:2px solid var(--ink);border-radius:12px;padding:0 8px;font:800 11px/1.6 var(--font-b);z-index:6}
+
 /* ---------- Quản lý kinh doanh ---------- */
 .evb{position:absolute;right:8px;top:6px;background:rgba(255,255,255,.94);border:2px solid var(--ink);border-radius:12px;padding:0 8px;font:800 10.5px/1.6 var(--font-b);z-index:6;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 0 rgba(0,0,0,.2)}
 .row.wrapb{flex-wrap:wrap}
@@ -399,6 +416,14 @@ svg{display:block}
     <div class="gridwrap"><div class="grid" id="grid"></div></div>
   </div>
   <div class="prep" id="prep"></div>
+  <div class="skill" id="skill" hidden><div class="sk-card">
+    <div class="sk-t" id="skT"></div>
+    <div class="sk-prev" id="skPrev"></div>
+    <div class="sk-bar" id="skBar"><i class="z3" id="skZ3"></i><i class="z2" id="skZ2"></i><i class="z1" id="skZ1"></i><b class="mk" id="skMk"></b></div>
+    <div class="sk-lb"><span>Sống</span><span>Vừa tới</span><span>Cháy</span></div>
+    <button class="btn go sk-go" id="skGo">CHẠM!</button>
+    <div class="sk-h" id="skH"></div>
+  </div></div>
   </main>
 
   <nav class="dock"><div class="in">
@@ -710,7 +735,7 @@ let S=load();
 function save(){try{fixAllLots()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const newStats=()=>({waste:0,wasteQty:0,wasteBy:{},fee:0,arr:0,ord:{},penalty:0,ctEnd:[],fc:null,rev:0,tips:0,cogs:0,buy:0,served:0,cust:0,left:0,regV:0,byDish:{},wages:0,loan:0,lvUps:[],regUps:[],profit:0,day:0});
 const R={phase:'prep',t:DAY_LEN,closeT:0,spawnT:1,customers:[],cid:0,stall:'bm',trays:{bm:[],xoi:[]},cooks:{bm:null,xoi:null},
-  modal:null,streak:0,shopTab:'dish',D:newStats(),sum:null,confirmReset:false,regToday:{},ready:{bm:null,xoi:null},dm:S.money,bubbles:0,khoTab:'mk',sup:{id:null,ing:null,qty:10,deal:null,offer:null,msg:null,mk:''}};
+  modal:null,streak:0,shopTab:'dish',D:newStats(),sum:null,confirmReset:false,regToday:{},ready:{bm:null,xoi:null},dm:S.money,bubbles:0,khoTab:'mk',sup:{id:null,ing:null,qty:10,deal:null,offer:null,msg:null,mk:''},skill:null,combo:0};
 
 /* =====================  TIỆN ÍCH TÍNH TOÁN  ===================== */
 const seats=()=>3+S.up.seats;
@@ -924,8 +949,9 @@ function warnExpiring(){
 }
 
 /* ----- Dự báo ----- */
+const baseGap=day=>Math.max(3.6,6.4-.18*(day-1)-.1*S.lv);
 function modelArr(day){
-  const base=Math.max(3.6,7.2-.18*(day-1)-.1*S.lv);
+  const base=baseGap(day);
   const f=1.3-S.rating*.1,sp=1-clamp(B().spawn,0,.5);
   return Math.min(30,(DAY_LEN-1)/(base*f*sp));
 }
@@ -1209,7 +1235,7 @@ function refreshOrderEl(c){
   c.orders.forEach((o,i)=>{const e=c.ordEls[i];if(!e)return;e.classList.toggle('done',o.done);e.classList.toggle('cook',!o.done&&o.reserved)});
 }
 function spawnGap(){
-  const base=Math.max(3.6,7.2-.18*(S.day-1)-.1*S.lv);
+  const base=baseGap(S.day);
   const f=1.3-S.rating*.1, sp=1-clamp(B().spawn,0,.5);
   return base*f*sp/evCm()*(.75+Math.random()*.5);
 }
@@ -1233,7 +1259,7 @@ function spawnCustomer(){
   }
   const rush=!reg&&Math.random()<Math.min(.28,.05+.025*S.lv);
   const rl=reg?affLv(S.reg[reg.id].aff):0;
-  const max=(Math.max(30,46-.6*S.day)+(orders.length-1)*18)*(1+B().pat+(rl>1?.08*(rl-1):0))*(rush?.65:1);
+  const max=(Math.max(26,41-.6*S.day)+(orders.length-1)*18)*(1+B().pat+(rl>1?.08*(rl-1):0))*(rush?.65:1);
   const c={id:++R.cid,look:reg?reg.look:randLook(),reg,slot,rush,max,pat:max,state:'wait',leaveT:0,fx:null,w1:false,w2:false,bub:null,
     orders:orders.map(d=>({dish:d,done:false,reserved:false}))};
   R.customers.push(c);buildCustEl(c);
@@ -1283,13 +1309,15 @@ function regBond(c,f){
     snd('love');toast(r.n+' đã '+AFF_NAME[after].toLowerCase()+' với quán! Thưởng '+fmt(rw),'good');
   }
 }
-function completeOrder(c,o,by,fx){
+function completeOrder(c,o,by,fx,ql){
   const d=DISHES[o.dish];
   consume(o.dish);
   let price=priceOf(o.dish);if(c.rush)price=Math.round(price*1.3/500)*500;
+  if(ql)price=Math.round(price*ql.m*(1+Math.min(Math.max(R.combo-1,0),5)*.03)/100)*100;
   const f=c.pat/c.max;let tip=0;
   const rl=c.reg?affLv(S.reg[c.reg.id].aff):1;
   if(f>.5)tip=Math.round(price*.1*(1+B().tip)*(1+.25*(rl-1))/100)*100;
+  if(ql&&ql.k==='perfect')tip+=Math.round(price*.12/100)*100;
   S.money+=price+tip;R.D.rev+=price;R.D.tips+=tip;R.D.served++;
   R.D.byDish[o.dish]=(R.D.byDish[o.dish]||0)+1;
   S.life.served++;
@@ -1330,6 +1358,7 @@ function angryLeave(c,silent){
   markTargets();updTabs();
 }
 function notWanted(c,did){
+  c.pat=Math.max(1,c.pat-3);
   c.el.classList.remove('nah');void c.el.offsetWidth;c.el.classList.add('nah');
   say(c,pick(L_NAH),'bad',1500);snd('nope');
 }
@@ -1341,7 +1370,14 @@ function serveFromTray(st,target){
   if(!tray.length){toast('Đĩa đang trống, chạm nguyên liệu trước');snd('click');return}
   if(tray.some(i=>S.stock[i]<1)){toast('Hết nguyên liệu! Vào Kho để nhập','bad');snd('nope');return}
   const did=trayDish(st);
-  if(!did){toast('Đĩa chưa khớp công thức nào, kiểm tra lại nguyên liệu','bad');plateShake();snd('nope');return}
+  if(R.skill)return;
+  if(!did){
+    if(tray.length>=3&&!target){
+      let lost=0;tray.forEach(i=>{lost+=takeOne(i);R.D.cogs+=0});R.D.cogs+=lost;R.D.botched=(R.D.botched||0)+1;
+      R.trays[st]=[];R.ready[st]=null;R.combo=0;
+      toast('Đĩa sai công thức! Bỏ '+tray.length+' nguyên liệu (mất '+fmt(lost)+')','bad');plateShake();snd('nope');refreshGrid();updCombo();return;
+    }
+    toast('Đĩa chưa khớp công thức nào, kiểm tra lại nguyên liệu','bad');plateShake();snd('nope');return}
   let c=target;
   if(!c){
     const cands=R.customers.filter(x=>x.state==='wait'&&x.orders.some(q=>!q.done&&q.dish===did));
@@ -1350,11 +1386,72 @@ function serveFromTray(st,target){
   }
   const o=c.orders.find(q=>!q.done&&q.dish===did);
   if(!o){notWanted(c,did);return}
+  startSkill(st,c,o,did);
+}
+/* ----- Chế biến có kỹ năng: chạm đúng lúc để món hoàn hảo ----- */
+const SK_Q={perfect:{k:'perfect',m:1.15,t:'Hoàn hảo!'},good:{k:'good',m:1,t:'Ngon!'},ok:{k:'ok',m:.8,t:'Tạm được'}};
+function skillParams(did){
+  const d=DISHES[did],n=d.ing.length;
+  const hw=Math.max(.04,.06-.0025*(S.day-1)-.0025*(n-4));
+  const spd=Math.min(1.8,1.05+.025*S.day+.06*(n-3));
+  return {hw,spd};
+}
+function startSkill(st,c,o,did){
+  if(R.skill)return;
+  const p=skillParams(did),zc=.22+Math.random()*.56;
+  R.skill={st,c,o,did,pos:Math.random()<.5?0:1,dir:0,hw:p.hw,spd:p.spd,zc,t0:performance.now()};
+  R.skill.dir=R.skill.pos===0?1:-1;
+  const sk=R.skill;
+  const set=(id,w)=>{const e=$(id);e.style.left=((zc-w)*100)+'%';e.style.width=(w*2*100)+'%'};
+  set('#skZ3',sk.hw*3.4);set('#skZ2',sk.hw*2);set('#skZ1',sk.hw);
+  $('#skT').textContent=(st==='bm'?'🔥 Nướng '+DISHES[did].n.toLowerCase():'♨️ Xới '+DISHES[did].n.toLowerCase());
+  $('#skPrev').innerHTML=dishSVG(st,DISHES[did].ing,{steam:true});
+  $('#skH').innerHTML=(R.combo>=2?'Combo <b>x'+R.combo+'</b> (+'+Math.min(R.combo-1,5)*3+'% giá). ':'')+'Chạm khi vạch trắng vào <b>vùng vàng</b>. Trượt ra ngoài là hỏng, mất nguyên liệu.';
+  $('#skMk').style.left=(sk.pos*100)+'%';
+  $('#skill').hidden=false;snd('chop');
+}
+function skillTick(dt){
+  const sk=R.skill;if(!sk)return;
+  if(sk.c.state!=='wait'||sk.o.done||(R.phase!=='open'&&R.phase!=='closing')){cancelSkill('Khách đã đi mất, món vẫn còn trên đĩa');return}
+  sk.pos+=sk.dir*sk.spd*dt;
+  if(sk.pos>=1){sk.pos=1;sk.dir=-1}else if(sk.pos<=0){sk.pos=0;sk.dir=1}
+  $('#skMk').style.left=(sk.pos*100)+'%';
+}
+function cancelSkill(msg){
+  R.skill=null;$('#skill').hidden=true;
+  if(msg)toast(msg,'bad');
+}
+function finishSkill(){
+  const sk=R.skill;if(!sk)return;
+  if(performance.now()-sk.t0<160)return;
+  const dist=Math.abs(sk.pos-sk.zc);
+  const q=dist<=sk.hw?SK_Q.perfect:dist<=sk.hw*2?SK_Q.good:dist<=sk.hw*3.4?SK_Q.ok:null;
+  R.skill=null;$('#skill').hidden=true;
+  const {st,c,o,did}=sk;
+  if(c.state!=='wait'||o.done){toast('Khách đã đi mất, món vẫn còn trên đĩa','bad');return}
+  if(!q){
+    consume(did);R.trays[st]=[];R.ready[st]=null;R.combo=0;
+    c.pat=Math.max(1,c.pat-2);
+    R.D.burnt=(R.D.burnt||0)+1;
+    toast(sk.pos>sk.zc?'Cháy rồi! Mất nguyên liệu, làm lại nhé':'Còn sống! Mất nguyên liệu, làm lại nhé','bad');
+    plateShake();snd('nope');refreshGrid();updCombo();return;
+  }
+  R.combo=q.k==='ok'?0:R.combo+1;
   const pv=$('#pv');
   const fx={rect:pv.getBoundingClientRect(),html:pv.innerHTML.replace(/<i class="sp[^>]*>[^<]*<\/i>/g,'')};
   R.trays[st]=[];R.ready[st]=null;
-  completeOrder(c,o,'player',{rect:fx.rect,html:fx.html.replace(/^<svg[^>]*>/,'<svg viewBox="0 -8 100 78">')});
+  completeOrder(c,o,'player',{rect:fx.rect,html:fx.html.replace(/^<svg[^>]*>/,'<svg viewBox="0 -8 100 78">')},q);
+  pop(c.el,q.t+(R.combo>=2?' x'+R.combo:''),q.k==='ok'?'bad':'love');
+  if(q.k==='perfect')snd('lvl');
+  updCombo();
 }
+function updCombo(){
+  let e=$('#combo');
+  if(!e){e=document.createElement('div');e.id='combo';e.className='combo';$('#scene').appendChild(e)}
+  e.hidden=R.combo<2;e.textContent='🔥 Combo x'+R.combo;
+}
+$('#skill').addEventListener('pointerdown',e=>{e.preventDefault();finishSkill()});
+$('#skGo').addEventListener('click',e=>{finishSkill()});
 function onCustomerTap(c){
   if(c.state!=='wait'||R.phase==='prep')return;
   let st=R.stall;const other=st==='bm'?'xoi':'bm';
@@ -1428,7 +1525,7 @@ function step(dt){
     if(c.state!=='wait'&&c.leaveT<=0){if(c.bub){c.bub.remove();R.bubbles=Math.max(0,R.bubbles-1)}c.el.remove();return false}
     return true;
   });
-  staffTick(dt);
+  staffTick(dt);skillTick(dt);
   if(R.phase==='closing'){
     if(R.closeT>25)R.customers.forEach(c=>{if(c.state==='wait'){c.state='gone';c.leaveT=.3;c.el.classList.add('angry')}});
     if(R.customers.length===0)endDay();
@@ -1453,6 +1550,7 @@ function endDay(){
     D.ctEnd.push({sup:sup(ct.sup).n,ing:ING[ct.ing].n,bought:ct.bought,min:ct.min,pen});
     return false;
   });
+  cancelSkill();R.combo=0;
   S.day++;
   D.fc=forecast(S.day,S.rumorEv,false,'Dự báo ngày mai');
   rollMarket();
@@ -1541,6 +1639,7 @@ function renderPlate(newIng){
 }
 function toggleIng(i,tile){
   if(R.phase==='prep'){toast('Bấm MỞ CỬA để bắt đầu ngày mới');return}
+  if(R.skill)return;
   const t=R.trays[R.stall],k=t.indexOf(i);
   if(k>=0){t.splice(k,1);snd('untap');refreshGrid()}
   else{
@@ -1833,7 +1932,7 @@ function tutHTML(){
   return '<ol class="guide">'+
    '<li>Khách đứng chờ dưới mái hiên với <b>bong bóng thoại</b> và <b>mặt biểu cảm</b>. Thanh kiên nhẫn cạn là khách bỏ về và quán mất sao.</li>'+
    '<li>Chọn tab <b>Bánh Mì</b> hoặc <b>Xôi</b>, rồi chạm các nguyên liệu để ghép món. Hình món hiện ngay trên đĩa. Chạm khách khi đĩa trống sẽ hiện công thức món họ gọi.</li>'+
-   '<li>Đĩa khớp công thức sẽ sáng lên và hiện dấu ✔. Bấm <b>GIAO</b> để giao cho khách gọi món đó, hoặc chạm thẳng vào khách. <b>Chạm nhầm khách không bị phạt</b>, món vẫn còn trên đĩa.</li>'+
+   '<li>Đĩa khớp công thức sẽ sáng lên và hiện dấu ✔. Bấm <b>GIAO</b> (hoặc chạm khách) rồi <b>chạm đúng lúc</b> khi vạch trắng vào vùng vàng: hoàn hảo được giá cao, boa thêm và combo. Trượt ra ngoài là món cháy hoặc sống, mất nguyên liệu. Bấm GIAO khi đĩa sai công thức cũng mất nguyên liệu, chạm nhầm khách thì khách chờ mất thêm vài giây.</li>'+
    '<li>Hết hàng thì vào <b>Kho</b> nhập thêm. Giá chợ đổi mỗi ngày nên nhập lúc rẻ sẽ lời hơn.</li>'+
    '<li><b>Khách quen</b> (có ♥ trên mặt) ghé theo ngày. Giao nhanh để họ thân hơn: boa nhiều hơn, kiên nhẫn hơn và có quà.</li>'+
    '<li><b>Hạn dùng</b>: mỗi lần nhập là một lô có hạn riêng, món làm ra dùng lô cũ trước. Hàng hết hạn bị loại sau khi đóng cửa và tính vào chi phí. <b>Kho lạnh</b> tăng sức chứa và kéo dài hạn. Nhập hàng lúc đang bán bị thêm <b>15% phí khẩn cấp</b>.</li>'+
@@ -1964,7 +2063,7 @@ function resetGame(){
   try{localStorage.removeItem(KEY)}catch(e){}
   R.customers.forEach(c=>{if(c.bub)c.bub.remove();c.el.remove()});R.customers=[];R.bubbles=0;
   S=freshState();ensureQuests();
-  Object.assign(R,{phase:'prep',t:DAY_LEN,closeT:0,streak:0,cooks:{bm:null,xoi:null},trays:{bm:[],xoi:[]},ready:{bm:null,xoi:null},regToday:{},D:newStats(),sum:null,stall:'bm',shopTab:'dish',confirmReset:false,dm:S.money,khoTab:'mk',sup:{id:null,ing:null,qty:10,deal:null,offer:null,msg:null,mk:''}});
+  Object.assign(R,{phase:'prep',t:DAY_LEN,closeT:0,streak:0,cooks:{bm:null,xoi:null},trays:{bm:[],xoi:[]},ready:{bm:null,xoi:null},regToday:{},D:newStats(),sum:null,stall:'bm',shopTab:'dish',confirmReset:false,dm:S.money,khoTab:'mk',skill:null,combo:0,sup:{id:null,ing:null,qty:10,deal:null,offer:null,msg:null,mk:''}});
   Object.keys(cache).forEach(k=>delete cache[k]);
   setStall('bm');R.modal=null;el.ov.hidden=true;refreshAll();save();syncMusic();
   openModal('tut');
@@ -1977,7 +2076,7 @@ $('#plate').addEventListener('click',e=>{
   const t=R.trays[R.stall],k=t.indexOf(c.dataset.i);if(k>=0){t.splice(k,1);snd('untap');refreshGrid()}
 });
 $('#btnServe').addEventListener('click',()=>serveFromTray(R.stall,null));
-$('#btnClear').addEventListener('click',()=>{if(R.trays[R.stall].length){R.trays[R.stall]=[];snd('untap');refreshGrid()}});
+$('#btnClear').addEventListener('click',()=>{if(R.skill)return;if(R.trays[R.stall].length){R.trays[R.stall]=[];snd('untap');refreshGrid()}});
 $$('.tab').forEach(t=>t.addEventListener('click',()=>{if(R.stall!==t.dataset.st){snd('click');setStall(t.dataset.st)}}));
 $$('.dock [data-m]').forEach(b=>b.addEventListener('click',()=>{snd('click');openModal(b.dataset.m)}));
 $('#btnPause').addEventListener('click',()=>openModal('pause'));

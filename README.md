@@ -31,3 +31,10 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - **Kho lạnh**: mỗi cấp thêm sức chứa và kéo dài hạn dùng 15% (tối đa 60%).
 - **Nhập khẩn cấp**: đang bán chịu thêm 15% phí, trước giờ mở cửa và sau khi đóng cửa mua giá thường. Hiển thị giá gốc, phí và tổng.
 - Save cũ tự chuyển thành các lô hàng, không mất tiền hay tiến trình.
+
+## Chế biến có kỹ năng (mới)
+- Ghép đúng công thức rồi bấm GIAO (hoặc chạm khách) để vào bước nướng/xới: chạm khi vạch trắng vào vùng vàng.
+- Hoàn hảo bán giá cao hơn kèm boa thêm, ngon là giá thường, tạm được giảm giá. Trượt ngoài vùng thì món cháy hoặc sống, mất nguyên liệu.
+- Liên tiếp hoàn hảo hoặc ngon tạo combo tăng giá bán. Vùng vàng thu hẹp và vạch chạy nhanh dần theo ngày và độ phức tạp món.
+- Bấm GIAO với đĩa sai công thức từ 3 nguyên liệu sẽ mất nguyên liệu. Chạm nhầm khách làm khách chờ mất thêm 3 giây.
+- Khách đông hơn và kiên nhẫn ngắn hơn một chút. Nhân viên vẫn tự làm món như cũ.
