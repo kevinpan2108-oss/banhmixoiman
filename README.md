@@ -50,3 +50,9 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Mục **Chuẩn bị**: nút Mua / Mua tất cả giờ mua đúng nguồn rẻ nhất đang hiển thị (thương lái hoặc chợ lẻ), tính đúng giá và phí.
 - **Lợi nhuận cuối ngày** đã trừ phạt hợp đồng thương lái trước khi ghi vào lịch sử, khớp với tiền thực còn lại.
 - Mini-game nấu: nới độ khó ở ngày cao (vùng chạm không nhỏ quá, tốc độ có trần thấp hơn) cho màn hình cảm ứng.
+
+## Cân bằng kinh doanh
+- Nguyên liệu đắt hơn ~1,7 lần (biên lãi còn ~45%), nên giá chợ/thương lái thực sự quan trọng.
+- Thêm chi phí cố định mỗi ngày: thuê mặt bằng + điện nước (tăng theo cấp); lương nhân viên cao hơn.
+- Giảm thưởng lên cấp, khách quen, nhiệm vụ; giá nâng cấp quầy giảm một nửa cho khớp thu nhập mới.
+- Hết vốn: gia đình cho vay 40.000đ nhưng ghi nợ 44.000đ, tự trừ 30% lợi nhuận mỗi ngày.

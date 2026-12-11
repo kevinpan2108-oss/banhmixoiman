@@ -514,6 +514,8 @@ const ING={
   phong:{n:'Đậu phộng',e:'🥜',c:800,st:'xoi'},
   duong:{n:'Đường',e:'🍬',c:300,st:'xoi'}
 };
+/* cân bằng kinh doanh: nguyên liệu đắt hơn ~1.7 lần */
+Object.keys(ING).forEach(i=>{ING[i].c=Math.round(ING[i].c*1.7/100)*100});
 const DISHES={
   bmThit:{n:'Bánh mì thịt',v:'thịt',e:'🥪',st:'bm',ing:['banh','pate','thit','dualeo'],price:15000,lv:1,cost:0},
   bmTrung:{n:'Bánh mì trứng',v:'trứng',e:'🍳',st:'bm',ing:['banh','trung','dualeo','tuong'],price:14000,lv:1,cost:0},
@@ -528,8 +530,8 @@ const DISHES={
 Object.keys(DISHES).forEach(id=>{const d=DISHES[id];d.id=id;d.sig=d.ing.slice().sort().join('|')});
 const START_DISHES=['bmThit','bmTrung','xoiMan','xoiXeo'];
 const UPS={
-  bm:{n:'Quầy Bánh Mì',e:'🥖',max:5,desc:'+8% giá bán bánh mì mỗi cấp',cost:[150000,300000,600000,1200000,2400000]},
-  xoi:{n:'Quầy Xôi',e:'🍚',max:5,desc:'+8% giá bán xôi mỗi cấp',cost:[150000,300000,600000,1200000,2400000]},
+  bm:{n:'Quầy Bánh Mì',e:'🥖',max:5,desc:'+8% giá bán bánh mì mỗi cấp',cost:[80000,160000,320000,640000,1200000]},
+  xoi:{n:'Quầy Xôi',e:'🍚',max:5,desc:'+8% giá bán xôi mỗi cấp',cost:[80000,160000,320000,640000,1200000]},
   seats:{n:'Ghế chờ',e:'🪑',max:2,desc:'+1 chỗ cho khách chờ',cost:[150000,400000]},
   fridge:{n:'Kho lạnh',e:'🧊',max:4,desc:'+20 sức chứa và +15% hạn dùng mỗi cấp (tối đa +60%)',cost:[100000,200000,400000,800000]}
 };
@@ -538,7 +540,9 @@ const STAFF={
   xoi:{n:'Dì Ba',role:'Phụ quầy xôi',e:'👵'}
 };
 const HIRE_COST=400000, HIRE_LV=2, STAFF_UP={2:300000,3:700000}, COOK_T=[0,7,5,3.5];
-const wage=l=>25000+15000*(l-1);
+const wage=l=>35000+20000*(l-1);
+const rentOf=lv=>15000+6000*(lv-1);/* thuê mặt bằng + điện nước mỗi ngày */
+const LOAN=40000,LOAN_OWE=44000,REPAY=.3;
 const DECOR={
   lantern:{n:'Đèn lồng đỏ',e:'🏮',cost:80000,lv:1,desc:'+2% giá bán',b:{price:.02}},
   flag:{n:'Cờ Tổ quốc',e:'🇻🇳',cost:100000,lv:1,desc:'+3% giá bán',b:{price:.03}},
@@ -841,7 +845,7 @@ function faceSVG(L,mood){
 function freshState(){
   const s={v:1,day:1,money:120000,xp:0,lv:1,rating:3.5,stock:{},lots:{},avg:{},market:{},owned:{},reg:{},walk:{},dem:{},mprev:{},mhist:{},event:null,rumorEv:null,sup:{},supUsed:{},supTry:{},contracts:[],dh:[],
     up:{bm:0,xoi:0,seats:0,fridge:0},staff:{bm:0,xoi:0},decor:{},quests:[],qid:1,hist:[],
-    life:{served:0,earned:0,days:0},settings:{sound:true,hints:true,music:false},seenTut:false};
+    life:{served:0,earned:0,days:0},debt:0,settings:{sound:true,hints:true,music:false},seenTut:false};
   Object.keys(ING).forEach(i=>{s.stock[i]=0;s.avg[i]=ING[i].c;s.market[i]=1;s.walk[i]=1;s.dem[i]=0;s.mprev[i]=1;s.mhist[i]=[1];s.lots[i]=[]});
   START_DISHES.forEach(d=>{s.owned[d]=1;DISHES[d].ing.forEach(i=>s.stock[i]=8)});
   Object.keys(ING).forEach(i=>{if(s.stock[i]>0)s.lots[i]=[{q:s.stock[i],c:ING[i].c,d:1,e:1+shelfFor(i,0)}]});
@@ -857,7 +861,7 @@ function load(){
         const s=Object.assign(f,o);
         ['stock','avg','market','up','staff','decor','settings','life','walk','dem','mprev','sup','supUsed','supTry'].forEach(k=>{s[k]=Object.assign({},f[k],o[k]||{})});
         s.mhist=Object.assign({},f.mhist,o.mhist||{});Object.keys(ING).forEach(i=>{if(!Array.isArray(s.mhist[i])||!s.mhist[i].length)s.mhist[i]=[s.market[i]]});
-        if(!Array.isArray(s.contracts))s.contracts=[];if(!Array.isArray(s.dh))s.dh=[];
+        s.debt=+s.debt||0;if(!Array.isArray(s.contracts))s.contracts=[];if(!Array.isArray(s.dh))s.dh=[];
         /* chuyển save cũ: mỗi nguyên liệu tồn thành 1 lô với đủ hạn dùng, không mất hàng */
         s.lots={};
         Object.keys(ING).forEach(i=>{
@@ -878,7 +882,7 @@ function load(){
 }
 let S=load();
 function save(){try{fixAllLots()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const newStats=()=>({waste:0,wasteQty:0,wasteBy:{},fee:0,arr:0,ord:{},penalty:0,ctEnd:[],fc:null,rev:0,tips:0,cogs:0,buy:0,served:0,cust:0,left:0,regV:0,byDish:{},wages:0,loan:0,lvUps:[],regUps:[],profit:0,day:0});
+const newStats=()=>({waste:0,wasteQty:0,wasteBy:{},fee:0,arr:0,ord:{},penalty:0,ctEnd:[],fc:null,rev:0,tips:0,cogs:0,buy:0,served:0,cust:0,left:0,regV:0,byDish:{},wages:0,rent:0,repay:0,loan:0,lvUps:[],regUps:[],profit:0,day:0});
 const R={phase:'prep',t:DAY_LEN,closeT:0,spawnT:1,customers:[],cid:0,stall:'bm',trays:{bm:[],xoi:[]},cooks:{bm:null,xoi:null},
   modal:null,streak:0,shopTab:'dish',D:newStats(),sum:null,confirmReset:false,regToday:{},ready:{bm:null,xoi:null},dm:S.money,bubbles:0,khoTab:'mk',sup:{id:null,ing:null,qty:10,deal:null,offer:null,msg:null,mk:''},skill:null,combo:0};
 
@@ -1320,14 +1324,14 @@ function genQuest(){
   const kinds=['serve','bm','xoi','dish','earn','streak','buy','up'].filter(k=>!used.includes(k));
   const k=pick(kinds.length?kinds:['serve']);let t,r,txt,dish=null;
   switch(k){
-    case 'serve':t=10+4*L;r=t*1800;txt='Phục vụ '+t+' món';break;
-    case 'bm':t=6+2*L;r=t*2500;txt='Bán '+t+' bánh mì';break;
-    case 'xoi':t=6+2*L;r=t*2500;txt='Bán '+t+' phần xôi';break;
-    case 'dish':dish=pick(Object.keys(DISHES).filter(d=>S.owned[d]));t=4+L;r=t*3200;txt='Làm đúng '+t+' '+DISHES[dish].n;break;
-    case 'earn':t=100000+50000*L;r=Math.round(t*.25/1000)*1000;txt='Kiếm '+fmt(t)+' doanh thu';break;
-    case 'streak':t=Math.min(15,4+L);r=t*5000;txt='Giao '+t+' món liên tiếp mà không để khách nào bỏ về';break;
-    case 'buy':t=20+6*L;r=t*900;txt='Nhập '+t+' phần nguyên liệu';break;
-    default:t=1;r=25000+10000*L;txt='Đầu tư cho quán 1 lần (món mới, nâng cấp, nhân viên hoặc trang trí)';
+    case 'serve':t=10+4*L;r=t*1000;txt='Phục vụ '+t+' món';break;
+    case 'bm':t=6+2*L;r=t*1400;txt='Bán '+t+' bánh mì';break;
+    case 'xoi':t=6+2*L;r=t*1400;txt='Bán '+t+' phần xôi';break;
+    case 'dish':dish=pick(Object.keys(DISHES).filter(d=>S.owned[d]));t=4+L;r=t*1800;txt='Làm đúng '+t+' '+DISHES[dish].n;break;
+    case 'earn':t=100000+50000*L;r=Math.round(t*.12/1000)*1000;txt='Kiếm '+fmt(t)+' doanh thu';break;
+    case 'streak':t=Math.min(15,4+L);r=t*3000;txt='Giao '+t+' món liên tiếp mà không để khách nào bỏ về';break;
+    case 'buy':t=20+6*L;r=t*500;txt='Nhập '+t+' phần nguyên liệu';break;
+    default:t=1;r=15000+5000*L;txt='Đầu tư cho quán 1 lần (món mới, nâng cấp, nhân viên hoặc trang trí)';
   }
   return {id:S.qid++,k,t,p:0,r,txt,dish};
 }
@@ -1355,7 +1359,7 @@ function addXp(n){
   S.xp+=n;
   while(S.lv<MAXLV&&S.xp>=xpNeed(S.lv)){
     S.xp-=xpNeed(S.lv);S.lv++;
-    const rw=30000*S.lv;S.money+=rw;R.D.lvUps.push({lv:S.lv,rw});
+    const rw=10000*S.lv;S.money+=rw;R.D.lvUps.push({lv:S.lv,rw});
     banner('Lên cấp '+S.lv+'!','Thưởng '+fmt(rw)+' · '+PERKS[S.lv]);snd('lvl');confetti();
   }
   if(S.lv>=MAXLV)S.xp=0;
@@ -1464,7 +1468,7 @@ function regBond(c,f){
   st.aff+=f>.5?2:1;st.visits++;
   const after=affLv(st.aff);
   if(after>before){
-    const rw=10000*after;S.money+=rw;R.D.regUps.push({n:r.n,lv:after,rw});
+    const rw=5000*after;S.money+=rw;R.D.regUps.push({n:r.n,lv:after,rw});
     setTimeout(()=>{if(c.el.isConnected){say(c,'Con quý quán Bà Tuyền lắm! Gửi Bà chút quà.','love',3000);pop(c.el,'♥ '+AFF_NAME[after]+' +'+fmtN(rw),'love')}},900);
     snd('love');toast(r.n+' đã '+AFF_NAME[after].toLowerCase()+' với quán! Thưởng '+fmt(rw),'good');
   }
@@ -1722,6 +1726,7 @@ function endDay(){
   spoilLots(D);
   let wages=0;['bm','xoi'].forEach(st=>{if(S.staff[st])wages+=wage(S.staff[st])});
   S.money-=Math.min(S.money,wages);D.wages=wages;
+  const rent=rentOf(S.lv);S.money-=Math.min(S.money,rent);D.rent=rent;
   S.contracts=S.contracts.filter(ct=>{
     ct.left--;
     if(ct.left>0)return true;
@@ -1730,11 +1735,12 @@ function endDay(){
     D.ctEnd.push({sup:sup(ct.sup).n,ing:ING[ct.ing].n,bought:ct.bought,min:ct.min,pen});
     return false;
   });
-  D.profit=D.rev+D.tips-D.cogs-D.waste-D.penalty-wages;D.rating=S.rating;
+  D.profit=D.rev+D.tips-D.cogs-D.waste-D.penalty-wages-rent;D.rating=S.rating;
   S.hist.push({d:S.day,p:D.profit});if(S.hist.length>7)S.hist.shift();
   S.life.days++;S.life.earned+=D.rev+D.tips;
   const can=Object.keys(DISHES).some(id=>S.owned[id]&&canMake(id));
-  if(!can&&S.money<20000){S.money+=50000;D.loan=50000}
+  if(S.debt>0&&D.profit>0){const rp=Math.min(S.money,S.debt,Math.round(D.profit*REPAY/100)*100);if(rp>0){S.money-=rp;S.debt-=rp;D.repay=rp}}
+  if(!can&&S.money<20000){S.money+=LOAN;S.debt=(S.debt||0)+LOAN_OWE;D.loan=LOAN}
   S.dh.push({d:S.day,arr:D.arr,ord:D.ord,cm:evCm(),m:modelArr(S.day)});if(S.dh.length>5)S.dh.shift();
   cancelSkill();R.combo=0;
   S.day++;
@@ -2137,6 +2143,7 @@ function summaryHTML(){
    '<div class="kv"><span>Hàng hỏng hết hạn ('+D.wasteQty+' phần)</span><b class="neg">-'+fmt(D.waste)+'</b></div>'+
    (D.penalty?'<div class="kv"><span>Phạt hợp đồng thương lái</span><b class="neg">-'+fmt(D.penalty)+'</b></div>':'')+
    '<div class="kv"><span>Lương nhân viên</span><b class="neg">-'+fmt(D.wages)+'</b></div>'+
+   '<div class="kv"><span>Thuê mặt bằng, điện nước</span><b class="neg">-'+fmt(D.rent)+'</b></div>'+
    '<div class="kv total"><span>Lợi nhuận</span><b class="'+(D.profit>=0?'pos':'neg')+'">'+fmt(D.profit)+'</b></div>'+
    (D.wasteQty?'<p class="note">Đã bỏ: '+Object.keys(D.wasteBy).map(i=>D.wasteBy[i].q+' '+ING[i].n.toLowerCase()+' ('+fmt(D.wasteBy[i].v)+')').join(', ')+'.</p>':'')+
    '<div class="hd">Trong ngày</div>'+
@@ -2152,7 +2159,8 @@ function summaryHTML(){
    D.regUps.map(u=>'<div class="kv"><span>'+u.n+' '+AFF_NAME[u.lv].toLowerCase()+'</span><b class="pos">+'+fmt(u.rw)+'</b></div>').join('')+
    ''+
    D.ctEnd.map(c=>'<p class="note">Hết hợp đồng '+c.sup+' · '+c.ing+': mua '+c.bought+'/'+c.min+' phần.</p>').join('')+
-   (D.loan?'<p class="note" style="margin-top:8px">Gia đình cho vay tạm '+fmt(D.loan)+' để bạn nhập hàng tiếp.</p>':'')+
+   (D.repay?'<div class="kv"><span>Trả nợ gia đình (30% lãi)</span><b class="neg">-'+fmt(D.repay)+'</b></div>':'')+
+   (D.loan?'<p class="note" style="margin-top:8px">Hết vốn: gia đình cho vay '+fmt(D.loan)+', bạn nợ '+fmt(S.debt)+'. Mỗi ngày có lãi sẽ trả 30% lợi nhuận.</p>':(S.debt>0?'<p class="note" style="margin-top:8px">Còn nợ gia đình '+fmt(S.debt)+'.</p>':''))+
    (D.fc?'<div class="hd">Dự báo ngày mai</div><div class="kv"><span>Khách dự kiến</span><b>'+D.fc.arr.lo+' – '+D.fc.arr.hi+'</b></div><div class="kv"><span>Bánh mì / xôi</span><b>'+Math.round(D.fc.share.bm*100)+'% / '+Math.round((1-D.fc.share.bm)*100)+'%</b></div><div class="kv"><span>Có thể bán chạy</span><b>'+(D.fc.dishes[0]?DISHES[D.fc.dishes[0].id].n:'-')+'</b></div><p class="note">Chỉ là ước tính, có thể lệch. Xem chi tiết ở Kho, tab Dự báo.</p>':'')+
    '<div class="hd">Lợi nhuận '+S.hist.length+' ngày gần nhất</div><div class="hist">'+S.hist.map(h=>'<div><i class="'+(h.p<0?'n':'')+'" style="height:'+Math.max(3,Math.abs(h.p)/mx*52)+'px"></i>N'+h.d+'</div>').join('')+'</div>';
 }
