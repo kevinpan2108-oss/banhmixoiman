@@ -61,3 +61,8 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Gộp tab Dự báo vào "Dự báo & chuẩn bị" (Kho còn 3 tab), nút ngoài màn chính cũng gộp.
 - Thêm "Sổ sách quán": tiền, chi phí cố định mỗi ngày, lãi trung bình, nợ (hiện ở tab trên và menu tạm dừng).
 - Thêm sao lưu/khôi phục tiến trình bằng mã (menu tạm dừng); hướng dẫn thêm phần chi phí và nợ.
+
+## Gộp nguồn mua và trả giá chợ lẻ
+- Kho còn 2 tab: **Nhập hàng** (chợ lẻ + thương lái cùng một chỗ, mỗi nguyên liệu hiện cả giá thương lái rẻ nhất) và **Dự báo & chuẩn bị**.
+- Đổi tên "Cửa hàng" thành **Đầu tư** (mở món, nâng cấp, nhân viên, trang trí) để khỏi nhầm là nơi mua nguyên liệu.
+- Thêm **Trả giá ở chợ lẻ**: chọn số lượng và mức bớt 5/10/15%, có thể bị từ chối, bị phản giá hoặc được bớt; 3 lượt mỗi ngày; phí khẩn cấp vẫn tính khi đang bán.

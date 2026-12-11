@@ -464,7 +464,7 @@ svg{display:block}
 
   <nav class="dock"><div class="in">
     <button data-m="kho"><i>📦</i>Kho</button>
-    <button data-m="shop"><i>🏪</i>Cửa hàng</button>
+    <button data-m="shop"><i>💼</i>Đầu tư</button>
     <button data-m="quest"><i>📋</i>Nhiệm vụ<b class="badge" id="qBadge" data-n="0"></b></button>
     <button data-m="menu"><i>📖</i>Thực đơn</button>
   </div></nav>
@@ -917,7 +917,7 @@ function rollMarket(){
     const hh=S.mhist[i]||(S.mhist[i]=[]);hh.push(m);while(hh.length>7)hh.shift();
     S.dem[i]=S.dem[i]*.4;
   });
-  S.supUsed={};S.supTry={};
+  S.supUsed={};S.supTry={};S.mkTry=0;
 }
 const visibleAll=()=>[...visibleIng('bm'),...visibleIng('xoi')];
 const histPrice=(i,m)=>Math.max(100,Math.round(ING[i].c*m/50)*50);
@@ -1855,7 +1855,7 @@ function renderPrep(){
     (function(){const e=expiring(1);return e.length?'<p class="warn">⏳ Sắp hỏng: '+e.slice(0,4).map(x=>x.q+' '+ING[x.i].n.toLowerCase()).join(', ')+(e.length>4?'…':'')+'</p>':''})()+
     (S.event?'<p>'+EVENTS[S.event].e+' <b>'+EVENTS[S.event].n+'</b>: '+EVENTS[S.event].d+'</p>':'')+
     (function(){const f=curFc();return '<p>Dự kiến hôm nay: <b>'+f.arr.lo+'–'+f.arr.hi+'</b> khách (ước tính)</p>'})()+
-    '<div class="two"><button class="b" data-a="gokho">📦 Nhập hàng</button><button class="b" data-a="gofc">📊 Dự báo &amp; chuẩn bị</button></div><div class="two"><button class="b" data-a="goshop">🏪 Cửa hàng</button></div>'+
+    '<div class="two"><button class="b" data-a="gokho">📦 Nhập hàng</button><button class="b" data-a="gofc">📊 Dự báo &amp; chuẩn bị</button></div><div class="two"><button class="b" data-a="goshop">💼 Đầu tư</button></div>'+
     '<button class="btn open" data-a="open">MỞ CỬA</button></div>';
 }
 function renderEvent(){
@@ -1869,7 +1869,7 @@ function refreshAll(){
 }
 
 /* =====================  BẢNG NỔI (MODAL)  ===================== */
-function openModal(m){$('#toast').className='';R.modal=m;R.confirmReset=false;el.ov.hidden=false;renderModal();el.shBody.scrollTop=0}
+function openModal(m){R.mkH=null;$('#toast').className='';R.modal=m;R.confirmReset=false;el.ov.hidden=false;renderModal();el.shBody.scrollTop=0}
 function closeModal(){
   if(R.modal==='summary'&&R.phase==='summary'){nextDay();return}
   if(R.phase==='summary'&&R.modal){openModal('summary');return}
@@ -1879,7 +1879,7 @@ function renderModal(){
   const m=R.modal,st=el.shBody.scrollTop;let title='',body='',foot='',closable=true;
   switch(m){
     case 'kho':title='Kho & Nhập hàng';body=khoHTML();break;
-    case 'shop':title='Cửa hàng';body=shopHTML();break;
+    case 'shop':title='Đầu tư';body=shopHTML();break;
     case 'quest':title='Nhiệm vụ & Cấp quán';body=questHTML();break;
     case 'menu':title='Thực đơn';body=menuHTML();break;
     case 'pause':title='Tạm dừng';body=pauseHTML();foot='<button class="b green wide" data-a="close">Tiếp tục chơi</button>';break;
@@ -1900,7 +1900,7 @@ function trendOf(i){
 function mkHTML(){
   const cap=capacity();let quick=0;
   const ev1=S.event&&EVENTS[S.event],ru=S.rumorEv&&EVENTS[S.rumorEv];
-  let top=feeBanner()+warnExpiring()+'<div class="evcard'+(ev1?'':' calm')+'">'+(ev1?'<b>'+ev1.e+' Hôm nay: '+ev1.n+'</b><br>'+ev1.d:'<b>Chợ hôm nay bình thường</b><br>Giá nhích lên xuống theo cung cầu.')+
+  let top=(R.mkH?mkHaggleHTML():'')+feeBanner()+warnExpiring()+'<div class="evcard'+(ev1?'':' calm')+'">'+(ev1?'<b>'+ev1.e+' Hôm nay: '+ev1.n+'</b><br>'+ev1.d:'<b>Chợ hôm nay bình thường</b><br>Giá nhích lên xuống theo cung cầu.')+
     (ru?'<br><span style="color:var(--ink2)">Tin đồn ngày mai: '+ru.e+' '+ru.n.toLowerCase()+' (chưa chắc đúng).</span>':'')+'</div>';
   const fr=feeRate();
   const groups=['bm','xoi'].map(st=>{
@@ -1915,10 +1915,11 @@ function mkHTML(){
       return '<div class="row wrapb"><div class="tile">'+ico(i)+'</div><div class="rb"><div class="rt">'+ING[i].n+' <em class="tr '+t[0]+'">'+t[1]+'</em></div>'+
         '<div class="rs">'+(fr?'Gốc '+fmt(p)+' + phí '+fmt(pu-p)+' = <b>'+fmt(pu)+'</b>':'Nay <b>'+fmt(p)+'</b>')+' · Qua '+fmt(y)+' · Kho <b>'+q+'</b>/'+cap+'</div>'+
         lotLines(i,2)+
-        '<div class="rs">'+spark(hist,col)+' <span>giá '+hist.length+' ngày</span></div></div>'+
+        '<div class="rs">'+spark(hist,col)+' <span>giá '+hist.length+' ngày</span></div>'+(function(){const b=bestSource(i,10);return b.sid?'<div class="rs">Thương lái rẻ nhất: <b>'+b.n+'</b> ~'+fmt(withFee(b.u))+'/phần (mua từ 10)</div>':''})()+'</div>'+
         '<div class="btns h"><button class="b sm" data-a="buy" data-i="'+i+'" data-n="5"'+(full||poor?' disabled':'')+'>+5</button>'+
         '<button class="b sm" data-a="buy" data-i="'+i+'" data-n="10"'+(full||poor?' disabled':'')+'>+10</button>'+
-        '<button class="b sm" data-a="buy" data-i="'+i+'" data-n="max"'+(full||poor?' disabled':'')+'>Đầy</button></div></div>';
+        '<button class="b sm" data-a="buy" data-i="'+i+'" data-n="max"'+(full||poor?' disabled':'')+'>Đầy</button>'+
+        '<button class="b sm" data-a="mkh" data-i="'+i+'"'+(full||poor||mkTries()<=0?' disabled':'')+'>Trả giá</button></div></div>';
     }).join('');
   }).join('');
   return top+'<button class="b green wide" style="margin-bottom:6px" data-a="quick"'+(quick<=0||S.money<=0?' disabled':'')+'>Nhập nhanh đủ 12 phần ('+fmt(quick)+(fr?' gồm phí':'')+')</button>'+
@@ -1981,7 +1982,69 @@ function supDetailHTML(){
    (lv>=2?'<p class="note">Khóa giá '+ING[i].n+' '+days+' ngày. Phải mua tối thiểu '+10*days+' phần qua '+s.n+', thiếu sẽ phạt 50% giá phần còn thiếu. Tối đa 3 hợp đồng.</p><button class="b wide" data-a="contract"'+(ct||S.contracts.length>=3?' disabled':'')+'>'+(ct?'Đã có hợp đồng':'Ký hợp đồng '+days+' ngày, giá '+fmt(quote(s,i,1,0)))+'</button>':'<p class="note">Cần độ thân thiết "Quen mặt" để ký hợp đồng.</p>');
   return h;
 }
-function thuongHTML(){return R.sup.id?supDetailHTML():supListHTML()}
+/* tab Nhập hàng: chợ lẻ + thương lái + trả giá, gộp một chỗ */
+function nhapHTML(){
+  if(R.sup.id)return '<p class="note">Đang nhập từ thương lái.</p>'+supDetailHTML();
+  return mkHTML()+'<div class="hd">Thương lái quen</div>'+supListHTML();
+}
+const MKTRY=3;
+const mkTries=()=>MKTRY-(S.mkTry||0);
+function mkP(i,qty,pct){
+  let p=.62-pct*3.2+(qty>=20?.08:qty>=10?.03:0);
+  const m=S.market[i];if(m<.92)p-=.1;else if(m>1.1)p+=.06;
+  p+=Math.min(.08,(S.rating-3.5)*.04);
+  return clamp(p,.05,.8);
+}
+const mkUnit=(i,pct)=>Math.max(100,Math.round(buyPrice(i)*(1-pct)/10)*10);
+const chanceTxt=p=>p>=.55?'Dễ':p>=.3?'Vừa':'Khó';
+function buyAt(i,n,u){
+  fixLot(i);
+  const cap=capacity(),pu=withFee(u);
+  const k=Math.min(n,cap-S.stock[i],Math.floor(S.money/pu));
+  if(k<=0)return 0;
+  addLot(i,k,pu);S.money-=pu*k;R.D.buy+=pu*k;R.D.fee+=(pu-u)*k;ev('buy',{n:k});
+  S.dem[i]=Math.min(.15,(S.dem[i]||0)+k*.003);
+  R.lastBuy={base:u*k,fee:(pu-u)*k,total:pu*k};
+  return k;
+}
+function mkFinish(r,pct){
+  const u=mkUnit(r.i,pct),k=buyAt(r.i,r.qty,u);
+  if(!k){r.msg={k:'bad',t:'Không đủ tiền hoặc kho đầy.'};r.offer=null;return false}
+  const saved=(buyPrice(r.i)-u)*k;
+  snd('coin');toast(buyMsg(k,ING[r.i].n+' (đã trả giá bớt '+Math.round(pct*100)+'%, tiết kiệm '+fmt(saved)+')',R.lastBuy),'good');
+  R.mkH=null;save();return true;
+}
+function mkHaggle(pct){
+  const r=R.mkH;if(!r)return;
+  if(mkTries()<=0){r.msg={k:'bad',t:'Bà con trong chợ chê mặc cả nhiều rồi, mai hãy trả giá tiếp.'};r.offer=null;return}
+  S.mkTry=(S.mkTry||0)+1;
+  const p=mkP(r.i,r.qty,pct),x=Math.random();r.offer=null;
+  if(x<p){mkFinish(r,pct);return}
+  if(x<p+.22&&pct>.05){
+    const c=pct>=.15?.08:.05;
+    r.offer={pct:c};
+    r.msg={k:'',t:'"Bớt '+Math.round(pct*100)+'% thì lỗ. Bớt '+Math.round(c*100)+'% thôi, lấy không?"'};
+  }else{
+    let why;
+    if(pct>=.15)why='Bớt nhiều vậy là tui lỗ vốn rồi.';
+    else if(S.market[r.i]<.92)why='Giá hôm nay rẻ sẵn rồi, không bớt thêm được.';
+    else if(r.qty<10)why='Mua ít mà đòi bớt, lấy nhiều hơn tui mới tính.';
+    else why='Hôm nay hàng đắt khách, không bớt được.';
+    r.msg={k:'bad',t:'"'+why+'"'};snd('nope');
+  }
+}
+function mkHaggleHTML(){
+  const r=R.mkH,i=r.i,pu=buyPrice(i),cap=capacity();
+  const qs=[5,10,20].map(q=>'<button class="b sm'+(r.qty===q?' green':'')+'" data-a="mkhq" data-n="'+q+'">'+q+' phần</button>').join('');
+  const ps=[5,10,15].map(p=>{const pp=mkP(i,r.qty,p/100);return '<button class="b sm" data-a="mkhp" data-p="'+p+'">Bớt '+p+'% · '+chanceTxt(pp)+'</button>'}).join('');
+  return '<div class="fcard"><div class="fh"><b>Trả giá: '+ING[i].n+'</b><span class="tag">Còn '+mkTries()+' lượt hôm nay</span></div>'+
+    '<div class="rs">Giá chợ '+fmt(pu)+'/phần. Xin bớt khi mua nhiều: mua '+r.qty+' phần, kho còn chỗ '+Math.max(0,cap-S.stock[i])+'.</div>'+
+    '<div class="two" style="margin:6px 0">'+qs+'</div><div class="two">'+ps+'</div>'+
+    (r.msg?'<p class="note '+(r.msg.k==='bad'?'warn':'')+'" style="margin-top:6px">'+r.msg.t+'</p>':'')+
+    (r.offer?'<button class="b green wide" data-a="mkoffer" style="margin-top:6px">Chịu bớt '+Math.round(r.offer.pct*100)+'%: '+fmt(mkUnit(i,r.offer.pct))+' × '+r.qty+'</button>':'')+
+    '<button class="b wide poor" data-a="mkhx" style="margin-top:6px">Thôi, không trả giá nữa</button></div>';
+}
+function thuongHTML(){return nhapHTML()}
 function rangeBar(lo,m,hi,mx){
   const a=lo/mx*100,b=hi/mx*100;
   return '<div class="rng"><i style="left:'+a.toFixed(1)+'%;width:'+Math.max(4,b-a).toFixed(1)+'%"></i></div>';
@@ -2042,9 +2105,9 @@ function prepHTML(){
   return h;
 }
 function khoHTML(){
-  const tabs=[['mk','Chợ'],['sp','Thương lái'],['pr','Dự báo & chuẩn bị']];
+  const tabs=[['mk','Nhập hàng'],['pr','Dự báo & chuẩn bị']];
   const seg='<div class="seg">'+tabs.map(t=>'<button data-a="ktab" data-t="'+t[0]+'" class="'+(R.khoTab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>';
-  return seg+(R.khoTab==='sp'?thuongHTML():(R.khoTab==='fc'||R.khoTab==='pr')?fcHTML()+costHTML()+prepHTML():mkHTML());
+  return seg+((R.khoTab==='fc'||R.khoTab==='pr')?fcHTML()+costHTML()+prepHTML():nhapHTML());
 }
 function shopHTML(){
   const tabs=[['dish','Món mới'],['up','Nâng cấp'],['staff','Nhân viên'],['decor','Trang trí']];
@@ -2123,7 +2186,7 @@ function menuHTML(){
       const d=DISHES[id],own=S.owned[id];
       return '<div class="row'+(own?'':' dim')+'"><div class="tile">'+dishSVG(d.st,d.ing,{steam:false})+'</div><div class="rb"><div class="rt">'+d.n+'</div>'+
         (own?'<div class="rs">'+d.ing.map(i=>ico(i,'s')+' '+ING[i].n).join(' · ')+'</div><div class="rs">Giá bán <b>'+fmt(priceOf(id))+'</b></div>'
-            :'<div class="rs">'+(S.lv<d.lv?'Mở ở cấp quán '+d.lv:'Mua ở Cửa hàng với '+fmt(d.cost))+'</div>')+'</div></div>';
+            :'<div class="rs">'+(S.lv<d.lv?'Mở ở cấp quán '+d.lv:'Mua ở Đầu tư với '+fmt(d.cost))+'</div>')+'</div></div>';
     }).join('')).join('');
 }
 function pauseHTML(){
@@ -2142,10 +2205,10 @@ function tutHTML(){
    '<li>Hết hàng thì vào <b>Kho</b> nhập thêm. Giá chợ đổi mỗi ngày nên nhập lúc rẻ sẽ lời hơn.</li>'+
    '<li><b>Khách quen</b> (có ♥ trên mặt) ghé theo ngày. Giao nhanh để họ thân hơn: boa nhiều hơn, kiên nhẫn hơn và có quà.</li>'+
    '<li><b>Hạn dùng</b>: mỗi lần nhập là một lô có hạn riêng, món làm ra dùng lô cũ trước. Hàng hết hạn bị loại sau khi đóng cửa và tính vào chi phí. <b>Kho lạnh</b> tăng sức chứa và kéo dài hạn. Nhập hàng lúc đang bán bị thêm <b>15% phí khẩn cấp</b>.</li>'+
-   '<li><b>Chợ biến động</b>: giá đổi theo cung cầu và sự kiện (mưa, khan trứng, heo về nhiều, lễ hội). Vào <b>Kho</b> xem giá nay/qua, xu hướng, rồi tab <b>Dự báo &amp; chuẩn bị</b> để biết số khách dự kiến và số lượng nên nhập. Kết bạn với <b>Thương lái</b> để trả giá, mua sỉ và ký hợp đồng giữ giá.</li>'+
+   '<li><b>Chợ biến động</b>: giá đổi theo cung cầu và sự kiện (mưa, khan trứng, heo về nhiều, lễ hội). Vào <b>Kho</b> xem giá nay/qua, xu hướng, rồi tab <b>Dự báo &amp; chuẩn bị</b> để biết số khách dự kiến và số lượng nên nhập. Ở chợ lẻ bạn có thể <b>Trả giá</b> (3 lượt mỗi ngày, bớt càng sâu càng khó). Kết bạn với <b>Thương lái</b> để trả giá, mua sỉ và ký hợp đồng giữ giá.</li>'+
    '<li><b>Chi phí cố định</b> mỗi ngày: lương nhân viên và tiền thuê mặt bằng, trừ dù ế khách. Hết vốn thì gia đình cho vay nhưng bạn phải trả thêm lãi. Xem tổng ở tab <b>Dự báo &amp; chuẩn bị</b>.</li>'+
-   '<li>Cuối ngày xem doanh thu và lợi nhuận. Dùng tiền ở <b>Cửa hàng</b> để mở món, nâng cấp quầy, thuê nhân viên và trang trí. Làm <b>Nhiệm vụ</b> để lên cấp quán.</li></ol>'+
-   '<p class="note" style="margin-top:10px">Mở Kho, Cửa hàng hay menu khác khi đang bán sẽ tạm dừng thời gian.</p>';
+   '<li>Cuối ngày xem doanh thu và lợi nhuận. Dùng tiền ở <b>Đầu tư</b> để mở món, nâng cấp quầy, thuê nhân viên và trang trí. Làm <b>Nhiệm vụ</b> để lên cấp quán.</li></ol>'+
+   '<p class="note" style="margin-top:10px">Mở Kho, Đầu tư hay menu khác khi đang bán sẽ tạm dừng thời gian.</p>';
 }
 function summaryHTML(){
   const D=R.sum;
@@ -2206,7 +2269,12 @@ document.addEventListener('click',e=>{
     case 'goshop':openModal('shop');break;
     case 'close':closeModal();break;
     case 'gofc':R.khoTab='pr';openModal('kho');break;
-    case 'ktab':R.khoTab=a.dataset.t;snd('click');renderModal();el.shBody.scrollTop=0;break;
+    case 'ktab':R.mkH=null;if(a.dataset.t==='mk'&&R.sup)R.sup.id=null;R.khoTab=a.dataset.t;snd('click');renderModal();el.shBody.scrollTop=0;break;
+    case 'mkh':R.mkH={i:a.dataset.i,qty:10,msg:null,offer:null};snd('click');renderModal();el.shBody.scrollTop=0;break;
+    case 'mkhq':if(R.mkH){R.mkH.qty=+a.dataset.n;R.mkH.offer=null;R.mkH.msg=null}snd('click');renderModal();break;
+    case 'mkhp':mkHaggle(+a.dataset.p/100);refreshAll();renderModal();break;
+    case 'mkoffer':if(R.mkH&&R.mkH.offer)mkFinish(R.mkH,R.mkH.offer.pct);refreshAll();renderModal();break;
+    case 'mkhx':R.mkH=null;snd('click');renderModal();break;
     case 'sup':R.sup={id:a.dataset.id,ing:null,qty:10,deal:null,offer:null,msg:null,mk:''};snd('click');renderModal();el.shBody.scrollTop=0;break;
     case 'supback':R.sup.id=null;R.sup.msg=null;snd('click');renderModal();break;
     case 'supi':R.sup.ing=a.dataset.i;R.sup.qty=Math.max(sup(R.sup.id).min,10);R.sup.deal=null;R.sup.offer=null;R.sup.msg=null;snd('click');renderModal();break;
