@@ -17,3 +17,10 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Chạm nhầm khách không còn bị phạt.
 - Khách có biểu cảm, bong bóng thoại và 8 khách quen với độ thân thiết.
 - Âm thanh tổng hợp mới, nhạc nền tùy chọn, chuyển động mượt hơn.
+
+## Quản lý kinh doanh (mới)
+- **Chợ biến động**: giá đổi theo cung cầu và sự kiện (mưa lớn, khan trứng, heo về nhiều, lễ hội, gà vào mùa, nếp mới). Xem giá hôm nay, hôm qua, xu hướng và lịch sử giá 7 ngày.
+- **Thương lái quen**: Chú Bảy, Cô Hoa, Bà Năm, Anh Tài. Trả giá có tỷ lệ thành công, có thể bị từ chối hoặc ra giá lại, mua nhiều được chiết khấu.
+- **Độ thân thiết** mở giá sỉ, ưu tiên hàng và hợp đồng giữ giá 3 đến 5 ngày (thiếu số lượng tối thiểu sẽ bị phạt).
+- **Dự báo** khách, tỷ lệ bánh mì/xôi và món bán chạy từ lịch sử 3 đến 5 ngày, khách quen và cấp quán. Chỉ hiện khoảng ước tính.
+- **Chuẩn bị nhập hàng**: tồn kho, số món làm được, nguyên liệu thiếu và số lượng gợi ý theo dự báo.

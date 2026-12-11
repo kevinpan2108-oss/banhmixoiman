@@ -246,6 +246,42 @@ svg{display:block}
 .sw button.on::after{left:27px}
 .stack{display:grid;gap:8px}
 
+
+/* ---------- Quản lý kinh doanh ---------- */
+.evb{position:absolute;right:8px;top:6px;background:rgba(255,255,255,.94);border:2px solid var(--ink);border-radius:12px;padding:0 8px;font:800 10.5px/1.6 var(--font-b);z-index:6;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.row.wrapb{flex-wrap:wrap}
+.row.wrapb .btns{flex:1 0 100%;flex-direction:row;justify-content:flex-end}
+.row.sel{border-color:var(--gold);background:#fffbe9}
+.row.pick{cursor:pointer}
+.evcard{border:2px solid var(--gold);background:linear-gradient(#fff6d6,#ffe9a8);border-radius:14px;padding:8px 10px;margin-bottom:10px;font:700 12.5px/1.4 var(--font-b)}
+.evcard b{font-family:var(--font-d);font-weight:800}
+.evcard.calm{border-color:var(--paper2);background:#fff}
+.tr{font:800 10.5px var(--font-b);padding:0 6px;border-radius:7px;color:#fff;white-space:nowrap}
+.tr.up{background:var(--bad)}.tr.dn{background:var(--good)}.tr.fl{background:#9a8b78}
+.spk{width:84px;height:22px;display:inline-block;vertical-align:middle}
+.rng{position:relative;height:12px;border-radius:7px;background:var(--paper2);margin:6px 0 4px;overflow:hidden}
+.rng i{position:absolute;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,var(--gold),var(--leaf))}
+.fcard{background:#fff;border:2px solid var(--paper2);border-radius:14px;padding:9px 10px;margin-bottom:10px}
+.fcard .fh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.fcard .fh b{font:800 15px/1.2 var(--font-d)}
+.fcard .nt{font:700 11.5px/1.4 var(--font-b);color:var(--ink2);margin-top:6px}
+.split{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:6px 0 3px;font:800 10px/16px var(--font-b);color:#fff}
+.split i{display:block;font-style:normal;text-align:center;overflow:hidden;white-space:nowrap}
+.split .s1{background:#d99a1f}.split .s2{background:var(--leaf)}
+.form{background:#fff;border:2px solid var(--gold);border-radius:14px;padding:10px;margin-top:6px}
+.qrow{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+.qrow .b{min-width:0;padding:5px 9px}
+.msg{font:800 12.5px/1.35 var(--font-b);padding:7px 9px;border-radius:10px;margin-top:6px;background:#fff3cf}
+.msg.good{background:#dff5e7;color:#17613a}.msg.bad{background:#ffe3df;color:#8c2118}
+.tag.warn{background:var(--warn)}
+.b.on{outline:3px solid var(--ink)}
+.kv.sm{font-size:12.5px;padding:3px 0}
+.supcard{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.supcard .tile{width:52px;height:52px}
+.supcard .tile svg{width:46px;height:46px}
+.mini.pk i{background:#e8344e}
+.rt .tag:not(.good):not(.bad):not(.warn){background:var(--paper2);color:var(--ink)}
+
 /* ---------- Thông báo & hiệu ứng ---------- */
 #toast,#banner{position:fixed;left:50%;transform:translateX(-50%);z-index:70;pointer-events:none;max-width:min(92%,440px);text-align:center}
 #toast{top:calc(env(safe-area-inset-top,0px) + 82px);background:rgba(46,26,16,.92);color:#fff;font:800 13.5px/1.3 var(--font-d);padding:7px 14px;border-radius:14px;opacity:0;transition:opacity .15s}
@@ -333,6 +369,7 @@ svg{display:block}
   </div></header>
 
   <section class="scene" id="scene">
+    <div class="evb" id="evb" hidden></div>
     <div class="signrow"><div class="sign"><b>BÁNH MÌ XÔI MẶN</b><small>BÀ TUYỀN · NGON TỪ SÁNG SỚM</small></div></div>
     <div class="awning"></div><div class="valance"></div>
     <div class="decor in" id="decor"></div>
@@ -481,6 +518,32 @@ const AFF=[0,3,8,16];
 const affLv=a=>AFF.filter(t=>a>=t).length;
 const AFF_NAME=['','Quen mặt','Thân quen','Rất thân','Khách ruột'];
 
+
+/* ----- Chợ biến động & thương lái ----- */
+const EVENTS={
+  mua:{n:'Mưa lớn',e:'🌧️',d:'Rau củ đắt lên, khách đi chợ ít hơn',p:{dualeo:1.3,duachua:1.25,hanhphi:1.2,dua:1.15},cm:.85},
+  trung:{n:'Khan hiếm trứng',e:'🥚',d:'Trứng đắt vọt, thương lái ít hàng',p:{trung:1.6},short:['trung'],cm:1},
+  heo:{n:'Heo về nhiều',e:'🐖',d:'Thịt heo và đồ chế biến rẻ hơn',p:{heo:.78,thit:.82,xiumai:.85,lapxuong:.85,ruoc:.9,cha:.9},cm:1},
+  lehoi:{n:'Lễ hội',e:'🎉',d:'Khách đông hơn, giá nhích lên mọi mặt hàng',all:1.08,cm:1.25},
+  ga:{n:'Gà vào mùa',e:'🐔',d:'Gà xé rẻ hơn',p:{ga:.75},cm:1},
+  nep:{n:'Nếp mới về',e:'🌾',d:'Nếp và đậu rẻ hơn',p:{xoitrang:.85,dauxanh:.85,xoigac:.88},cm:1}
+};
+const evMult=(id,i)=>{const v=EVENTS[id];return (v.all||1)*((v.p&&v.p[i])||1)};
+const evCm=()=>S.event&&EVENTS[S.event]?EVENTS[S.event].cm:1;
+const SUPS=[
+  {id:'bay',n:'Chú Bảy',role:'Rau củ và bánh mì',lv:1,hard:.1,min:1,xd:0,items:['banh','dualeo','duachua','hanhphi','dua','tuong','duong'],look:{sk:2,hc:'#8a8a8a',hs:'nonla',shirt:'#58b368'}},
+  {id:'hoa',n:'Cô Hoa',role:'Thịt, chả và pate',lv:1,hard:.3,min:1,xd:0,items:['thit','cha','heo','xiumai','lapxuong','ga','ruoc','pate'],look:{sk:0,hc:'#2B1B14',hs:'bun',shirt:'#e0526a'}},
+  {id:'nam',n:'Bà Năm',role:'Trứng, nếp và đậu',lv:2,hard:.2,min:1,xd:0,items:['trung','xoitrang','dauxanh','xoigac','mohanh','phong'],look:{sk:1,hc:'#a8a8a8',hs:'bun',shirt:'#9b6fd1'}},
+  {id:'tai',n:'Anh Tài',role:'Đầu mối sỉ, đủ mọi loại, mua tối thiểu 20 phần',lv:4,hard:.45,min:20,xd:.04,items:Object.keys(ING),look:{sk:1,hc:'#1B1B1B',hs:'short',shirt:'#3a3a52',acc:'glasses'}}
+];
+const SAFF=[0,4,12,25];
+const supLv=a=>SAFF.filter(t=>a>=t).length;
+const SUP_LVN=['','Mới quen','Quen mặt','Thân thiết','Bạn hàng'];
+const SUP_DISC=[0,.05,.08,.11];
+const SUP_PERK={2:'Mở giá sỉ giảm 5% và hợp đồng giữ giá 3 ngày',3:'Giá sỉ giảm 8%, ưu tiên hàng (nguồn nhiều hơn 50%, không thiếu khi khan hiếm), thêm 1 lượt trả giá mỗi ngày',4:'Giá sỉ giảm 11% và hợp đồng giữ giá 5 ngày'};
+const bulkDisc=q=>q>=40?.08:q>=20?.04:0;
+const sup=id=>SUPS.find(s=>s.id===id);
+
 /* ----- Lời thoại ----- */
 const L_ARR=['Cho con {m} nha Bà Tuyền!','{m} một phần nha Bà!','Bà Tuyền ơi, lấy giùm {m}!','Cho em {m} đi bà!','Lấy {m} nha bà ơi!'];
 const L_ARR2=['Cho con {m} với {m2} nha!','Bà ơi, {m} và {m2} nghe!'];
@@ -594,10 +657,10 @@ function faceSVG(L,mood){
 
 /* =====================  TRẠNG THÁI  ===================== */
 function freshState(){
-  const s={v:1,day:1,money:120000,xp:0,lv:1,rating:3.5,stock:{},avg:{},market:{},owned:{},reg:{},
+  const s={v:1,day:1,money:120000,xp:0,lv:1,rating:3.5,stock:{},avg:{},market:{},owned:{},reg:{},walk:{},dem:{},mprev:{},mhist:{},event:null,rumorEv:null,sup:{},supUsed:{},supTry:{},contracts:[],dh:[],
     up:{bm:0,xoi:0,seats:0,fridge:0},staff:{bm:0,xoi:0},decor:{},quests:[],qid:1,hist:[],
     life:{served:0,earned:0,days:0},settings:{sound:true,hints:true,music:false},seenTut:false};
-  Object.keys(ING).forEach(i=>{s.stock[i]=0;s.avg[i]=ING[i].c;s.market[i]=1});
+  Object.keys(ING).forEach(i=>{s.stock[i]=0;s.avg[i]=ING[i].c;s.market[i]=1;s.walk[i]=1;s.dem[i]=0;s.mprev[i]=1;s.mhist[i]=[1]});
   START_DISHES.forEach(d=>{s.owned[d]=1;DISHES[d].ing.forEach(i=>s.stock[i]=8)});
   return s;
 }
@@ -609,7 +672,9 @@ function load(){
       const o=JSON.parse(j);
       if(o&&o.v===1){
         const s=Object.assign(f,o);
-        ['stock','avg','market','up','staff','decor','settings','life'].forEach(k=>{s[k]=Object.assign({},f[k],o[k]||{})});
+        ['stock','avg','market','up','staff','decor','settings','life','walk','dem','mprev','sup','supUsed','supTry'].forEach(k=>{s[k]=Object.assign({},f[k],o[k]||{})});
+        s.mhist=Object.assign({},f.mhist,o.mhist||{});Object.keys(ING).forEach(i=>{if(!Array.isArray(s.mhist[i])||!s.mhist[i].length)s.mhist[i]=[s.market[i]]});
+        if(!Array.isArray(s.contracts))s.contracts=[];if(!Array.isArray(s.dh))s.dh=[];
         s.owned=Object.assign({},o.owned||{});
         s.reg=Object.assign({},o.reg||{});
         START_DISHES.forEach(d=>s.owned[d]=1);
@@ -623,9 +688,9 @@ function load(){
 }
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const newStats=()=>({rev:0,tips:0,cogs:0,buy:0,served:0,cust:0,left:0,regV:0,byDish:{},wages:0,loan:0,lvUps:[],regUps:[],profit:0,day:0});
+const newStats=()=>({arr:0,ord:{},penalty:0,ctEnd:[],fc:null,rev:0,tips:0,cogs:0,buy:0,served:0,cust:0,left:0,regV:0,byDish:{},wages:0,loan:0,lvUps:[],regUps:[],profit:0,day:0});
 const R={phase:'prep',t:DAY_LEN,closeT:0,spawnT:1,customers:[],cid:0,stall:'bm',trays:{bm:[],xoi:[]},cooks:{bm:null,xoi:null},
-  modal:null,streak:0,shopTab:'dish',D:newStats(),sum:null,confirmReset:false,regToday:{},ready:{bm:null,xoi:null},dm:S.money,bubbles:0};
+  modal:null,streak:0,shopTab:'dish',D:newStats(),sum:null,confirmReset:false,regToday:{},ready:{bm:null,xoi:null},dm:S.money,bubbles:0,khoTab:'mk',sup:{id:null,ing:null,qty:10,deal:null,offer:null,msg:null,mk:''}};
 
 /* =====================  TIỆN ÍCH TÍNH TOÁN  ===================== */
 const seats=()=>3+S.up.seats;
@@ -643,7 +708,193 @@ function trayDish(st){
   const sig=R.trays[st].slice().sort().join('|');
   return Object.keys(DISHES).find(id=>S.owned[id]&&DISHES[id].sig===sig)||null;
 }
-function newMarket(){Object.keys(ING).forEach(i=>{S.market[i]=Math.round((.85+Math.random()*.4)*100)/100})}
+function pickEvent(not){return pick(Object.keys(EVENTS).filter(k=>k!==not))}
+function rollMarket(){
+  S.mprev=Object.assign({},S.market);
+  const actual=(S.rumorEv&&Math.random()<.85)?S.rumorEv:(Math.random()<.1?pickEvent():null);
+  S.event=actual;
+  S.rumorEv=Math.random()<.5?pickEvent(actual):null;
+  Object.keys(ING).forEach(i=>{
+    S.walk[i]=clamp(1+(S.walk[i]-1)*.6+rnd(-.09,.09),.82,1.28);
+    let m=S.walk[i]*(1+S.dem[i])*(actual?evMult(actual,i):1);
+    m=Math.round(clamp(m,.7,1.9)*100)/100;
+    S.market[i]=m;
+    const hh=S.mhist[i]||(S.mhist[i]=[]);hh.push(m);while(hh.length>7)hh.shift();
+    S.dem[i]=S.dem[i]*.4;
+  });
+  S.supUsed={};S.supTry={};
+}
+const visibleAll=()=>[...visibleIng('bm'),...visibleIng('xoi')];
+const histPrice=(i,m)=>Math.max(100,Math.round(ING[i].c*m/50)*50);
+function spark(vals,color){
+  const w=84,h=22,mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),r=(mx-mn)||1;
+  const pts=vals.map((v,k)=>[(vals.length>1?k/(vals.length-1):1)*(w-8)+4,h-4-(v-mn)/r*(h-8)]);
+  const l=pts[pts.length-1];
+  return '<svg class="spk" viewBox="0 0 84 22" aria-hidden="true"><polyline points="'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+l[0].toFixed(1)+'" cy="'+l[1].toFixed(1)+'" r="2.8" fill="'+color+'"/></svg>';
+}
+
+
+/* ----- Thương lái ----- */
+const supState=id=>S.sup[id]||(S.sup[id]={aff:0,deals:0});
+const supLevel=id=>supLv(supState(id).aff);
+const supOpen=s=>S.lv>=s.lv;
+const triesMax=id=>supLevel(id)>=3?3:2;
+const triesLeft=id=>triesMax(id)-(S.supTry[id]||0);
+function supSupplyLeft(s,i){
+  const lv=supLevel(s.id);
+  let base=30*(s.id==='tai'?2:1)*(lv>=3?1.5:1);
+  const e=S.event&&EVENTS[S.event];
+  if(e&&e.short&&e.short.includes(i)&&lv<3)base*=.4;
+  return Math.max(0,Math.floor(base)-(S.supUsed[s.id+':'+i]||0));
+}
+const contractFor=(sid,i)=>S.contracts.find(c=>c.sup===sid&&c.ing===i);
+function quote(s,i,qty,pct){
+  const ct=contractFor(s.id,i);
+  if(ct)return ct.price;
+  const lv=supLevel(s.id),lvd=(lv>=2?SUP_DISC[lv-1]:0)+s.xd;
+  const u=ING[i].c*S.market[i]*(1-lvd)*(1-bulkDisc(qty))*(1-(pct||0));
+  return Math.max(100,Math.round(u/10)*10);
+}
+function haggleP(s,i,qty,pct){
+  const lv=supLevel(s.id),m=S.market[i];
+  let p=.8-pct*3.4+.07*(lv-1)-s.hard*.2+(qty>=40?.1:qty>=20?.05:0);
+  if(m<.92)p-=.1;else if(m>1.1)p+=.06;
+  return clamp(p,.06,.9);
+}
+function supHaggle(pct){
+  const r=R.sup,s=sup(r.id),i=r.ing,q=r.qty;
+  if(triesLeft(s.id)<=0){r.msg={k:'bad',t:s.n+': "Hôm nay hết nói chuyện giá rồi, mai ghé lại nha."'};return}
+  S.supTry[s.id]=(S.supTry[s.id]||0)+1;
+  const p=haggleP(s,i,q,pct),x=Math.random();
+  r.offer=null;
+  if(x<p){
+    r.deal={ing:i,qty:q,unit:quote(s,i,q,pct),pct};
+    r.msg={k:'good',t:s.n+': "Thôi được, bán cho Bà Tuyền giá này, lần sau nhớ ghé nữa."'};snd('coin');
+  }else if(x<p+.22&&pct>.05){
+    const c=pct>=.15?.08:.05;
+    r.offer={ing:i,qty:q,pct:c,unit:quote(s,i,q,c)};
+    r.msg={k:'',t:s.n+': "Bớt '+Math.round(pct*100)+'% thì lỗ. Bớt '+Math.round(c*100)+'% thôi, được thì lấy."'};
+  }else{
+    r.deal=null;
+    let why;
+    if(pct>=.15)why='Bớt tới '+Math.round(pct*100)+'% là tui lỗ vốn rồi.';
+    else if(q<20)why='Mua có chút xíu mà đòi bớt, lấy từ 20 phần trở lên tui mới tính.';
+    else if(supLevel(s.id)<=1)why='Mình mới quen, chưa bớt được đâu. Mua thêm vài lần rồi tính.';
+    else if(S.market[i]<.92)why='Giá chợ đang rẻ sẵn rồi, không bớt thêm được.';
+    else why='Hôm nay hàng khan, không bớt được.';
+    r.msg={k:'bad',t:s.n+': "'+why+'"'};snd('nope');
+  }
+}
+function supBuy(){
+  const r=R.sup,s=sup(r.id),i=r.ing;
+  let q=r.qty;
+  if(q<s.min){toast(s.n+' chỉ bán từ '+s.min+' phần','bad');return}
+  const left=supSupplyLeft(s,i),room=capacity()-S.stock[i];
+  let dealOk=r.deal&&r.deal.ing===i&&r.deal.qty===q;
+  let unit=dealOk?r.deal.unit:quote(s,i,q,0);
+  let k=Math.min(q,left,room,Math.floor(S.money/unit));
+  if(k<=0){toast(left<=0?'Thương lái hết hàng hôm nay':room<=0?'Kho đã đầy':'Không đủ tiền','bad');snd('nope');return}
+  if(k<s.min){toast('Không đủ chỗ/tiền để mua tối thiểu '+s.min+' phần','bad');return}
+  if(k!==q){dealOk=false;unit=quote(s,i,k,0)}
+  S.avg[i]=(S.avg[i]*S.stock[i]+unit*k)/(S.stock[i]+k);
+  S.stock[i]+=k;S.money-=unit*k;R.D.buy+=unit*k;ev('buy',{n:k});
+  S.dem[i]=Math.min(.15,(S.dem[i]||0)+k*.002);
+  const key=s.id+':'+i;S.supUsed[key]=(S.supUsed[key]||0)+k;
+  const ct=contractFor(s.id,i);if(ct)ct.bought+=k;
+  const st=supState(s.id),before=supLv(st.aff);
+  st.deals++;st.aff+=k>=30?2:1;
+  const after=supLv(st.aff);
+  r.deal=null;r.offer=null;
+  r.msg={k:'good',t:'Đã mua '+k+' '+ING[i].n+' với giá '+fmt(unit)+'/phần, tổng '+fmt(unit*k)+'.'};
+  if(after>before){
+    r.msg.t+=' '+s.n+' giờ '+SUP_LVN[after].toLowerCase()+' với bạn: '+SUP_PERK[after]+'.';
+    snd('lvl');
+  }else snd('coin');
+  save();refreshAll();bumpMoney();
+}
+function supContract(){
+  const r=R.sup,s=sup(r.id),i=r.ing,lv=supLevel(s.id);
+  if(lv<2){r.msg={k:'bad',t:s.n+' chưa tin bạn để ký hợp đồng. Cần thân hơn.'};return}
+  if(contractFor(s.id,i)){r.msg={k:'bad',t:'Đã có hợp đồng cho '+ING[i].n+' với '+s.n+'.'};return}
+  if(S.contracts.length>=3){r.msg={k:'bad',t:'Chỉ giữ tối đa 3 hợp đồng cùng lúc.'};return}
+  const days=lv>=4?5:3,price=quote(s,i,1,0);
+  S.contracts.push({sup:s.id,ing:i,price,left:days,days,min:10*days,bought:0});
+  r.msg={k:'good',t:'Ký hợp đồng '+days+' ngày với '+s.n+': '+ING[i].n+' giữ giá '+fmt(price)+'/phần. Phải mua tối thiểu '+10*days+' phần, thiếu sẽ bị phạt 50% giá phần còn thiếu.'};
+  snd('lvl');save();
+}
+function bestSource(i,qty){
+  let best={n:'Chợ lẻ',u:buyPrice(i)};
+  SUPS.forEach(s=>{
+    if(!supOpen(s)||!s.items.includes(i)||qty<s.min)return;
+    if(supSupplyLeft(s,i)<qty)return;
+    const u=quote(s,i,qty,0);
+    if(u<best.u)best={n:s.n,u,sid:s.id};
+  });
+  return best;
+}
+
+/* ----- Dự báo ----- */
+function modelArr(day){
+  const base=Math.max(3.6,7.2-.18*(day-1)-.1*S.lv);
+  const f=1.3-S.rating*.1,sp=1-clamp(B().spawn,0,.5);
+  return Math.min(30,(DAY_LEN-1)/(base*f*sp));
+}
+function forecast(day,evId,certain,title){
+  const ev=evId&&EVENTS[evId]?EVENTS[evId]:null;
+  const cmT=ev?ev.cm:1,pE=certain?1:.85;
+  const cmExp=1+(cmT-1)*pE;
+  const mT=modelArr(day);
+  const hs=S.dh.slice(-5),n=hs.length;
+  const ws=hs.map((h,k)=>1+k*.5);
+  const vals=hs.map(h=>h.arr/(h.cm||1)*mT/(h.m||mT));
+  let mean,rel=.25;
+  const model=mT*.85;
+  if(n){
+    const sw=ws.reduce((a,b)=>a+b,0);
+    const hm=vals.reduce((a,v,k)=>a+v*ws[k],0)/sw;
+    mean=n>=3?hm:(hm*n+model*(3-n))/3;
+    if(n>=2){const mu=vals.reduce((a,b)=>a+b,0)/n;const sd=Math.sqrt(vals.reduce((a,v)=>a+(v-mu)*(v-mu),0)/n);rel=sd/Math.max(1,mu)}
+  }else mean=model;
+  rel=clamp(rel,.1,.35)+(certain?0:.05);
+  mean*=cmExp;
+  const lo=Math.max(0,Math.round(mean*(1-rel*1.3))),hi=Math.max(lo+1,Math.round(mean*(1+rel*1.3)));
+  const owned=Object.keys(DISHES).filter(d=>S.owned[d]);
+  const regs=REGS.filter(r=>S.lv>=r.lv);
+  const E=Math.min(regs.length,.32*mean*.8),q=regs.length?E/regs.length:0;
+  const two=S.lv>=2?Math.min(.4,.1+.07*S.lv)*.95:0;
+  const orders=mean*(1+two);
+  const tot={};let T=0;
+  hs.forEach((h,k)=>{for(const d in h.ord){tot[d]=(tot[d]||0)+h.ord[d]*ws[k];T+=h.ord[d]*ws[k]}});
+  const prior=1/owned.length,wn=Math.min(n,3);
+  const sc={};let sum=0;
+  owned.forEach(d=>{sc[d]=(T>0&&tot[d]!==undefined)?((tot[d]/T)*wn+prior)/(wn+1):prior;sum+=sc[d]});
+  owned.forEach(d=>{sc[d]/=sum});
+  const cnt={};
+  owned.forEach(d=>{cnt[d]=Math.max(0,orders-E)*sc[d]});
+  regs.forEach(r=>{
+    const fav=S.owned[r.fav]?r.fav:null;
+    if(fav)cnt[fav]+=q*.65;
+    owned.forEach(d=>{cnt[d]+=q*(fav?.35:1)*sc[d]});
+  });
+  const dishes=owned.map(d=>{
+    const c=cnt[d],sp=rel*c+1.3*Math.sqrt(c);
+    return {id:d,m:c,lo:Math.max(0,Math.round(c-sp)),hi:Math.round(c+sp)};
+  }).sort((a,b)=>b.m-a.m);
+  let bm=0,all=0;dishes.forEach(x=>{all+=x.m;if(DISHES[x.id].st==='bm')bm+=x.m});
+  const sh=all?bm/all:.5,ss=.04+.2/Math.sqrt(n+1);
+  const need={};
+  dishes.forEach(x=>DISHES[x.id].ing.forEach(i=>{
+    const o=need[i]||(need[i]={m:0,lo:0,hi:0});o.m+=x.m;o.lo+=x.lo;o.hi+=x.hi;
+  }));
+  const conf=!certain&&ev?(n>=4?'Vừa':'Thấp'):(n>=4?'Khá':n>=2?'Vừa':'Thấp');
+  return {title:title||'Dự báo',day,evId:ev?evId:null,certain,n,arr:{m:mean,lo,hi},share:{bm:sh,lo:Math.max(0,sh-ss),hi:Math.min(1,sh+ss)},
+    dishes,need,conf,regs:regs.map(r=>r.n),regE:E,hist:hs.map(h=>h.arr)};
+}
+function curFc(){
+  if(R.phase==='open'||R.phase==='closing')return forecast(S.day+1,S.rumorEv,false,'Dự báo ngày mai (ngày '+(S.day+1)+')');
+  return forecast(S.day,S.event,true,'Dự báo hôm nay (ngày '+S.day+')');
+}
+
 
 /* =====================  ÂM THANH (tổng hợp bằng WebAudio)  ===================== */
 let AC=null,MG=null,NB=null,musicTm=0,musicStep=0;
@@ -870,7 +1121,7 @@ function refreshOrderEl(c){
 function spawnGap(){
   const base=Math.max(3.6,7.2-.18*(S.day-1)-.1*S.lv);
   const f=1.3-S.rating*.1, sp=1-clamp(B().spawn,0,.5);
-  return base*f*sp*(.75+Math.random()*.5);
+  return base*f*sp/evCm()*(.75+Math.random()*.5);
 }
 function pickRegular(){
   const inQ=new Set(R.customers.map(c=>c.reg&&c.reg.id));
@@ -896,6 +1147,7 @@ function spawnCustomer(){
   const c={id:++R.cid,look:reg?reg.look:randLook(),reg,slot,rush,max,pat:max,state:'wait',leaveT:0,fx:null,w1:false,w2:false,bub:null,
     orders:orders.map(d=>({dish:d,done:false,reserved:false}))};
   R.customers.push(c);buildCustEl(c);
+  R.D.arr++;c.orders.forEach(o=>{R.D.ord[o.dish]=(R.D.ord[o.dish]||0)+1});
   if(reg){R.D.regV++;snd('regular')}else snd('bell');
   markTargets();updTabs();
   setTimeout(()=>{
@@ -1101,7 +1353,18 @@ function endDay(){
   S.life.days++;S.life.earned+=D.rev+D.tips;
   const can=Object.keys(DISHES).some(id=>S.owned[id]&&canMake(id));
   if(!can&&S.money<20000){S.money+=50000;D.loan=50000}
-  S.day++;newMarket();
+  S.dh.push({d:S.day,arr:D.arr,ord:D.ord,cm:evCm(),m:modelArr(S.day)});if(S.dh.length>5)S.dh.shift();
+  S.contracts=S.contracts.filter(ct=>{
+    ct.left--;
+    if(ct.left>0)return true;
+    const short=Math.max(0,ct.min-ct.bought),pen=Math.round(short*ct.price*.5);
+    S.money-=Math.min(S.money,pen);D.penalty+=pen;
+    D.ctEnd.push({sup:sup(ct.sup).n,ing:ING[ct.ing].n,bought:ct.bought,min:ct.min,pen});
+    return false;
+  });
+  S.day++;
+  D.fc=forecast(S.day,S.rumorEv,false,'Dự báo ngày mai');
+  rollMarket();
   R.customers.forEach(c=>{if(c.bub)c.bub.remove();c.el.remove()});R.customers=[];R.bubbles=0;
   R.cooks={bm:null,xoi:null};R.trays={bm:[],xoi:[]};R.ready={bm:null,xoi:null};
   R.sum=D;R.D=newStats();R.phase='summary';
@@ -1109,7 +1372,7 @@ function endDay(){
 }
 function nextDay(){
   R.phase='prep';R.sum=null;closeModal();
-  toast('Nhập hàng rồi bấm MỞ CỬA nhé');
+  toast(S.event?EVENTS[S.event].e+' '+EVENTS[S.event].n+': '+EVENTS[S.event].d:'Nhập hàng rồi bấm MỞ CỬA nhé');
 }
 
 /* =====================  GIAO DIỆN CHÍNH  ===================== */
@@ -1206,11 +1469,17 @@ function renderPrep(){
     (lastP!==null?'<p>Hôm qua lãi <b class="'+(lastP>=0?'pos':'neg')+'">'+fmt(lastP)+'</b></p>':'<p>Chào mừng đến quán Bà Tuyền!</p>')+
     (low.length?'<p class="warn">Sắp hết: '+low.slice(0,5).map(i=>ING[i].n).join(', ')+(low.length>5?'…':'')+'</p>':'<p>Kho đủ hàng, sẵn sàng bán.</p>')+
     (!anyMake?'<p class="warn">Chưa đủ nguyên liệu làm món nào! Hãy vào Kho nhập hàng.</p>':'')+
-    '<div class="two"><button class="b" data-a="gokho">📦 Nhập hàng</button><button class="b" data-a="goshop">🏪 Cửa hàng</button></div>'+
+    (S.event?'<p>'+EVENTS[S.event].e+' <b>'+EVENTS[S.event].n+'</b>: '+EVENTS[S.event].d+'</p>':'')+
+    (function(){const f=curFc();return '<p>Dự kiến hôm nay: <b>'+f.arr.lo+'–'+f.arr.hi+'</b> khách (ước tính)</p>'})()+
+    '<div class="two"><button class="b" data-a="gokho">📦 Nhập hàng</button><button class="b" data-a="gofc">📊 Dự báo</button></div><div class="two"><button class="b" data-a="goshop">🏪 Cửa hàng</button></div>'+
     '<button class="btn open" data-a="open">MỞ CỬA</button></div>';
 }
+function renderEvent(){
+  const b=$('#evb');
+  if(S.event&&EVENTS[S.event]){b.hidden=false;b.textContent=EVENTS[S.event].e+' '+EVENTS[S.event].n}else b.hidden=true;
+}
 function refreshAll(){
-  refreshSlots();renderDecor();updHUD();buildGrid();renderPrep();updTabs();
+  renderEvent();refreshSlots();renderDecor();updHUD();buildGrid();renderPrep();updTabs();
   $('#app').classList.toggle('nohint',!S.settings.hints);
   if(R.modal)renderModal();
 }
@@ -1238,24 +1507,145 @@ function renderModal(){
   el.shBody.scrollTop=st;
 }
 
-function khoHTML(){
+const sgn=n=>n>0?'+':'';
+function trendOf(i){
+  const d=S.market[i]-(S.mprev[i]||1);
+  return d>=.03?['up','▲ Tăng']:d<=-.03?['dn','▼ Giảm']:['fl','● Ổn định'];
+}
+function mkHTML(){
   const cap=capacity();let quick=0;
+  const ev1=S.event&&EVENTS[S.event],ru=S.rumorEv&&EVENTS[S.rumorEv];
+  let top='<div class="evcard'+(ev1?'':' calm')+'">'+(ev1?'<b>'+ev1.e+' Hôm nay: '+ev1.n+'</b><br>'+ev1.d:'<b>Chợ hôm nay bình thường</b><br>Giá nhích lên xuống theo cung cầu.')+
+    (ru?'<br><span style="color:var(--ink2)">Tin đồn ngày mai: '+ru.e+' '+ru.n.toLowerCase()+' (chưa chắc đúng).</span>':'')+'</div>';
   const groups=['bm','xoi'].map(st=>{
     const ids=visibleIng(st);
     return '<div class="hd">'+(st==='bm'?'Quầy bánh mì':'Quầy xôi')+'</div>'+ids.map(i=>{
-      const p=buyPrice(i),q=S.stock[i],m=S.market[i];
+      const p=buyPrice(i),q=S.stock[i],m=S.market[i],y=histPrice(i,S.mprev[i]||1);
       if(q<12)quick+=(12-q)*p;
-      const tag=m<=.95?' <em class="tag good">Rẻ</em>':m>=1.12?' <em class="tag bad">Đắt</em>':'';
+      const t=trendOf(i);
+      const hist=(S.mhist[i]||[1]);
+      const col=t[0]==='up'?'#c0392b':t[0]==='dn'?'#2e8b57':'#8a7a66';
       const full=q>=cap,poor=S.money<p;
-      return '<div class="row"><div class="tile">'+ING[i].e+'</div><div class="rb"><div class="rt">'+ING[i].n+tag+'</div>'+
-        '<div class="rs">Còn <b>'+q+'</b>/'+cap+' · '+fmt(p)+'/phần</div><div class="mini"><i style="width:'+Math.min(100,q/cap*100)+'%"></i></div></div>'+
+      return '<div class="row wrapb"><div class="tile">'+ING[i].e+'</div><div class="rb"><div class="rt">'+ING[i].n+' <em class="tr '+t[0]+'">'+t[1]+'</em></div>'+
+        '<div class="rs">Nay <b>'+fmt(p)+'</b> · Qua '+fmt(y)+' · Kho <b>'+q+'</b>/'+cap+'</div>'+
+        '<div class="rs">'+spark(hist,col)+' <span>giá '+hist.length+' ngày</span></div></div>'+
         '<div class="btns h"><button class="b sm" data-a="buy" data-i="'+i+'" data-n="5"'+(full||poor?' disabled':'')+'>+5</button>'+
         '<button class="b sm" data-a="buy" data-i="'+i+'" data-n="10"'+(full||poor?' disabled':'')+'>+10</button>'+
         '<button class="b sm" data-a="buy" data-i="'+i+'" data-n="max"'+(full||poor?' disabled':'')+'>Đầy</button></div></div>';
     }).join('');
   }).join('');
-  return '<p class="note">Giá chợ đổi mỗi ngày. Hàng nhập về vào kho, mỗi món bán ra dùng 1 phần cho mỗi nguyên liệu. Sức chứa mỗi loại: '+cap+'.</p>'+
-    '<button class="b green wide" style="margin-bottom:6px" data-a="quick"'+(quick<=0||S.money<=0?' disabled':'')+'>Nhập nhanh: đủ 12 phần mỗi loại ('+fmt(quick)+')</button>'+groups;
+  return top+'<button class="b green wide" style="margin-bottom:6px" data-a="quick"'+(quick<=0||S.money<=0?' disabled':'')+'>Nhập nhanh: đủ 12 phần mỗi loại ('+fmt(quick)+')</button>'+
+    '<p class="note">Mua nhiều ở chợ lẻ sẽ đẩy giá ngày mai lên một chút. Thương lái quen thường rẻ hơn.</p>'+groups;
+}
+function supListHTML(){
+  return '<p class="note">Thương lái quen bán rẻ hơn chợ lẻ khi bạn thân hơn. Mỗi lần mua, độ thân thiết tăng.</p>'+SUPS.map(s=>{
+    const open=supOpen(s),st=supState(s.id),lv=supLevel(s.id);
+    const nxt=SAFF[lv]!==undefined?SAFF[lv]:null;
+    const cts=S.contracts.filter(c=>c.sup===s.id).length;
+    return '<div class="row pick'+(open?'':' dim')+'"'+(open?' data-a="sup" data-id="'+s.id+'"':'')+'><div class="tile">'+faceSVG(s.look,'happy')+'</div><div class="rb"><div class="rt">'+s.n+' <em class="tag">'+SUP_LVN[lv]+'</em></div>'+
+      '<div class="rs">'+s.role+'</div>'+
+      (open?'<div class="rs">Thân thiết '+st.aff+(nxt!==null?'/'+nxt:'')+' · '+st.deals+' lần mua'+(cts?' · '+cts+' hợp đồng':'')+'</div><div class="mini"><i style="width:'+(nxt?Math.min(100,st.aff/nxt*100):100)+'%"></i></div>':'<div class="rs">Mở khi quán đạt cấp '+s.lv+'</div>')+
+      '</div>'+(open?'<span class="tr fl">Chọn</span>':'')+'</div>';
+  }).join('')+
+  (S.contracts.length?'<div class="hd">Hợp đồng đang giữ giá</div>'+S.contracts.map(c=>'<div class="kv sm"><span>'+sup(c.sup).n+' · '+ING[c.ing].n+' '+fmt(c.price)+'</span><b>còn '+c.left+' ngày · '+c.bought+'/'+c.min+'</b></div>').join(''):'');
+}
+function supSuggest(i){
+  const fc=curFc(),nd=fc.need[i];
+  return Math.max(5,Math.min(capacity()-S.stock[i],Math.ceil(((nd?nd.hi:10)-S.stock[i])/5)*5));
+}
+function supDetailHTML(){
+  const r=R.sup,s=sup(r.id),lv=supLevel(s.id),st=supState(s.id);
+  const avail=s.items.filter(i=>visibleAll().includes(i)||s.id==='tai'&&visibleAll().includes(i));
+  const items=avail.length?avail:s.items.slice(0,4);
+  if(!r.ing||!items.includes(r.ing)){r.ing=items[0];r.qty=Math.max(s.min,10)}
+  const i=r.ing,q=r.qty,left=supSupplyLeft(s,i);
+  const lvd=(lv>=2?SUP_DISC[lv-1]:0)+s.xd,bd=bulkDisc(q),retail=buyPrice(i);
+  const dealOk=r.deal&&r.deal.ing===i&&r.deal.qty===q;
+  const ct=contractFor(s.id,i);
+  const unit=dealOk?r.deal.unit:quote(s,i,q,0);
+  const e=S.event&&EVENTS[S.event],scarce=e&&e.short&&e.short.includes(i);
+  let h='<button class="b sm" data-a="supback" style="margin-bottom:8px">‹ Danh sách thương lái</button>'+
+   '<div class="supcard"><div class="tile">'+faceSVG(s.look,'happy')+'</div><div class="rb"><div class="rt">'+s.n+' <em class="tag">'+SUP_LVN[lv]+'</em></div><div class="rs">'+s.role+'</div><div class="rs">Thân thiết '+st.aff+(SAFF[lv]!==undefined?'/'+SAFF[lv]:'')+' · Còn '+triesLeft(s.id)+' lượt trả giá hôm nay</div></div></div>'+
+   '<div class="rs" style="margin-bottom:6px">'+(lv>=2?'Giá sỉ giảm '+Math.round(lvd*100)+'%. ':'Chưa có giá sỉ (cần thân hơn). ')+(lv>=3?'Ưu tiên hàng. ':'')+'</div>'+
+   '<div class="qrow">'+items.map(x=>'<button class="b sm'+(x===i?' on':'')+'" data-a="supi" data-i="'+x+'">'+ING[x].e+' '+ING[x].n+'</button>').join('')+'</div>';
+  h+='<div class="form"><div class="rt">'+ING[i].e+' '+ING[i].n+(scarce&&lv<3?' <em class="tag bad">Khan hàng</em>':'')+'</div>'+
+   '<div class="kv sm"><span>Giá chợ lẻ hôm nay</span><b>'+fmt(retail)+'</b></div>'+
+   (lvd?'<div class="kv sm"><span>Chiết khấu thân thiết</span><b class="pos">-'+Math.round(lvd*100)+'%</b></div>':'')+
+   (bd?'<div class="kv sm"><span>Chiết khấu mua nhiều ('+q+' phần)</span><b class="pos">-'+Math.round(bd*100)+'%</b></div>':'<div class="kv sm"><span>Mua từ 20 giảm 4%, từ 40 giảm 8%</span><b>-</b></div>')+
+   (dealOk?'<div class="kv sm"><span>Đã trả giá được</span><b class="pos">-'+Math.round(r.deal.pct*100)+'%</b></div>':'')+
+   (ct?'<div class="kv sm"><span>Hợp đồng giữ giá</span><b class="pos">'+fmt(ct.price)+'</b></div>':'')+
+   '<div class="kv sm total"><span>Giá/phần</span><b>'+fmt(unit)+'</b></div>'+
+   '<div class="kv sm"><span>Hàng còn hôm nay</span><b>'+left+'</b></div>'+
+   '<div class="qrow"><button class="b sm" data-a="supq" data-q="-5">−5</button><span class="tr fl" style="font-size:15px;padding:3px 10px">'+q+' phần</span><button class="b sm" data-a="supq" data-q="+5">+5</button>'+
+   [10,20,40].map(n=>'<button class="b sm'+(q===n?' on':'')+'" data-a="supq" data-q="='+n+'">'+n+'</button>').join('')+
+   '<button class="b sm" data-a="supq" data-q="sg">Gợi ý '+supSuggest(i)+'</button></div>'+
+   '<div class="kv sm total"><span>Tổng tiền</span><b>'+fmt(unit*q)+'</b></div>'+
+   '<button class="b green wide" data-a="supbuy"'+(left<=0||q<s.min?' disabled':'')+'>Mua ngay '+q+' phần</button>';
+  if(!ct){
+    const tl=triesLeft(s.id);
+    h+='<div class="hd">Trả giá</div><div class="qrow">'+[.05,.1,.15].map(p=>'<button class="b sm" data-a="haggle" data-p="'+p+'"'+(tl<=0?' disabled':'')+'>Xin bớt '+Math.round(p*100)+'% · ~'+Math.round(haggleP(s,i,q,p)*100)+'%</button>').join('')+'</div>'+
+    '<p class="note">Tỷ lệ phụ thuộc độ thân thiết, số lượng và giá chợ. Có thể bị từ chối hoặc ra giá lại.</p>';
+  }
+  if(r.offer&&r.offer.ing===i&&r.offer.qty===q)h+='<div class="qrow"><button class="b green sm" data-a="accept">Chốt bớt '+Math.round(r.offer.pct*100)+'% ('+fmt(r.offer.unit)+')</button><button class="b sm poor" data-a="decline">Thôi</button></div>';
+  if(r.msg)h+='<div class="msg '+(r.msg.k||'')+'">'+r.msg.t+'</div>';
+  h+='</div>';
+  const days=lv>=4?5:3;
+  h+='<div class="hd">Hợp đồng giữ giá</div>'+
+   (lv>=2?'<p class="note">Khóa giá '+ING[i].n+' '+days+' ngày. Phải mua tối thiểu '+10*days+' phần qua '+s.n+', thiếu sẽ phạt 50% giá phần còn thiếu. Tối đa 3 hợp đồng.</p><button class="b wide" data-a="contract"'+(ct||S.contracts.length>=3?' disabled':'')+'>'+(ct?'Đã có hợp đồng':'Ký hợp đồng '+days+' ngày, giá '+fmt(quote(s,i,1,0)))+'</button>':'<p class="note">Cần độ thân thiết "Quen mặt" để ký hợp đồng.</p>');
+  return h;
+}
+function thuongHTML(){return R.sup.id?supDetailHTML():supListHTML()}
+function rangeBar(lo,m,hi,mx){
+  const a=lo/mx*100,b=hi/mx*100;
+  return '<div class="rng"><i style="left:'+a.toFixed(1)+'%;width:'+Math.max(4,b-a).toFixed(1)+'%"></i></div>';
+}
+function fcHTML(){
+  const f=curFc(),e=f.evId&&EVENTS[f.evId];
+  const mx=Math.max(10,f.arr.hi*1.25);
+  let h='<div class="fcard"><div class="fh"><b>'+f.title+'</b><span class="tag '+(f.conf==='Thấp'?'warn':'good')+'">Tin cậy: '+f.conf+'</span></div>'+
+   '<div class="rs">Khách dự kiến</div><div style="font:800 22px var(--font-d)">'+f.arr.lo+' – '+f.arr.hi+' khách</div>'+rangeBar(f.arr.lo,f.arr.m,f.arr.hi,mx)+
+   '<div class="rs">Dựa trên '+f.n+' ngày gần nhất, cấp quán '+S.lv+' và đánh giá ★'+S.rating.toFixed(1)+(e?(f.certain?'. Hôm nay: ':'. Tin đồn: ')+e.n.toLowerCase():'')+'</div></div>';
+  const sb=Math.round(f.share.lo*100),sb2=Math.round(f.share.hi*100),mid=Math.round(f.share.bm*100);
+  h+='<div class="fcard"><div class="fh"><b>Bánh mì hay xôi?</b></div><div class="split"><i class="s1" style="width:'+mid+'%">🥖 '+mid+'%</i><i class="s2" style="width:'+(100-mid)+'%">🍚 '+(100-mid)+'%</i></div>'+
+   '<div class="rs">Bánh mì khoảng '+sb+'–'+sb2+'%, xôi khoảng '+(100-sb2)+'–'+(100-sb)+'%</div></div>';
+  h+='<div class="fcard"><div class="fh"><b>Món có thể bán chạy</b></div>'+f.dishes.slice(0,5).map((x,k)=>
+    '<div class="kv sm"><span>'+(k===0?'🔥 ':'')+DISHES[x.id].n+'</span><b>'+x.lo+' – '+x.hi+' phần</b></div>').join('')+'</div>';
+  if(f.regs.length)h+='<div class="fcard"><div class="fh"><b>Khách quen</b></div><div class="rs">Có thể ghé: '+f.regs.join(', ')+'. Mỗi ngày thường có khoảng '+Math.max(0,Math.floor(f.regE))+'–'+Math.ceil(f.regE+1)+' người.</div></div>';
+  h+='<p class="note">Đây chỉ là ước tính, có thể lệch. Thời tiết, sự kiện, khách quen và đánh giá quán đều làm số khách thay đổi.</p>';
+  return h;
+}
+function prepHTML(){
+  const f=curFc(),cap=capacity();
+  let h='<p class="note">'+f.title+': khoảng '+f.arr.lo+'–'+f.arr.hi+' khách. Gợi ý nhập đủ cho mức cao của dự báo.</p>';
+  h+='<div class="hd">Món có thể làm ngay</div>';
+  h+=Object.keys(DISHES).filter(id=>S.owned[id]).map(id=>{
+    const d=DISHES[id];let mn=1e9,bn=null;
+    d.ing.forEach(i=>{if(S.stock[i]<mn){mn=S.stock[i];bn=i}});
+    const dn=f.dishes.find(x=>x.id===id);
+    return '<div class="kv sm"><span>'+d.n+(mn<=0?' · thiếu '+ING[bn].n.toLowerCase():mn<=3?' · sắp hết '+ING[bn].n.toLowerCase():'')+'</span><b class="'+(mn<=0?'neg':'')+'">làm được '+mn+(dn?' / cần '+dn.lo+'–'+dn.hi:'')+'</b></div>';
+  }).join('');
+  let tot=0,list=[];
+  h+='<div class="hd">Nguyên liệu và gợi ý nhập</div>';
+  h+=visibleAll().map(i=>{
+    const nd=f.need[i]||{lo:0,m:0,hi:0},q=S.stock[i];
+    const want=Math.max(0,Math.min(cap-q,Math.ceil((nd.hi-q)/5)*5));
+    const stt=q<nd.lo?['bad','Thiếu']:q<nd.hi?['warn','Sắp thiếu']:['good','Đủ'];
+    let btn='';
+    if(want>0){
+      const b=bestSource(i,want),cost=b.u*want;tot+=cost;list.push(i);
+      btn='<div class="rs">Rẻ nhất: '+b.n+' ~'+fmt(b.u)+'/phần</div>';
+      var bt='<div class="btns h"><button class="b sm" data-a="prepbuy" data-i="'+i+'" data-n="'+want+'"'+(S.money<buyPrice(i)?' disabled':'')+'>Mua '+want+'</button></div>';
+    }else var bt='';
+    return '<div class="row wrapb"><div class="tile">'+ING[i].e+'</div><div class="rb"><div class="rt">'+ING[i].n+' <em class="tag '+stt[0]+'">'+stt[1]+'</em></div>'+
+      '<div class="rs">Kho <b>'+q+'</b> · Cần '+nd.lo+'–'+nd.hi+(want>0?' · Nên mua <b>'+want+'</b>':'')+'</div>'+btn+'</div>'+bt+'</div>';
+  }).join('');
+  h='<button class="b green wide" style="margin-bottom:6px" data-a="prepall"'+(list.length?'':' disabled')+'>Mua tất cả theo gợi ý ở chợ lẻ (~'+fmt(tot)+')</button>'+h;
+  return h;
+}
+function khoHTML(){
+  const tabs=[['mk','Chợ'],['sp','Thương lái'],['fc','Dự báo'],['pr','Chuẩn bị']];
+  const seg='<div class="seg">'+tabs.map(t=>'<button data-a="ktab" data-t="'+t[0]+'" class="'+(R.khoTab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>';
+  return seg+(R.khoTab==='sp'?thuongHTML():R.khoTab==='fc'?fcHTML():R.khoTab==='pr'?prepHTML():mkHTML());
 }
 function shopHTML(){
   const tabs=[['dish','Món mới'],['up','Nâng cấp'],['staff','Nhân viên'],['decor','Trang trí']];
@@ -1351,6 +1741,7 @@ function tutHTML(){
    '<li>Đĩa khớp công thức sẽ sáng lên và hiện dấu ✔. Bấm <b>GIAO</b> để giao cho khách gọi món đó, hoặc chạm thẳng vào khách. <b>Chạm nhầm khách không bị phạt</b>, món vẫn còn trên đĩa.</li>'+
    '<li>Hết hàng thì vào <b>Kho</b> nhập thêm. Giá chợ đổi mỗi ngày nên nhập lúc rẻ sẽ lời hơn.</li>'+
    '<li><b>Khách quen</b> (có ♥ trên mặt) ghé theo ngày. Giao nhanh để họ thân hơn: boa nhiều hơn, kiên nhẫn hơn và có quà.</li>'+
+   '<li><b>Chợ biến động</b>: giá đổi theo cung cầu và sự kiện (mưa, khan trứng, heo về nhiều, lễ hội). Vào <b>Kho</b> xem giá nay/qua, xu hướng, <b>Dự báo</b> khách và <b>Chuẩn bị</b> số lượng nên nhập. Kết bạn với <b>Thương lái</b> để trả giá, mua sỉ và ký hợp đồng giữ giá.</li>'+
    '<li>Cuối ngày xem doanh thu và lợi nhuận. Dùng tiền ở <b>Cửa hàng</b> để mở món, nâng cấp quầy, thuê nhân viên và trang trí. Làm <b>Nhiệm vụ</b> để lên cấp quán.</li></ol>'+
    '<p class="note" style="margin-top:10px">Mở Kho, Cửa hàng hay menu khác khi đang bán sẽ tạm dừng thời gian.</p>';
 }
@@ -1374,7 +1765,10 @@ function summaryHTML(){
    '<div class="kv"><span>Tiền hiện có</span><b>'+fmt(S.money)+'</b></div>'+
    D.lvUps.map(u=>'<div class="kv"><span>Lên cấp '+u.lv+'</span><b class="pos">+'+fmt(u.rw)+'</b></div>').join('')+
    D.regUps.map(u=>'<div class="kv"><span>'+u.n+' '+AFF_NAME[u.lv].toLowerCase()+'</span><b class="pos">+'+fmt(u.rw)+'</b></div>').join('')+
+   (D.penalty?'<div class="kv"><span>Phạt hợp đồng (trừ riêng)</span><b class="neg">-'+fmt(D.penalty)+'</b></div>':'')+
+   D.ctEnd.map(c=>'<p class="note">Hết hợp đồng '+c.sup+' · '+c.ing+': mua '+c.bought+'/'+c.min+' phần.</p>').join('')+
    (D.loan?'<p class="note" style="margin-top:8px">Gia đình cho vay tạm '+fmt(D.loan)+' để bạn nhập hàng tiếp.</p>':'')+
+   (D.fc?'<div class="hd">Dự báo ngày mai</div><div class="kv"><span>Khách dự kiến</span><b>'+D.fc.arr.lo+' – '+D.fc.arr.hi+'</b></div><div class="kv"><span>Bánh mì / xôi</span><b>'+Math.round(D.fc.share.bm*100)+'% / '+Math.round((1-D.fc.share.bm)*100)+'%</b></div><div class="kv"><span>Có thể bán chạy</span><b>'+(D.fc.dishes[0]?DISHES[D.fc.dishes[0].id].n:'-')+'</b></div><p class="note">Chỉ là ước tính, có thể lệch. Xem chi tiết ở Kho, tab Dự báo.</p>':'')+
    '<div class="hd">Lợi nhuận '+S.hist.length+' ngày gần nhất</div><div class="hist">'+S.hist.map(h=>'<div><i class="'+(h.p<0?'n':'')+'" style="height:'+Math.max(3,Math.abs(h.p)/mx*52)+'px"></i>N'+h.d+'</div>').join('')+'</div>';
 }
 
@@ -1390,6 +1784,7 @@ function buyIng(i,n,silent){
   if(k<=0){if(!silent)toast(S.stock[i]>=cap?'Kho đã đầy':'Không đủ tiền','bad');return 0}
   S.avg[i]=(S.avg[i]*S.stock[i]+p*k)/(S.stock[i]+k);
   S.stock[i]+=k;S.money-=p*k;R.D.buy+=p*k;ev('buy',{n:k});
+  S.dem[i]=Math.min(.15,(S.dem[i]||0)+k*.003);
   return k;
 }
 document.addEventListener('click',e=>{
@@ -1400,6 +1795,26 @@ document.addEventListener('click',e=>{
     case 'gokho':openModal('kho');break;
     case 'goshop':openModal('shop');break;
     case 'close':closeModal();break;
+    case 'gofc':R.khoTab='fc';openModal('kho');break;
+    case 'ktab':R.khoTab=a.dataset.t;snd('click');renderModal();el.shBody.scrollTop=0;break;
+    case 'sup':R.sup={id:a.dataset.id,ing:null,qty:10,deal:null,offer:null,msg:null,mk:''};snd('click');renderModal();el.shBody.scrollTop=0;break;
+    case 'supback':R.sup.id=null;R.sup.msg=null;snd('click');renderModal();break;
+    case 'supi':R.sup.ing=a.dataset.i;R.sup.qty=Math.max(sup(R.sup.id).min,10);R.sup.deal=null;R.sup.offer=null;R.sup.msg=null;snd('click');renderModal();break;
+    case 'supq':{
+      const s=sup(R.sup.id),d=a.dataset.q;let q=R.sup.qty;
+      if(d==='sg')q=supSuggest(R.sup.ing);else if(d[0]==='=')q=+d.slice(1);else q+=+d;
+      R.sup.qty=clamp(q,s.min,200);R.sup.deal=null;R.sup.offer=null;R.sup.msg=null;snd('click');renderModal();break}
+    case 'haggle':supHaggle(+a.dataset.p);save();renderModal();break;
+    case 'accept':{const o=R.sup.offer;if(o){R.sup.deal={ing:o.ing,qty:o.qty,unit:o.unit,pct:o.pct};R.sup.offer=null;R.sup.msg={k:'good',t:'Chốt giá '+fmt(o.unit)+'/phần.'};snd('coin')}renderModal();break}
+    case 'decline':R.sup.offer=null;R.sup.msg={k:'',t:'Bạn từ chối giá đó.'};renderModal();break;
+    case 'supbuy':supBuy();break;
+    case 'contract':supContract();renderModal();break;
+    case 'prepbuy':{const k=buyIng(a.dataset.i,a.dataset.n);if(k){snd('coin');toast('Đã nhập '+k+' '+ING[a.dataset.i].n,'good');save();refreshAll();bumpMoney()}else toast('Không đủ tiền hoặc kho đầy','bad');break}
+    case 'prepall':{
+      const f=curFc();let tot=0;
+      visibleAll().forEach(i=>{const nd=f.need[i]||{hi:0},q=S.stock[i];const w=Math.max(0,Math.min(capacity()-q,Math.ceil((nd.hi-q)/5)*5));if(w>0)tot+=buyIng(i,w,true)});
+      if(tot){snd('coin');toast('Đã nhập '+tot+' phần theo gợi ý','good');save();refreshAll();bumpMoney()}else toast('Không cần nhập thêm hoặc không đủ tiền','bad');
+      break}
     case 'tab':R.shopTab=a.dataset.t;snd('click');renderModal();el.shBody.scrollTop=0;break;
     case 'buy':{const k=buyIng(a.dataset.i,a.dataset.n);if(k){snd('coin');toast('Đã nhập '+k+' '+ING[a.dataset.i].n,'good');save();refreshAll();bumpMoney()}break}
     case 'quick':{
@@ -1448,7 +1863,7 @@ function resetGame(){
   try{localStorage.removeItem(KEY)}catch(e){}
   R.customers.forEach(c=>{if(c.bub)c.bub.remove();c.el.remove()});R.customers=[];R.bubbles=0;
   S=freshState();ensureQuests();
-  Object.assign(R,{phase:'prep',t:DAY_LEN,closeT:0,streak:0,cooks:{bm:null,xoi:null},trays:{bm:[],xoi:[]},ready:{bm:null,xoi:null},regToday:{},D:newStats(),sum:null,stall:'bm',shopTab:'dish',confirmReset:false,dm:S.money});
+  Object.assign(R,{phase:'prep',t:DAY_LEN,closeT:0,streak:0,cooks:{bm:null,xoi:null},trays:{bm:[],xoi:[]},ready:{bm:null,xoi:null},regToday:{},D:newStats(),sum:null,stall:'bm',shopTab:'dish',confirmReset:false,dm:S.money,khoTab:'mk',sup:{id:null,ing:null,qty:10,deal:null,offer:null,msg:null,mk:''}});
   Object.keys(cache).forEach(k=>delete cache[k]);
   setStall('bm');R.modal=null;el.ov.hidden=true;refreshAll();save();syncMusic();
   openModal('tut');
