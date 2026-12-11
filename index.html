@@ -881,7 +881,8 @@ function load(){
   return f;
 }
 let S=load();
-function save(){try{fixAllLots()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let noSave=false;
+function save(){if(noSave)return;try{fixAllLots()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const newStats=()=>({waste:0,wasteQty:0,wasteBy:{},fee:0,arr:0,ord:{},penalty:0,ctEnd:[],fc:null,rev:0,tips:0,cogs:0,buy:0,served:0,cust:0,left:0,regV:0,byDish:{},wages:0,rent:0,repay:0,loan:0,lvUps:[],regUps:[],profit:0,day:0});
 const R={phase:'prep',t:DAY_LEN,closeT:0,spawnT:1,customers:[],cid:0,stall:'bm',trays:{bm:[],xoi:[]},cooks:{bm:null,xoi:null},
   modal:null,streak:0,shopTab:'dish',D:newStats(),sum:null,confirmReset:false,regToday:{},ready:{bm:null,xoi:null},dm:S.money,bubbles:0,khoTab:'mk',sup:{id:null,ing:null,qty:10,deal:null,offer:null,msg:null,mk:''},skill:null,combo:0};
@@ -1854,7 +1855,7 @@ function renderPrep(){
     (function(){const e=expiring(1);return e.length?'<p class="warn">⏳ Sắp hỏng: '+e.slice(0,4).map(x=>x.q+' '+ING[x.i].n.toLowerCase()).join(', ')+(e.length>4?'…':'')+'</p>':''})()+
     (S.event?'<p>'+EVENTS[S.event].e+' <b>'+EVENTS[S.event].n+'</b>: '+EVENTS[S.event].d+'</p>':'')+
     (function(){const f=curFc();return '<p>Dự kiến hôm nay: <b>'+f.arr.lo+'–'+f.arr.hi+'</b> khách (ước tính)</p>'})()+
-    '<div class="two"><button class="b" data-a="gokho">📦 Nhập hàng</button><button class="b" data-a="gofc">📊 Dự báo</button></div><div class="two"><button class="b" data-a="goshop">🏪 Cửa hàng</button></div>'+
+    '<div class="two"><button class="b" data-a="gokho">📦 Nhập hàng</button><button class="b" data-a="gofc">📊 Dự báo &amp; chuẩn bị</button></div><div class="two"><button class="b" data-a="goshop">🏪 Cửa hàng</button></div>'+
     '<button class="btn open" data-a="open">MỞ CỬA</button></div>';
 }
 function renderEvent(){
@@ -2000,6 +2001,18 @@ function fcHTML(){
   h+='<p class="note">Đây chỉ là ước tính, có thể lệch. Thời tiết, sự kiện, khách quen và đánh giá quán đều làm số khách thay đổi.</p>';
   return h;
 }
+const fixedCost=()=>{let w=0;['bm','xoi'].forEach(st=>{if(S.staff[st])w+=wage(S.staff[st])});return {w,r:rentOf(S.lv),t:w+rentOf(S.lv)}};
+function avgProfit(){const a=S.hist.slice(-5);return a.length?Math.round(a.reduce((s,x)=>s+x.p,0)/a.length):null}
+/* sổ sách: tiền, nợ, chi phí cố định mỗi ngày, lãi trung bình */
+function costHTML(){
+  const c=fixedCost(),ap=avgProfit();
+  return '<div class="fcard"><div class="fh"><b>Sổ sách quán</b></div>'+
+   '<div class="kv"><span>Tiền hiện có</span><b>'+fmt(S.money)+'</b></div>'+
+   '<div class="kv"><span>Chi phí cố định mỗi ngày</span><b class="neg">-'+fmt(c.t)+'</b></div>'+
+   '<div class="rs">Lương '+fmt(c.w)+' + thuê mặt bằng, điện nước '+fmt(c.r)+'. Trừ dù bán được hay không.</div>'+
+   (ap!==null?'<div class="kv"><span>Lãi trung bình '+Math.min(5,S.hist.length)+' ngày gần nhất</span><b class="'+(ap>=0?'pos':'neg')+'">'+fmt(ap)+'</b></div>':'')+
+   (S.debt>0?'<div class="kv"><span>Nợ gia đình</span><b class="neg">'+fmt(S.debt)+'</b></div><div class="rs">Mỗi ngày có lãi, 30% lợi nhuận tự trả nợ.</div>':'')+'</div>';
+}
 function prepHTML(){
   const f=curFc(),cap=capacity(),fr=feeRate();
   let h=feeBanner()+warnExpiring()+'<p class="note">'+f.title+': khoảng '+f.arr.lo+'–'+f.arr.hi+' khách. Gợi ý nhập đủ cho mức cao của dự báo, đã trừ hàng sẽ hỏng cuối ngày.</p>';
@@ -2029,9 +2042,9 @@ function prepHTML(){
   return h;
 }
 function khoHTML(){
-  const tabs=[['mk','Chợ'],['sp','Thương lái'],['fc','Dự báo'],['pr','Chuẩn bị']];
+  const tabs=[['mk','Chợ'],['sp','Thương lái'],['pr','Dự báo & chuẩn bị']];
   const seg='<div class="seg">'+tabs.map(t=>'<button data-a="ktab" data-t="'+t[0]+'" class="'+(R.khoTab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>';
-  return seg+(R.khoTab==='sp'?thuongHTML():R.khoTab==='fc'?fcHTML():R.khoTab==='pr'?prepHTML():mkHTML());
+  return seg+(R.khoTab==='sp'?thuongHTML():(R.khoTab==='fc'||R.khoTab==='pr')?fcHTML()+costHTML()+prepHTML():mkHTML());
 }
 function shopHTML(){
   const tabs=[['dish','Món mới'],['up','Nâng cấp'],['staff','Nhân viên'],['decor','Trang trí']];
@@ -2114,10 +2127,11 @@ function menuHTML(){
     }).join('')).join('');
 }
 function pauseHTML(){
-  return '<div class="sw"><span>Hiệu ứng âm thanh</span><button class="'+(S.settings.sound?'on':'')+'" data-a="snd" aria-label="Bật tắt âm thanh"></button></div>'+
+  return costHTML()+'<div class="sw"><span>Hiệu ứng âm thanh</span><button class="'+(S.settings.sound?'on':'')+'" data-a="snd" aria-label="Bật tắt âm thanh"></button></div>'+
     '<div class="sw"><span>Nhạc nền nhẹ</span><button class="'+(S.settings.music?'on':'')+'" data-a="music" aria-label="Bật tắt nhạc nền"></button></div>'+
     '<div class="sw"><span>Gợi ý nguyên liệu trên đơn</span><button class="'+(S.settings.hints?'on':'')+'" data-a="hint" aria-label="Bật tắt gợi ý"></button></div>'+
     '<div class="stack" style="margin-top:12px"><button class="b wide" data-a="tut">Xem cách chơi</button>'+
+    '<div class="hd">Sao lưu tiến trình</div><p class="note">Lưu mã này để chơi tiếp trên máy khác hoặc khi xóa dữ liệu trình duyệt.</p><textarea id="bkBox" rows="3" style="width:100%;box-sizing:border-box;font:12px monospace;border-radius:8px;padding:6px" placeholder="Mã sao lưu"></textarea><div class="two"><button class="b sm" data-a="bkexp">Tạo mã</button><button class="b sm" data-a="bkimp">Khôi phục từ mã</button></div>'+
     (R.confirmReset?'<button class="b red wide" data-a="resetOk">Xác nhận xóa hết và chơi lại</button><button class="b wide poor" data-a="resetNo">Hủy</button>':'<button class="b wide poor" data-a="reset">Chơi lại từ đầu</button>')+'</div>';
 }
 function tutHTML(){
@@ -2128,7 +2142,8 @@ function tutHTML(){
    '<li>Hết hàng thì vào <b>Kho</b> nhập thêm. Giá chợ đổi mỗi ngày nên nhập lúc rẻ sẽ lời hơn.</li>'+
    '<li><b>Khách quen</b> (có ♥ trên mặt) ghé theo ngày. Giao nhanh để họ thân hơn: boa nhiều hơn, kiên nhẫn hơn và có quà.</li>'+
    '<li><b>Hạn dùng</b>: mỗi lần nhập là một lô có hạn riêng, món làm ra dùng lô cũ trước. Hàng hết hạn bị loại sau khi đóng cửa và tính vào chi phí. <b>Kho lạnh</b> tăng sức chứa và kéo dài hạn. Nhập hàng lúc đang bán bị thêm <b>15% phí khẩn cấp</b>.</li>'+
-   '<li><b>Chợ biến động</b>: giá đổi theo cung cầu và sự kiện (mưa, khan trứng, heo về nhiều, lễ hội). Vào <b>Kho</b> xem giá nay/qua, xu hướng, <b>Dự báo</b> khách và <b>Chuẩn bị</b> số lượng nên nhập. Kết bạn với <b>Thương lái</b> để trả giá, mua sỉ và ký hợp đồng giữ giá.</li>'+
+   '<li><b>Chợ biến động</b>: giá đổi theo cung cầu và sự kiện (mưa, khan trứng, heo về nhiều, lễ hội). Vào <b>Kho</b> xem giá nay/qua, xu hướng, rồi tab <b>Dự báo &amp; chuẩn bị</b> để biết số khách dự kiến và số lượng nên nhập. Kết bạn với <b>Thương lái</b> để trả giá, mua sỉ và ký hợp đồng giữ giá.</li>'+
+   '<li><b>Chi phí cố định</b> mỗi ngày: lương nhân viên và tiền thuê mặt bằng, trừ dù ế khách. Hết vốn thì gia đình cho vay nhưng bạn phải trả thêm lãi. Xem tổng ở tab <b>Dự báo &amp; chuẩn bị</b>.</li>'+
    '<li>Cuối ngày xem doanh thu và lợi nhuận. Dùng tiền ở <b>Cửa hàng</b> để mở món, nâng cấp quầy, thuê nhân viên và trang trí. Làm <b>Nhiệm vụ</b> để lên cấp quán.</li></ol>'+
    '<p class="note" style="margin-top:10px">Mở Kho, Cửa hàng hay menu khác khi đang bán sẽ tạm dừng thời gian.</p>';
 }
@@ -2190,7 +2205,7 @@ document.addEventListener('click',e=>{
     case 'gokho':openModal('kho');break;
     case 'goshop':openModal('shop');break;
     case 'close':closeModal();break;
-    case 'gofc':R.khoTab='fc';openModal('kho');break;
+    case 'gofc':R.khoTab='pr';openModal('kho');break;
     case 'ktab':R.khoTab=a.dataset.t;snd('click');renderModal();el.shBody.scrollTop=0;break;
     case 'sup':R.sup={id:a.dataset.id,ing:null,qty:10,deal:null,offer:null,msg:null,mk:''};snd('click');renderModal();el.shBody.scrollTop=0;break;
     case 'supback':R.sup.id=null;R.sup.msg=null;snd('click');renderModal();break;
@@ -2249,6 +2264,14 @@ document.addEventListener('click',e=>{
     case 'hint':S.settings.hints=!S.settings.hints;save();refreshAll();break;
     case 'tut':openModal('tut');break;
     case 'tutok':S.seenTut=true;save();closeModal();break;
+    case 'bkexp':{save();let t='';try{t=btoa(unescape(encodeURIComponent(localStorage.getItem(KEY)||JSON.stringify(S))))}catch(e){t=''}
+      const b=$('#bkBox');if(b){b.value=t;b.select()}
+      try{navigator.clipboard.writeText(t).then(()=>toast('Đã sao chép mã sao lưu','good'),()=>toast('Hãy chép mã trong ô','good'))}catch(e){toast('Hãy chép mã trong ô','good')}break}
+    case 'bkimp':{const b=$('#bkBox');let o=null;
+      try{o=JSON.parse(decodeURIComponent(escape(atob((b&&b.value||'').trim()))))}catch(e){}
+      if(!o||o.v!==1||typeof o.money!=='number'||typeof o.day!=='number'||!o.stock){toast('Mã sao lưu không hợp lệ','bad');break}
+      noSave=true;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
+      toast('Đã khôi phục, đang tải lại…','good');setTimeout(()=>location.reload(),400);break}
     case 'reset':R.confirmReset=true;renderModal();break;
     case 'resetNo':R.confirmReset=false;renderModal();break;
     case 'resetOk':resetGame();break;

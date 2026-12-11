@@ -56,3 +56,8 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Thêm chi phí cố định mỗi ngày: thuê mặt bằng + điện nước (tăng theo cấp); lương nhân viên cao hơn.
 - Giảm thưởng lên cấp, khách quen, nhiệm vụ; giá nâng cấp quầy giảm một nửa cho khớp thu nhập mới.
 - Hết vốn: gia đình cho vay 40.000đ nhưng ghi nợ 44.000đ, tự trừ 30% lợi nhuận mỗi ngày.
+
+## Gọn lại và bổ sung
+- Gộp tab Dự báo vào "Dự báo & chuẩn bị" (Kho còn 3 tab), nút ngoài màn chính cũng gộp.
+- Thêm "Sổ sách quán": tiền, chi phí cố định mỗi ngày, lãi trung bình, nợ (hiện ở tab trên và menu tạm dừng).
+- Thêm sao lưu/khôi phục tiến trình bằng mã (menu tạm dừng); hướng dẫn thêm phần chi phí và nợ.
