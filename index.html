@@ -409,6 +409,23 @@ svg{display:block}
   .dock button{font-size:10px}
   .pv{width:76px}
 }
+.grillbar{position:absolute;left:8px;right:8px;top:-90px;z-index:2;display:flex;gap:6px;pointer-events:none}
+.grillbar[hidden]{display:none}
+.grillbar .gchip{pointer-events:auto}
+@media (max-height:420px){.grillbar{position:static;padding:0 0 4px}.gchip{height:28px}}
+.gchip{flex:1;min-width:0;display:flex;align-items:center;gap:5px;height:36px;padding:2px 6px;border:2px solid #7a3b1d;border-radius:12px;background:linear-gradient(#5b2e1b,#3d1e10);color:#fff;font:800 11px var(--font-b);box-shadow:0 2px 0 rgba(0,0,0,.35);touch-action:manipulation}
+.gchip .gd svg{width:28px;height:22px;display:block}
+.gchip .gb{position:relative;flex:1;height:14px;border-radius:7px;background:#8a3a22;overflow:hidden;border:1.5px solid #1b0d06}
+.gchip .gz{position:absolute;top:0;bottom:0;left:55%;width:25%;background:#f2c14e}
+.gchip .gz2{position:absolute;top:0;bottom:0;left:62%;width:12%;background:#ffd23f;box-shadow:inset 0 0 0 1.5px #fff9}
+.gchip .gm{position:absolute;top:-2px;bottom:-2px;left:0;width:4px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 4px #fff}
+.gchip.hot{border-color:#ffd23f;animation:gpulse .5s infinite alternate}
+@keyframes gpulse{from{transform:scale(1)}to{transform:scale(1.04)}}
+.sk-bar.rapb{background:#efe3c2}.sk-bar .rapfill{left:0;width:0;background:linear-gradient(#8fd37c,#4fa04a)}
+.sk-bar.timeb{height:12px;border-width:2px;margin:4px 0 6px;background:#fff}.sk-bar.timeb i{left:0;width:100%;background:#e8744a}
+.ord .md{display:block;font:800 8.5px/1.1 var(--font-b);color:#b3261e;margin-top:1px;overflow-wrap:anywhere}
+.ord .md.add{color:#1d7a3a}
+@media (max-height:420px){.ord .th{display:none}}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -442,6 +459,7 @@ svg{display:block}
   </div></nav>
 
   <main class="work bm" id="work"><div class="in">
+    <div class="grillbar" id="grill" hidden></div>
     <div class="tray">
       <div class="plate" id="plate"></div>
       <div class="actions">
@@ -452,6 +470,14 @@ svg{display:block}
     <div class="gridwrap"><div class="grid" id="grid"></div></div>
   </div>
   <div class="prep" id="prep"></div>
+  <div class="skill" id="rap" hidden><div class="sk-card">
+    <div class="sk-t" id="rapT"></div>
+    <div class="sk-prev" id="rapPrev"></div>
+    <div class="sk-bar rapb"><i class="rapfill" id="rapFill"></i></div>
+    <div class="sk-bar timeb"><i id="rapTime"></i></div>
+    <button class="btn go sk-go" id="rapGo">MÚC! MÚC!</button>
+    <div class="sk-h" id="rapH"></div>
+  </div></div>
   <div class="skill" id="skill" hidden><div class="sk-card">
     <div class="sk-t" id="skT"></div>
     <div class="sk-prev" id="skPrev"></div><div class="sk-fx" id="skFx"></div>
@@ -885,7 +911,7 @@ let noSave=false;
 function save(){if(noSave)return;try{fixAllLots()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const newStats=()=>({waste:0,wasteQty:0,wasteBy:{},fee:0,arr:0,ord:{},penalty:0,ctEnd:[],fc:null,rev:0,tips:0,cogs:0,buy:0,served:0,cust:0,left:0,regV:0,byDish:{},wages:0,rent:0,repay:0,loan:0,lvUps:[],regUps:[],profit:0,day:0});
 const R={phase:'prep',t:DAY_LEN,closeT:0,spawnT:1,customers:[],cid:0,stall:'bm',trays:{bm:[],xoi:[]},cooks:{bm:null,xoi:null},
-  modal:null,streak:0,shopTab:'dish',D:newStats(),sum:null,confirmReset:false,regToday:{},ready:{bm:null,xoi:null},dm:S.money,bubbles:0,khoTab:'mk',sup:{id:null,ing:null,qty:10,deal:null,offer:null,msg:null,mk:''},skill:null,combo:0};
+  grills:[],rap:null,modal:null,streak:0,shopTab:'dish',D:newStats(),sum:null,confirmReset:false,regToday:{},ready:{bm:null,xoi:null},dm:S.money,bubbles:0,khoTab:'mk',sup:{id:null,ing:null,qty:10,deal:null,offer:null,msg:null,mk:''},skill:null,combo:0};
 
 /* =====================  TIỆN ÍCH TÍNH TOÁN  ===================== */
 const seats=()=>3+S.up.seats;
@@ -899,9 +925,21 @@ const priceOf=id=>{const d=DISHES[id];return Math.round(d.price*(1+S.up[d.st]*.0
 const buyPrice=i=>Math.max(100,Math.round(ING[i].c*S.market[i]/50)*50);
 function visibleIng(st){return Object.keys(ING).filter(i=>ING[i].st===st&&Object.keys(DISHES).some(d=>S.owned[d]&&DISHES[d].ing.includes(i)))}
 const canMake=id=>DISHES[id].ing.every(i=>S.stock[i]>=1);
+const sigOf=a=>a.slice().sort().join('|');
+const traySig=st=>sigOf(R.trays[st]);
+const orderIngs=o=>o.ings||DISHES[o.dish].ing;
+const canMakeOrder=o=>orderIngs(o).every(i=>S.stock[i]>=1);
+const orderFits=(o,did,sig)=>!o.done&&!o.grill&&o.dish===did&&sigOf(orderIngs(o))===sig;
+const modWord=m=>m.t==='no'?'bỏ '+ING[m.i].n.toLowerCase():'thêm '+ING[m.i].n.toLowerCase();
 function trayDish(st){
-  const sig=R.trays[st].slice().sort().join('|');
-  return Object.keys(DISHES).find(id=>S.owned[id]&&DISHES[id].sig===sig)||null;
+  const sig=traySig(st);
+  const base=Object.keys(DISHES).find(id=>S.owned[id]&&DISHES[id].sig===sig);
+  if(base)return base;
+  for(const c of R.customers){
+    if(c.state!=='wait')continue;
+    for(const o of c.orders)if(!o.done&&!o.grill&&o.mod&&S.owned[o.dish]&&sigOf(o.ings)===sig)return o.dish;
+  }
+  return null;
 }
 function pickEvent(not){return pick(Object.keys(EVENTS).filter(k=>k!==not))}
 function rollMarket(){
@@ -1389,7 +1427,7 @@ function buildCustEl(c){
   const rl=c.reg?affLv(S.reg[c.reg.id].aff):0;
   el.innerHTML='<div class="av"><div class="fc"></div>'+(c.reg?'<span class="hb">♥'+rl+'</span>':'')+(c.rush?'<span class="rushtag" title="Khách vội">⚡</span>':'')+'</div>'+
     '<div class="pat"><i></i></div><div class="ords'+(c.orders.length>1?' two':'')+'">'+c.orders.map((o,i)=>{const d=DISHES[o.dish];
-      return '<div class="ord '+d.st+'" data-i="'+i+'"><span class="th">'+dishSVG(d.st,d.ing,{steam:false})+'</span><span class="vn">'+(d.st==='bm'?'🥖':'🍚')+' '+d.v+'</span><em>'+d.ing.map(x=>ico(x)).join('')+'</em></div>'}).join('')+'</div>';
+      return '<div class="ord '+d.st+'" data-i="'+i+'"><span class="th">'+dishSVG(d.st,d.ing,{steam:false})+'</span><span class="vn">'+(d.st==='bm'?'🥖':'🍚')+' '+d.v+'</span>'+(o.mod?'<span class="md '+o.mod.t+'">'+(o.mod.t==='no'?'✖ ':'➕ ')+ING[o.mod.i].n.toLowerCase()+'</span>':'')+'<em>'+orderIngs(o).map(x=>ico(x)).join('')+'</em></div>'}).join('')+'</div>';
   c.el=el;c.bar=$('.pat i',el);c.fc=$('.fc',el);c.ordEls=$$('.ord',el);
   $('svg',el);el.style.setProperty('--bd',(-Math.random()*2.5).toFixed(2)+'s');
   $('.av',el).style.setProperty('--bd',(-Math.random()*2.5).toFixed(2)+'s');
@@ -1426,7 +1464,7 @@ function spawnCustomer(){
   const rl=reg?affLv(S.reg[reg.id].aff):0;
   const max=(Math.max(26,41-.6*S.day)+(orders.length-1)*18)*(1+B().pat+(rl>1?.08*(rl-1):0))*(rush?.65:1);
   const c={id:++R.cid,look:reg?reg.look:newLook(),reg,slot,rush,max,pat:max,state:'wait',leaveT:0,fx:null,w1:false,w2:false,bub:null,
-    orders:orders.map(d=>({dish:d,done:false,reserved:false}))};
+    orders:orders.map(d=>{const o={dish:d,done:false,reserved:false};const m=S.lv>=2&&Math.random()<Math.min(.35,.06+.04*S.lv)?makeMod(d):null;if(m){o.mod=m;o.ings=m.t==='no'?DISHES[d].ing.filter(x=>x!==m.i):DISHES[d].ing.concat(m.i)}return o})};
   R.customers.push(c);buildCustEl(c);
   R.D.arr++;c.orders.forEach(o=>{R.D.ord[o.dish]=(R.D.ord[o.dish]||0)+1});
   if(reg){R.D.regV++;snd('regular')}else snd('bell');
@@ -1436,6 +1474,7 @@ function spawnCustomer(){
     const m=c.orders.map(o=>DISHES[o.dish].n.toLowerCase());
     let line;
     if(reg)line=pick(reg.greet).replace('{m}',m[0]);
+    else if(c.orders.some(o=>o.mod)){const o=c.orders.find(o=>o.mod);line='Cho '+DISHES[o.dish].n.toLowerCase()+', '+modWord(o.mod)+' nha Bà!'}
     else if(rush)line=pick(L_RUSH);
     else if(m.length>1)line=pick(L_ARR2).replace('{m}',m[0]).replace('{m2}',m[1]);
     else line=pick(L_ARR).replace('{m}',m[0]);
@@ -1452,7 +1491,7 @@ function updCust(c){
 }
 function markTargets(){
   const did=trayDish(R.stall);
-  R.customers.forEach(c=>c.el.classList.toggle('target',!!did&&c.state==='wait'&&c.orders.some(o=>!o.done&&o.dish===did)));
+  R.customers.forEach(c=>c.el.classList.toggle('target',!!did&&c.state==='wait'&&c.orders.some(o=>orderFits(o,did,traySig(R.stall)))));
 }
 function updTabs(){
   ['bm','xoi'].forEach(st=>{
@@ -1461,8 +1500,8 @@ function updTabs(){
     if(+e.dataset.n!==n){e.dataset.n=n;e.textContent=n;if(n>0){e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}}
   });
 }
-function consume(dishId){
-  DISHES[dishId].ing.forEach(i=>{R.D.cogs+=takeOne(i)});
+function consume(dishId,ings){
+  (ings||DISHES[dishId].ing).forEach(i=>{R.D.cogs+=takeOne(i)});
 }
 function regBond(c,f){
   const r=c.reg,st=S.reg[r.id],before=affLv(st.aff);
@@ -1476,8 +1515,9 @@ function regBond(c,f){
 }
 function completeOrder(c,o,by,fx,ql){
   const d=DISHES[o.dish];
-  consume(o.dish);
+  if(!(ql&&ql.pre))consume(o.dish,orderIngs(o));
   let price=priceOf(o.dish);if(c.rush)price=Math.round(price*1.3/500)*500;
+  if(o.mod){price=Math.round(price*1.1/500)*500;R.D.mods=(R.D.mods||0)+1}
   if(ql)price=Math.round(price*ql.m*(1+Math.min(Math.max(R.combo-1,0),5)*.03)/100)*100;
   const f=c.pat/c.max;let tip=0;
   const rl=c.reg?affLv(S.reg[c.reg.id].aff):1;
@@ -1525,7 +1565,10 @@ function angryLeave(c,silent){
 function notWanted(c,did){
   c.pat=Math.max(1,c.pat-3);
   c.el.classList.remove('nah');void c.el.offsetWidth;c.el.classList.add('nah');
-  say(c,pick(L_NAH),'bad',1500);snd('nope');
+  const mo=c.orders.find(q=>!q.done&&q.dish===did&&q.mod);
+  if(did&&mo){say(c,'Tui dặn '+modWord(mo.mod)+' mà!','bad',1800);toast('Khách dặn: '+modWord(mo.mod),'bad')}
+  else say(c,pick(L_NAH),'bad',1500);
+  snd('nope');
 }
 function plateShake(){const p=$('#plate');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}
 function serveFromTray(st,target){
@@ -1535,7 +1578,7 @@ function serveFromTray(st,target){
   if(!tray.length){toast('Đĩa đang trống, chạm nguyên liệu trước');snd('click');return}
   if(tray.some(i=>S.stock[i]<1)){toast('Hết nguyên liệu! Vào Kho để nhập','bad');snd('nope');return}
   const did=trayDish(st);
-  if(R.skill)return;
+  if(R.skill||R.rap)return;
   if(!did){
     if(tray.length>=3&&!target){
       let lost=0;tray.forEach(i=>{lost+=takeOne(i);R.D.cogs+=0});R.D.cogs+=lost;R.D.botched=(R.D.botched||0)+1;
@@ -1545,13 +1588,13 @@ function serveFromTray(st,target){
     toast('Đĩa chưa khớp công thức nào, kiểm tra lại nguyên liệu','bad');plateShake();snd('nope');return}
   let c=target;
   if(!c){
-    const cands=R.customers.filter(x=>x.state==='wait'&&x.orders.some(q=>!q.done&&q.dish===did));
+    const sg=traySig(st);const cands=R.customers.filter(x=>x.state==='wait'&&x.orders.some(q=>orderFits(q,did,sg)));
     if(!cands.length){toast('Chưa có khách nào gọi món này, món vẫn còn trên đĩa','bad');plateShake();snd('nope');return}
     cands.sort((a,b)=>a.pat/a.max-b.pat/b.max);c=cands[0];
   }
-  const o=c.orders.find(q=>!q.done&&q.dish===did);
+  const o=c.orders.find(q=>orderFits(q,did,traySig(st)));
   if(!o){notWanted(c,did);return}
-  startSkill(st,c,o,did);
+  if(st==='bm')startGrill(st,c,o,did);else startRap(st,c,o,did);
 }
 /* ----- Chế biến có kỹ năng: chạm đúng lúc để món hoàn hảo ----- */
 const SK_Q={perfect:{k:'perfect',m:1.15,t:'Hoàn hảo!'},good:{k:'good',m:1,t:'Ngon!'},ok:{k:'ok',m:.8,t:'Tạm được'}};
@@ -1561,16 +1604,16 @@ function skillParams(did){
   const spd=Math.min(1.5,1.0+.02*S.day+.05*(n-3));
   return {hw,spd};
 }
-function startSkill(st,c,o,did){
-  if(R.skill)return;
+function startSkill(st,c,o,did,x){
+  if(R.skill)return;x=x||{};
   const p=skillParams(did),zc=.22+Math.random()*.56;
-  R.skill={st,c,o,did,pos:Math.random()<.5?0:1,dir:0,hw:p.hw,spd:p.spd,zc,t0:performance.now()};
+  R.skill={st,c,o,did,pos:Math.random()<.5?0:1,dir:0,hw:p.hw,spd:p.spd,zc,t0:performance.now(),pre:!!x.pre,ings:x.ings||R.trays[st].slice(),q1:x.q1||null};
   R.skill.dir=R.skill.pos===0?1:-1;
   const sk=R.skill;
   const set=(id,w)=>{const e=$(id);e.style.left=((zc-w)*100)+'%';e.style.width=(w*2*100)+'%'};
   set('#skZ3',sk.hw*3.4);set('#skZ2',sk.hw*2);set('#skZ1',sk.hw);
-  $('#skT').textContent=(st==='bm'?'🔥 Nướng '+DISHES[did].n.toLowerCase():'♨️ Xới '+DISHES[did].n.toLowerCase());
-  $('#skPrev').innerHTML=dishSVG(st,DISHES[did].ing,{steam:true});
+  $('#skT').textContent=(st==='bm'?'🥪 Hoàn thiện '+DISHES[did].n.toLowerCase():'♨️ Rắc & hoàn thiện '+DISHES[did].n.toLowerCase());
+  $('#skPrev').innerHTML=dishSVG(st,sk.ings,{steam:true});
   $('#skH').innerHTML=(R.combo>=2?'Combo <b>x'+R.combo+'</b> (+'+Math.min(R.combo-1,5)*3+'% giá). ':'')+'Chạm khi vạch trắng vào <b>vùng vàng</b>. Trượt ra ngoài là hỏng, mất nguyên liệu.';
   $('#skMk').style.left=(sk.pos*100)+'%';
   const fxh=st==='bm'?'<svg viewBox="0 0 100 22" preserveAspectRatio="none"><g>'+[10,24,38,52,66,80].map((x,i)=>'<path class="flame" d="M'+x+' 22 Q'+(x-6)+' 12 '+(x-1)+' 6 Q'+(x+1)+' 11 '+(x+3)+' 9 Q'+(x+9)+' 15 '+(x+7)+' 22Z" fill="'+(i%2?'#ff9a3c':'#ff6a2b')+'"/><path class="flame" d="M'+(x+1)+' 22 Q'+(x-1)+' 16 '+(x+2)+' 13 Q'+(x+5)+' 16 '+(x+5)+' 22Z" fill="#ffd23f"/>').join('')+'</g></svg>':'<svg viewBox="0 0 100 22" preserveAspectRatio="none">'+[18,38,58,78].map((x,i)=>'<path class="puff" style="animation-delay:'+(-i*.35)+'s" d="M'+x+' 20 q-5 -5 0 -9 q5 -4 0 -9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>').join('')+'</svg>';
@@ -1606,19 +1649,22 @@ function skillTick(dt){
   }
 }
 function cancelSkill(msg){
-  R.skill=null;$('#skill').hidden=true;
+  R.skill=null;$('#skill').hidden=true;R.rap=null;$('#rap').hidden=true;
   if(msg)toast(msg,'bad');
 }
 function finishSkill(){
   const sk=R.skill;if(!sk)return;
   if(performance.now()-sk.t0<160)return;
   const dist=Math.abs(sk.pos-sk.zc);
-  const q=dist<=sk.hw?SK_Q.perfect:dist<=sk.hw*2?SK_Q.good:dist<=sk.hw*3.4?SK_Q.ok:null;
+  let q=dist<=sk.hw?SK_Q.perfect:dist<=sk.hw*2?SK_Q.good:dist<=sk.hw*3.4?SK_Q.ok:null;
+  if(q&&sk.q1)q=combineQ([sk.q1,q.k]);
+  if(q&&sk.pre)q=Object.assign({},q,{pre:true});
   R.skill=null;$('#skill').hidden=true;
   const {st,c,o,did}=sk;
-  if(c.state!=='wait'||o.done){toast('Khách đã đi mất, món vẫn còn trên đĩa','bad');return}
+  if(c.state!=='wait'||o.done){o.grill=false;if(sk.pre)toast('Khách đã đi mất, món bị bỏ','bad');else toast('Khách đã đi mất, món vẫn còn trên đĩa','bad');return}
+  o.grill=false;
   if(!q){
-    consume(did);R.trays[st]=[];R.ready[st]=null;R.combo=0;
+    if(!sk.pre)consume(did,sk.ings);R.trays[st]=[];R.ready[st]=null;R.combo=0;
     c.pat=Math.max(1,c.pat-2);
     R.D.burnt=(R.D.burnt||0)+1;
     toast(sk.pos>sk.zc?'Cháy rồi! Mất nguyên liệu, làm lại nhé':'Còn sống! Mất nguyên liệu, làm lại nhé','bad');
@@ -1643,6 +1689,108 @@ function updCombo(bump){
 }
 $('#skill').addEventListener('pointerdown',e=>{e.preventDefault();finishSkill()});
 $('#skGo').addEventListener('click',e=>{finishSkill()});
+/* ----- Đơn dặn riêng: bỏ / thêm một nguyên liệu ----- */
+const GARN={bm:['dualeo','duachua','tuong'],xoi:['hanhphi','mohanh','ruoc','dua','phong','duong']};
+function makeMod(did){
+  const d=DISHES[did],vis=visibleIng(d.st),opts=[];
+  const clash=ings=>Object.keys(DISHES).some(id=>S.owned[id]&&DISHES[id].sig===sigOf(ings));
+  if(d.ing.length>=4)d.ing.forEach(i=>{if(GARN[d.st].includes(i)){const g=d.ing.filter(x=>x!==i);if(!clash(g))opts.push({t:'no',i})}});
+  (d.st==='bm'?['tuong']:['hanhphi','mohanh']).forEach(a=>{if(!d.ing.includes(a)&&vis.includes(a)){const g=d.ing.concat(a);if(!clash(g))opts.push({t:'add',i:a})}});
+  return opts.length?pick(opts):null;
+}
+/* ----- Chất lượng nhiều công đoạn ----- */
+function combineQ(ks){
+  const sc={perfect:1,good:.7,ok:.4},a=ks.reduce((s,k)=>s+sc[k],0)/ks.length;
+  return a>=.85?SK_Q.perfect:a>=.55?SK_Q.good:SK_Q.ok;
+}
+/* ----- Bếp than: bánh mì chín dần, làm việc khác trong lúc chờ ----- */
+const GRILL_MAX=2;
+const grillDur=()=>Math.max(3.4,5.2-.04*S.day);
+function grillQ(p){return p<.3?null:p<.55?'ok':p<.62?'good':p<=.74?'perfect':p<=.8?'good':'ok'}
+function startGrill(st,c,o,did){
+  if(R.grills.length>=GRILL_MAX){toast('Bếp than đầy, lấy bánh ra trước','bad');plateShake();snd('nope');return}
+  const ings=R.trays[st].slice();
+  consume(did,ings);
+  o.grill=true;
+  R.grills.push({st,c,o,did,ings,p:0,dur:grillDur()});
+  R.trays[st]=[];R.ready[st]=null;
+  snd('chop');refreshGrid();renderGrill();
+  toast('Bánh đang nướng. Làm món khác rồi quay lại lấy bánh khi vào vùng vàng.');
+}
+function renderGrill(){
+  const g=$('#grill');if(!g)return;
+  g.hidden=!R.grills.length;
+  g.innerHTML=R.grills.map((x,i)=>'<button class="gchip" data-gi="'+i+'" aria-label="Lấy bánh"><span class="gd">'+dishSVG(x.st,x.ings,{steam:false})+'</span><span class="gb"><i class="gz"></i><i class="gz2"></i><b class="gm"></b></span></button>').join('');
+}
+function grillTick(dt){
+  if(!R.grills.length)return;
+  let changed=false;
+  R.grills=R.grills.filter(g=>{
+    if(g.c.state!=='wait'||g.o.done){g.o.grill=false;changed=true;toast('Khách đã đi mất, bánh trên bếp bị bỏ','bad');return false}
+    g.p+=dt/g.dur;
+    if(g.p>=1){
+      g.o.grill=false;changed=true;
+      R.combo=0;g.c.pat=Math.max(1,g.c.pat-2);R.D.burnt=(R.D.burnt||0)+1;
+      const ch=$('#grill [data-gi]');if(ch)smokeAt(ch.getBoundingClientRect());
+      toast('Bánh trên bếp cháy rồi! Mất nguyên liệu','bad');snd('nope');updCombo();refreshOrderEl(g.c);return false;
+    }
+    return true;
+  });
+  if(changed)renderGrill();
+  $$('#grill .gchip').forEach((e,i)=>{
+    const g=R.grills[i];if(!g)return;
+    e.querySelector('.gm').style.left=(Math.min(1,g.p)*100)+'%';
+    e.classList.toggle('hot',g.p>=.55&&g.p<=.8);
+  });
+}
+function takeGrill(i){
+  const g=R.grills[i];if(!g||R.skill||R.rap)return;
+  const q=grillQ(g.p);
+  R.grills.splice(i,1);renderGrill();
+  if(!q){
+    g.o.grill=false;R.combo=0;g.c.pat=Math.max(1,g.c.pat-2);R.D.burnt=(R.D.burnt||0)+1;
+    toast('Bánh còn sống! Mất nguyên liệu, lần sau đợi vàng hơn','bad');snd('nope');updCombo();return;
+  }
+  startSkill(g.st,g.c,g.o,g.did,{pre:true,ings:g.ings,q1:q});
+}
+$('#grill').addEventListener('pointerdown',e=>{const b=e.target.closest('.gchip');if(!b)return;e.preventDefault();takeGrill(+b.dataset.gi)});
+/* ----- Múc xôi: chạm liên tục cho đủ phần trước khi hết giờ ----- */
+const RAP_T=3.2;
+function startRap(st,c,o,did){
+  if(R.rap||R.skill)return;
+  const ings=R.trays[st].slice(),need=Math.min(12,Math.round(7+S.day*.15)+(ings.length>=4?1:0));
+  R.rap={st,c,o,did,ings,need,taps:0,left:RAP_T,t0:performance.now()};
+  $('#rapT').textContent='🥄 Múc '+DISHES[did].n.toLowerCase();
+  $('#rapPrev').innerHTML=dishSVG(st,ings,{steam:true});
+  $('#rapH').innerHTML='Chạm liên tục! Đủ <b>'+need+'</b> lần trước khi hết giờ.';
+  $('#rapFill').style.width='0%';$('#rapTime').style.width='100%';
+  $('#rap').hidden=false;snd('chop');
+}
+function rapTap(){
+  const r=R.rap;if(!r||performance.now()-r.t0<120)return;
+  r.taps++;snd('click');
+  $('#rapFill').style.width=Math.min(100,r.taps/r.need*100)+'%';
+  if(r.taps>=r.need)finishRap();
+}
+function rapTick(dt){
+  const r=R.rap;if(!r)return;
+  if(r.c.state!=='wait'||r.o.done||(R.phase!=='open'&&R.phase!=='closing')){cancelSkill('Khách đã đi mất, món vẫn còn trên đĩa');return}
+  r.left-=dt;$('#rapTime').style.width=Math.max(0,r.left/RAP_T*100)+'%';
+  if(r.left<=0)finishRap();
+}
+function finishRap(){
+  const r=R.rap;if(!r)return;
+  R.rap=null;$('#rap').hidden=true;
+  const q=r.taps>=r.need?(r.left/RAP_T>=.3?'perfect':'good'):r.taps>=r.need*.6?'ok':null;
+  if(!q){
+    consume(r.did,r.ings);R.trays[r.st]=[];R.ready[r.st]=null;R.combo=0;
+    r.c.pat=Math.max(1,r.c.pat-2);R.D.burnt=(R.D.burnt||0)+1;
+    toast('Múc không kịp, xôi đổ hết! Mất nguyên liệu','bad');
+    smokeAt($('#plate').getBoundingClientRect());plateShake();snd('nope');refreshGrid();updCombo();return;
+  }
+  startSkill(r.st,r.c,r.o,r.did,{ings:r.ings,q1:q});
+}
+$('#rap').addEventListener('pointerdown',e=>{e.preventDefault();rapTap()});
 function onCustomerTap(c){
   if(c.state!=='wait'||R.phase==='prep')return;
   let st=R.stall;const other=st==='bm'?'xoi':'bm';
@@ -1650,12 +1798,12 @@ function onCustomerTap(c){
   if(!R.trays[st].length){
     const os=c.orders.filter(o=>!o.done);
     if(os[0]&&DISHES[os[0].dish].st!==R.stall)setStall(DISHES[os[0].dish].st);
-    toast(os.map(o=>DISHES[o.dish].n+': '+DISHES[o.dish].ing.map(i=>ING[i].n.toLowerCase()).join(', ')).join(' · '));
+    toast(os.map(o=>DISHES[o.dish].n+(o.mod?' ('+modWord(o.mod)+')':'')+': '+orderIngs(o).map(i=>ING[i].n.toLowerCase()).join(', ')).join(' · '));
     snd('click');return;
   }
   if(st!==R.stall)setStall(st);
   const did=trayDish(st);
-  const o=did&&c.orders.find(q=>!q.done&&q.dish===did);
+  const o=did&&c.orders.find(q=>orderFits(q,did,traySig(st)));
   if(!o){
     if(!did){toast('Đĩa chưa khớp công thức nào','bad');plateShake();snd('nope')}
     else notWanted(c,did);
@@ -1675,7 +1823,7 @@ function staffTick(dt){
       if(!ck.snd&&ck.t<ck.total*.5){ck.snd=true;snd('chop')}
       if(ck.t<=0){
         R.cooks[st]=null;
-        if(canMake(ck.o.dish))completeOrder(ck.c,ck.o,'staff');
+        if(canMakeOrder(ck.o))completeOrder(ck.c,ck.o,'staff');
         else{ck.o.reserved=false;refreshOrderEl(ck.c)}
       }
       return;
@@ -1684,7 +1832,7 @@ function staffTick(dt){
     R.customers.forEach(c=>{
       if(c.state!=='wait')return;
       c.orders.forEach(o=>{
-        if(o.done||o.reserved||DISHES[o.dish].st!==st||!canMake(o.dish))return;
+        if(o.done||o.reserved||o.grill||DISHES[o.dish].st!==st||!canMakeOrder(o))return;
         const f=c.pat/c.max;if(!best||f<best.f)best={c,o,f};
       });
     });
@@ -1716,7 +1864,7 @@ function step(dt){
     if(c.state!=='wait'&&c.leaveT<=0){if(c.bub){c.bub.remove();R.bubbles=Math.max(0,R.bubbles-1)}c.el.remove();return false}
     return true;
   });
-  staffTick(dt);skillTick(dt);
+  staffTick(dt);skillTick(dt);grillTick(dt);rapTick(dt);
   if(R.phase==='closing'){
     if(R.closeT>25)R.customers.forEach(c=>{if(c.state==='wait'){c.state='gone';c.leaveT=.3;c.el.classList.add('angry')}});
     if(R.customers.length===0)endDay();
@@ -1743,7 +1891,7 @@ function endDay(){
   if(S.debt>0&&D.profit>0){const rp=Math.min(S.money,S.debt,Math.round(D.profit*REPAY/100)*100);if(rp>0){S.money-=rp;S.debt-=rp;D.repay=rp}}
   if(!can&&S.money<20000){S.money+=LOAN;S.debt=(S.debt||0)+LOAN_OWE;D.loan=LOAN}
   S.dh.push({d:S.day,arr:D.arr,ord:D.ord,cm:evCm(),m:modelArr(S.day)});if(S.dh.length>5)S.dh.shift();
-  cancelSkill();R.combo=0;
+  cancelSkill();R.combo=0;R.grills=[];renderGrill();
   S.day++;
   D.fc=forecast(S.day,S.rumorEv,false,'Dự báo ngày mai');
   rollMarket();
@@ -1825,7 +1973,7 @@ function renderPlate(newIng){
     (t.length?'<div class="chips">'+t.map(i=>'<button class="chip2" data-i="'+i+'" aria-label="Bỏ '+ING[i].n+'">'+ico(i)+'</button>').join('')+'</div>':'<div class="ph">Chạm nguyên liệu bên dưới để đặt lên '+(st==='bm'?'đĩa':'hộp xôi')+'</div>')+
     '<div class="status'+(did?' ok':'')+'">'+(did?'✔ '+DISHES[did].n+' · '+fmt(priceOf(did)):(t.length?'Chưa khớp công thức nào':''))+'</div></div>';
   if(newIng)$$('.pv .ly[data-i="'+newIng+'"]').forEach(g=>g.classList.add('drop'));
-  const goBtn=$('#btnServe');goBtn.disabled=!t.length;goBtn.classList.toggle('glow',!!did&&R.customers.some(c=>c.state==='wait'&&c.orders.some(o=>!o.done&&o.dish===did)));
+  const goBtn=$('#btnServe');goBtn.disabled=!t.length;goBtn.classList.toggle('glow',!!did&&R.customers.some(c=>c.state==='wait'&&c.orders.some(o=>orderFits(o,did,traySig(st)))));
   if(did&&R.ready[st]!==did){R.ready[st]=did;$('#pv').classList.add('ready');snd('ready')}
   if(!did)R.ready[st]=null;
   markTargets();
@@ -2202,6 +2350,8 @@ function tutHTML(){
    '<li>Khách đứng chờ dưới mái hiên với <b>bong bóng thoại</b> và <b>mặt biểu cảm</b>. Thanh kiên nhẫn cạn là khách bỏ về và quán mất sao.</li>'+
    '<li>Chọn tab <b>Bánh Mì</b> hoặc <b>Xôi</b>, rồi chạm các nguyên liệu để ghép món. Hình món hiện ngay trên đĩa. Chạm khách khi đĩa trống sẽ hiện công thức món họ gọi.</li>'+
    '<li>Đĩa khớp công thức sẽ sáng lên và hiện dấu ✔. Bấm <b>GIAO</b> (hoặc chạm khách) rồi <b>chạm đúng lúc</b> khi vạch trắng vào vùng vàng: hoàn hảo được giá cao, boa thêm và combo. Trượt ra ngoài là món cháy hoặc sống, mất nguyên liệu. Bấm GIAO khi đĩa sai công thức cũng mất nguyên liệu, chạm nhầm khách thì khách chờ mất thêm vài giây.</li>'+
+   '<li><b>Công đoạn</b>: bánh mì cho lên <b>bếp than</b> (tối đa 2 cái), bánh tự chín dần, chạm vào bánh khi thanh vào <b>vùng vàng</b> rồi hoàn thiện. Trong lúc đợi bạn làm tiếp món khác, để quá lửa là cháy. Xôi thì <b>chạm liên tục để múc</b> cho đủ phần trước khi hết giờ. Chín và múc đều khéo thì món hoàn hảo.</li>'+
+   '<li><b>Đơn dặn riêng</b>: có khách dặn <b>bỏ</b> hoặc <b>thêm</b> một nguyên liệu (hiện trên đơn). Làm đúng ý được giá cao hơn 10%, làm theo công thức thường thì khách không nhận.</li>'+
    '<li>Hết hàng thì vào <b>Kho</b> nhập thêm. Giá chợ đổi mỗi ngày nên nhập lúc rẻ sẽ lời hơn.</li>'+
    '<li><b>Khách quen</b> (có ♥ trên mặt) ghé theo ngày. Giao nhanh để họ thân hơn: boa nhiều hơn, kiên nhẫn hơn và có quà.</li>'+
    '<li><b>Hạn dùng</b>: mỗi lần nhập là một lô có hạn riêng, món làm ra dùng lô cũ trước. Hàng hết hạn bị loại sau khi đóng cửa và tính vào chi phí. <b>Kho lạnh</b> tăng sức chứa và kéo dài hạn. Nhập hàng lúc đang bán bị thêm <b>15% phí khẩn cấp</b>.</li>'+
@@ -2349,7 +2499,7 @@ function resetGame(){
   try{localStorage.removeItem(KEY)}catch(e){}
   R.customers.forEach(c=>{if(c.bub)c.bub.remove();c.el.remove()});R.customers=[];R.bubbles=0;
   S=freshState();ensureQuests();
-  Object.assign(R,{phase:'prep',t:DAY_LEN,closeT:0,streak:0,cooks:{bm:null,xoi:null},trays:{bm:[],xoi:[]},ready:{bm:null,xoi:null},regToday:{},D:newStats(),sum:null,stall:'bm',shopTab:'dish',confirmReset:false,dm:S.money,khoTab:'mk',skill:null,combo:0,sup:{id:null,ing:null,qty:10,deal:null,offer:null,msg:null,mk:''}});
+  Object.assign(R,{grills:[],rap:null,phase:'prep',t:DAY_LEN,closeT:0,streak:0,cooks:{bm:null,xoi:null},trays:{bm:[],xoi:[]},ready:{bm:null,xoi:null},regToday:{},D:newStats(),sum:null,stall:'bm',shopTab:'dish',confirmReset:false,dm:S.money,khoTab:'mk',skill:null,combo:0,sup:{id:null,ing:null,qty:10,deal:null,offer:null,msg:null,mk:''}});
   Object.keys(cache).forEach(k=>delete cache[k]);
   setStall('bm');R.modal=null;el.ov.hidden=true;refreshAll();save();syncMusic();
   openModal('tut');

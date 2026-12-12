@@ -66,3 +66,9 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Kho còn 2 tab: **Nhập hàng** (chợ lẻ + thương lái cùng một chỗ, mỗi nguyên liệu hiện cả giá thương lái rẻ nhất) và **Dự báo & chuẩn bị**.
 - Đổi tên "Cửa hàng" thành **Đầu tư** (mở món, nâng cấp, nhân viên, trang trí) để khỏi nhầm là nơi mua nguyên liệu.
 - Thêm **Trả giá ở chợ lẻ**: chọn số lượng và mức bớt 5/10/15%, có thể bị từ chối, bị phản giá hoặc được bớt; 3 lượt mỗi ngày; phí khẩn cấp vẫn tính khi đang bán.
+
+## Nâng cấp cách bán hàng
+- **Bếp than (bánh mì):** GIAO đưa bánh lên bếp (tối đa 2), bánh chín dần; chạm chip khi thanh vào vùng vàng rồi hoàn thiện. Trong lúc chờ làm món khác; sống hoặc quá lửa thì hỏng.
+- **Múc xôi:** chạm liên tục cho đủ phần trước khi hết giờ, rồi hoàn thiện.
+- **Đơn dặn riêng** (từ cấp 2): khách dặn bỏ hoặc thêm một nguyên liệu; làm đúng được +10% giá, làm công thức thường thì khách không nhận. Nhân viên cũng làm đúng đơn dặn.
+- Chất lượng cuối cùng gộp từ các công đoạn.
