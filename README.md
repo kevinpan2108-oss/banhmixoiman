@@ -68,11 +68,8 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Thêm **Trả giá ở chợ lẻ**: chọn số lượng và mức bớt 5/10/15%, có thể bị từ chối, bị phản giá hoặc được bớt; 3 lượt mỗi ngày; phí khẩn cấp vẫn tính khi đang bán.
 
 ## Nâng cấp cách bán hàng
-- **Bếp than (bánh mì):** GIAO đưa bánh lên bếp (tối đa 2), bánh chín dần; chạm chip khi thanh vào vùng vàng rồi hoàn thiện. Trong lúc chờ làm món khác; sống hoặc quá lửa thì hỏng.
-- **Múc xôi:** chạm liên tục cho đủ phần trước khi hết giờ, rồi hoàn thiện.
 - **Đơn dặn riêng** (từ cấp 2): khách dặn bỏ hoặc thêm một nguyên liệu; làm đúng được +10% giá, làm công thức thường thì khách không nhận. Nhân viên cũng làm đúng đơn dặn.
-- Chất lượng cuối cùng gộp từ các công đoạn.
+- Đã bỏ bước nướng bánh và múc xôi: GIAO rồi chạm đúng lúc ở thanh hoàn thiện.
 
-## Hướng dẫn thực hành và nấu song song
-- Lần đầu chơi: lời chào ngắn rồi **hướng dẫn thực hành** 4 bước (ghép món, GIAO, canh lửa, hoàn thiện) với một khách thật; thời gian dừng trong lúc hướng dẫn, nút cần bấm được làm nổi, có nút Bỏ qua. Làm lại từ menu Tạm dừng.
-- Xôi cũng nấu song song: GIAO đưa vào nồi hấp, chín thì lấy ra rồi múc. Tổng cộng **2 món cùng lúc** (bánh mì + xôi hoặc cùng loại).
+## Hướng dẫn thực hành
+- Lần đầu chơi: lời chào ngắn rồi **hướng dẫn thực hành** 3 bước (ghép món, GIAO, hoàn thiện) với một khách thật; thời gian dừng trong lúc hướng dẫn, nút cần bấm được làm nổi, có nút Bỏ qua. Làm lại từ menu Tạm dừng.
