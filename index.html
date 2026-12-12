@@ -510,6 +510,10 @@ svg{display:block}
 .ord .md{font:800 10.5px/1.15 var(--font-b);padding:1px 3px;letter-spacing:-.3px;white-space:nowrap}
 .ord em{font-size:10px}
 @media (max-height:700px){.cust:has(.ord+.ord) .th{display:none}.ing{min-height:46px}.plate{min-height:56px}.grid{gap:6px 6px}.work>.in{gap:4px;padding-top:6px}.decor{min-height:14px;font-size:13px}}
+/* ---- patch18: khách đặc biệt ---- */
+.cust.vip-blog{background:linear-gradient(#fff,#e6f1ff);border-color:#7bb6ff}
+.cust.vip-sop{background:linear-gradient(#fff,#fff0bf);border-color:#f5b301}
+.vipb{position:absolute;right:-8px;top:-5px;font-size:15px;line-height:1;filter:drop-shadow(0 1px 0 rgba(0,0,0,.3));animation:bob 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){
   .amb,.conf{display:none}
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -1509,11 +1513,11 @@ function drawFace(c){
   c._mk=m;c.fc.innerHTML=faceSVG(c.look,m);
 }
 function buildCustEl(c){
-  const el=document.createElement('div');el.className='cust'+(c.rush?' rush':'')+(c.reg?' reg':'');el.dataset.id=c.id;
+  const el=document.createElement('div');el.className='cust'+(c.rush?' rush':'')+(c.reg?' reg':'')+(c.vip?' vip-'+c.vip:'');el.dataset.id=c.id;
   const dir=c.slot<2?-1:c.slot>2?1:(Math.random()<.5?-1:1);
   el.style.setProperty('--dx',(dir*34)+'px');
   const rl=c.reg?affLv(S.reg[c.reg.id].aff):0;
-  el.innerHTML='<div class="av"><div class="fc"></div>'+(c.reg?'<span class="hb">♥'+rl+'</span>':'')+(c.rush?'<span class="rushtag" title="Khách vội">⚡</span>':'')+'</div>'+
+  el.innerHTML='<div class="av"><div class="fc"></div>'+(c.reg?'<span class="hb">♥'+rl+'</span>':'')+(c.vip?'<span class="vipb">'+(c.vip==='blog'?'📸':'💎')+'</span>':'')+(c.rush?'<span class="rushtag" title="Khách vội">⚡</span>':'')+'</div>'+
     '<div class="pat"><i></i></div><div class="ords'+(c.orders.length>1?' two':'')+'">'+c.orders.map((o,i)=>{const d=DISHES[o.dish];
       return '<div class="ord '+d.st+'" data-i="'+i+'"><span class="th">'+dishSVG(d.st,d.ing,{steam:false})+'</span><span class="vn">'+(d.st==='bm'?'🥖':'🍚')+' '+d.v+'</span>'+(o.mod?'<span class="md '+o.mod.t+'">'+(o.mod.t==='no'?'✕ ':'+ ')+ING[o.mod.i].n.toLowerCase()+'</span>':'')+'<em>'+(o.mod&&o.mod.t==='no'?d.ing:orderIngs(o)).map(x=>o.mod&&o.mod.t==='no'&&x===o.mod.i?'<b class="xno">'+ico(x)+'</b>':ico(x)).join('')+'</em></div>'}).join('')+'</div>';
   c.el=el;c.bar=$('.pat i',el);c.fc=$('.fc',el);c.ordEls=$$('.ord',el);
@@ -1543,16 +1547,17 @@ function spawnCustomer(){
   let first=pick(own);
   if(reg){R.regToday[reg.id]=1;if(!S.reg[reg.id])S.reg[reg.id]={aff:0,visits:0};first=S.owned[reg.fav]&&Math.random()<.65?reg.fav:first}
   const orders=[first];
-  if(S.lv>=2&&Math.random()<Math.min(.4,.1+.07*S.lv)){
+  const vip=!reg&&!R.coach&&S.lv>=3&&Math.random()<.1?(Math.random()<.5?'blog':'sop'):null;
+  if(!vip&&S.lv>=2&&Math.random()<Math.min(.4,.1+.07*S.lv)){
     const other=own.filter(d=>DISHES[d].st!==DISHES[first].st);
     const pool=other.length&&Math.random()<.75?other:own.filter(d=>d!==first);
     if(pool.length)orders.push(pick(pool));
   }
   const rush=!reg&&Math.random()<Math.min(.28,.05+.025*S.lv);
   const rl=reg?affLv(S.reg[reg.id].aff):0;
-  const max=(Math.max(26,41-.6*S.day)+(orders.length-1)*18)*(1+B().pat+(rl>1?.08*(rl-1):0))*(rush?.65:1);
-  const c={id:++R.cid,look:reg?reg.look:newLook(),reg,slot,rush,max,pat:max,state:'wait',leaveT:0,fx:null,w1:false,w2:false,bub:null,
-    orders:orders.map(d=>{const o={dish:d,done:false,reserved:false};const m=S.lv>=2&&Math.random()<Math.min(.35,.06+.04*S.lv)?makeMod(d):null;if(m){o.mod=m;o.ings=m.t==='no'?DISHES[d].ing.filter(x=>x!==m.i):DISHES[d].ing.concat(m.i)}return o})};
+  const max=(Math.max(26,41-.6*S.day)+(orders.length-1)*18)*(1+B().pat+(rl>1?.08*(rl-1):0))*(rush?.65:1)*(vip==='sop'?.6:vip==='blog'?1.3:1);
+  const c={id:++R.cid,vip,look:reg?reg.look:newLook(),reg,slot,rush,max,pat:max,state:'wait',leaveT:0,fx:null,w1:false,w2:false,bub:null,
+    orders:orders.map(d=>{const o={dish:d,done:false,reserved:false};const m=null;if(m){o.mod=m;o.ings=m.t==='no'?DISHES[d].ing.filter(x=>x!==m.i):DISHES[d].ing.concat(m.i)}return o})};
   R.customers.push(c);buildCustEl(c);
   R.D.arr++;c.orders.forEach(o=>{R.D.ord[o.dish]=(R.D.ord[o.dish]||0)+1});
   if(reg){R.D.regV++;snd('regular')}else snd('bell');
@@ -1562,6 +1567,8 @@ function spawnCustomer(){
     const m=c.orders.map(o=>DISHES[o.dish].n.toLowerCase());
     let line;
     if(reg)line=pick(reg.greet).replace('{m}',m[0]);
+    else if(vip==='blog')line='Tôi làm review ẩm thực, cho '+m[0]+' nhé, nhớ làm thật ngon!';
+    else if(vip==='sop')line='Cho '+m[0]+', trả gấp đôi, nhưng làm lẹ nha!';
     else if(c.orders.some(o=>o.mod)){const o=c.orders.find(o=>o.mod);line='Cho '+DISHES[o.dish].n.toLowerCase()+', '+modWord(o.mod)+' nha Bà!'}
     else if(rush)line=pick(L_RUSH);
     else if(m.length>1)line=pick(L_ARR2).replace('{m}',m[0]).replace('{m2}',m[1]);
@@ -1606,6 +1613,8 @@ function completeOrder(c,o,by,fx,ql){
   if(!(ql&&ql.pre))consume(o.dish,orderIngs(o));
   let price=priceOf(o.dish);if(c.rush)price=Math.round(price*1.3/500)*500;
   if(o.mod){price=Math.round(price*1.1/500)*500;R.D.mods=(R.D.mods||0)+1}
+  if(c.vip==='sop')price*=2;
+  if(c.vip==='blog'&&ql&&ql.k==='perfect')price=Math.round(price*1.5/500)*500;
   if(ql)price=Math.round(price*ql.m*(1+Math.min(Math.max(R.combo-1,0),5)*.03)/100)*100;
   const f=c.pat/c.max;let tip=0;
   const rl=c.reg?affLv(S.reg[c.reg.id].aff):1;
@@ -1617,6 +1626,10 @@ function completeOrder(c,o,by,fx,ql){
   S.life.served++;
   o.done=true;o.reserved=false;
   S.rating=clamp(S.rating+(f>.5?.05:f>.25?.02:0),1,5);
+  if(c.vip==='blog'){
+    if(ql&&ql.k==='perfect'){S.rating=clamp(S.rating+.3,1,5);addXp(20);R.D.vip=(R.D.vip||0)+1;say(c,'Review 5 sao! Ngon tuyệt!','love',2600);toast('📸 Blogger đăng bài khen quán: +0,3 sao','good')}
+    else{S.rating=clamp(S.rating-.1,1,5);say(c,'Cũng được, chưa đáng đăng bài.','bad',2200)}
+  }else if(c.vip==='sop'){R.D.vip=(R.D.vip||0)+1;say(c,'Ngon, lấy luôn tiền thối cho em!','love',2000)}
   R.streak++;
   addXp(Math.round(price/1500)+2);
   ev('serve',{st:d.st,dish:o.dish});ev('earn',{n:price+tip});
@@ -1704,7 +1717,7 @@ function startSkill(st,c,o,did,x){
   set('#skZ3',sk.hw*3.4);set('#skZ2',sk.hw*2);set('#skZ1',sk.hw);
   $('#skT').textContent=(st==='bm'?'🥪 Hoàn thiện '+DISHES[did].n.toLowerCase():'♨️ Rắc & hoàn thiện '+DISHES[did].n.toLowerCase());
   $('#skPrev').innerHTML=dishSVG(st,sk.ings,{steam:true});
-  $('#skH').innerHTML=(R.combo>=2?'Combo <b>x'+R.combo+'</b> (+'+Math.min(R.combo-1,5)*3+'% giá). ':'')+'Chạm khi vạch trắng vào <b>vùng vàng</b>. Trượt ra ngoài là hỏng, mất nguyên liệu.';
+  $('#skH').innerHTML=(c.vip==='blog'?'📸 Blogger đang chụp ảnh, chỉ <b>HOÀN HẢO</b> mới được review 5 sao. ':'')+(R.combo>=2?'Combo <b>x'+R.combo+'</b> (+'+Math.min(R.combo-1,5)*3+'% giá). ':'')+'Chạm khi vạch trắng vào <b>vùng vàng</b>. Trượt ra ngoài là hỏng, mất nguyên liệu.';
   $('#skMk').style.left=(sk.pos*100)+'%';
   const fxh=st==='bm'?'<svg viewBox="0 0 100 22" preserveAspectRatio="none"><g>'+[10,24,38,52,66,80].map((x,i)=>'<path class="flame" d="M'+x+' 22 Q'+(x-6)+' 12 '+(x-1)+' 6 Q'+(x+1)+' 11 '+(x+3)+' 9 Q'+(x+9)+' 15 '+(x+7)+' 22Z" fill="'+(i%2?'#ff9a3c':'#ff6a2b')+'"/><path class="flame" d="M'+(x+1)+' 22 Q'+(x-1)+' 16 '+(x+2)+' 13 Q'+(x+5)+' 16 '+(x+5)+' 22Z" fill="#ffd23f"/>').join('')+'</g></svg>':'<svg viewBox="0 0 100 22" preserveAspectRatio="none">'+[18,38,58,78].map((x,i)=>'<path class="puff" style="animation-delay:'+(-i*.35)+'s" d="M'+x+' 20 q-5 -5 0 -9 q5 -4 0 -9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>').join('')+'</svg>';
   $('#skFx').innerHTML=fxh;

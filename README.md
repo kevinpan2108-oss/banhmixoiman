@@ -80,3 +80,4 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Order to và rõ hơn, khu khách tự giãn theo màn hình nên đơn thứ 2 không bị che; bỏ đơn "bỏ nguyên liệu" (chỉ còn đơn thêm topping).
 - Đơn dặn "KHÔNG X": thẻ hiện công thức gốc có icon gạch + nhãn đỏ; nếu lỡ cho X vẫn giao được nhưng -45% giá, mất tip, -0,15 sao (sai dặn). Đúng dặn vẫn vào mini-game. Ẩn bảng hiệu trên màn hình thấp để hiện đủ nguyên liệu 2 đơn.
 - Thẻ khách xếp lại (mặt + thanh kiên nhẫn cùng hàng), nhãn dặn 1 dòng, ô nguyên liệu thấp hơn trên màn hình thấp: 2 đơn luôn hiện đủ.
+- Bỏ đơn dặn riêng. Thay bằng khách đặc biệt (cấp 3+, ~10%): 📸 Blogger (chỉ giao HOÀN HẢO mới được +0,3 sao và giá x1,5; không thì -0,1 sao) và 💎 Khách sộp (trả gấp đôi nhưng kiên nhẫn ngắn).
