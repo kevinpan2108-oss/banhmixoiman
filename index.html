@@ -514,6 +514,10 @@ svg{display:block}
 .cust.vip-blog{background:linear-gradient(#fff,#e6f1ff);border-color:#7bb6ff}
 .cust.vip-sop{background:linear-gradient(#fff,#fff0bf);border-color:#f5b301}
 .vipb{position:absolute;right:-8px;top:-5px;font-size:15px;line-height:1;filter:drop-shadow(0 1px 0 rgba(0,0,0,.3));animation:bob 1.6s ease-in-out infinite}
+/* ---- patch19: review + trả giá ---- */
+.rvw{background:#fff;border:2px solid var(--paper2);border-radius:12px;padding:6px 10px;margin:6px 0;font:700 13px/1.35 var(--font-b);color:var(--ink)}
+.rvw.bl{border-color:#7bb6ff;background:#f1f7ff}
+.rvw .st{color:#f5b301;letter-spacing:1px;font-size:13px}
 @media (prefers-reduced-motion:reduce){
   .amb,.conf{display:none}
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -952,7 +956,7 @@ function faceSVG(L,mood){
 function freshState(){
   const s={v:1,day:1,money:120000,xp:0,lv:1,rating:3.5,stock:{},lots:{},avg:{},market:{},owned:{},reg:{},walk:{},dem:{},mprev:{},mhist:{},event:null,rumorEv:null,sup:{},supUsed:{},supTry:{},contracts:[],dh:[],
     up:{bm:0,xoi:0,seats:0,fridge:0},staff:{bm:0,xoi:0},decor:{},quests:[],qid:1,hist:[],
-    life:{served:0,earned:0,days:0},debt:0,settings:{sound:true,hints:true,music:false},seenTut:false,coachDone:false};
+    life:{served:0,earned:0,days:0},debt:0,settings:{sound:true,hints:true,music:false},reviews:[],seenTut:false,coachDone:false};
   Object.keys(ING).forEach(i=>{s.stock[i]=0;s.avg[i]=ING[i].c;s.market[i]=1;s.walk[i]=1;s.dem[i]=0;s.mprev[i]=1;s.mhist[i]=[1];s.lots[i]=[]});
   START_DISHES.forEach(d=>{s.owned[d]=1;DISHES[d].ing.forEach(i=>s.stock[i]=8)});
   Object.keys(ING).forEach(i=>{if(s.stock[i]>0)s.lots[i]=[{q:s.stock[i],c:ING[i].c,d:1,e:1+shelfFor(i,0)}]});
@@ -968,7 +972,7 @@ function load(){
         const s=Object.assign(f,o);
         ['stock','avg','market','up','staff','decor','settings','life','walk','dem','mprev','sup','supUsed','supTry'].forEach(k=>{s[k]=Object.assign({},f[k],o[k]||{})});
         s.mhist=Object.assign({},f.mhist,o.mhist||{});Object.keys(ING).forEach(i=>{if(!Array.isArray(s.mhist[i])||!s.mhist[i].length)s.mhist[i]=[s.market[i]]});
-        s.debt=+s.debt||0;if(!Array.isArray(s.contracts))s.contracts=[];if(!Array.isArray(s.dh))s.dh=[];
+        s.debt=+s.debt||0;if(!Array.isArray(s.reviews))s.reviews=[];if(!Array.isArray(s.contracts))s.contracts=[];if(!Array.isArray(s.dh))s.dh=[];
         /* chuyển save cũ: mỗi nguyên liệu tồn thành 1 lô với đủ hạn dùng, không mất hàng */
         s.lots={};
         Object.keys(ING).forEach(i=>{
@@ -990,7 +994,7 @@ function load(){
 let S=load();
 let noSave=false;
 function save(){if(noSave)return;try{fixAllLots()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const newStats=()=>({waste:0,wasteQty:0,wasteBy:{},fee:0,arr:0,ord:{},penalty:0,ctEnd:[],fc:null,rev:0,tips:0,cogs:0,buy:0,served:0,cust:0,left:0,regV:0,byDish:{},wages:0,rent:0,repay:0,loan:0,lvUps:[],regUps:[],profit:0,day:0});
+const newStats=()=>({waste:0,wasteQty:0,wasteBy:{},fee:0,arr:0,ord:{},penalty:0,ctEnd:[],fc:null,rev:0,tips:0,cogs:0,buy:0,served:0,cust:0,left:0,regV:0,byDish:{},wages:0,rent:0,repay:0,loan:0,lvUps:[],regUps:[],profit:0,day:0,rv:[],hag:0,hagGive:0});
 const R={phase:'prep',t:DAY_LEN,closeT:0,spawnT:1,customers:[],cid:0,stall:'bm',trays:{bm:[],xoi:[]},cooks:{bm:null,xoi:null},
   modal:null,streak:0,shopTab:'dish',D:newStats(),sum:null,confirmReset:false,regToday:{},ready:{bm:null,xoi:null},dm:S.money,bubbles:0,khoTab:'mk',sup:{id:null,ing:null,qty:10,deal:null,offer:null,msg:null,mk:''},skill:null,combo:0};
 
@@ -1517,7 +1521,7 @@ function buildCustEl(c){
   const dir=c.slot<2?-1:c.slot>2?1:(Math.random()<.5?-1:1);
   el.style.setProperty('--dx',(dir*34)+'px');
   const rl=c.reg?affLv(S.reg[c.reg.id].aff):0;
-  el.innerHTML='<div class="av"><div class="fc"></div>'+(c.reg?'<span class="hb">♥'+rl+'</span>':'')+(c.vip?'<span class="vipb">'+(c.vip==='blog'?'📸':'💎')+'</span>':'')+(c.rush?'<span class="rushtag" title="Khách vội">⚡</span>':'')+'</div>'+
+  el.innerHTML='<div class="av"><div class="fc"></div>'+(c.reg?'<span class="hb">♥'+rl+'</span>':'')+(c.vip?'<span class="vipb">'+(c.vip==='blog'?'📸':'💎')+'</span>':c.hag?'<span class="vipb">💬</span>':'')+(c.rush?'<span class="rushtag" title="Khách vội">⚡</span>':'')+'</div>'+
     '<div class="pat"><i></i></div><div class="ords'+(c.orders.length>1?' two':'')+'">'+c.orders.map((o,i)=>{const d=DISHES[o.dish];
       return '<div class="ord '+d.st+'" data-i="'+i+'"><span class="th">'+dishSVG(d.st,d.ing,{steam:false})+'</span><span class="vn">'+(d.st==='bm'?'🥖':'🍚')+' '+d.v+'</span>'+(o.mod?'<span class="md '+o.mod.t+'">'+(o.mod.t==='no'?'✕ ':'+ ')+ING[o.mod.i].n.toLowerCase()+'</span>':'')+'<em>'+(o.mod&&o.mod.t==='no'?d.ing:orderIngs(o)).map(x=>o.mod&&o.mod.t==='no'&&x===o.mod.i?'<b class="xno">'+ico(x)+'</b>':ico(x)).join('')+'</em></div>'}).join('')+'</div>';
   c.el=el;c.bar=$('.pat i',el);c.fc=$('.fc',el);c.ordEls=$$('.ord',el);
@@ -1548,6 +1552,7 @@ function spawnCustomer(){
   if(reg){R.regToday[reg.id]=1;if(!S.reg[reg.id])S.reg[reg.id]={aff:0,visits:0};first=S.owned[reg.fav]&&Math.random()<.65?reg.fav:first}
   const orders=[first];
   const vip=!reg&&!R.coach&&S.lv>=3&&Math.random()<.1?(Math.random()<.5?'blog':'sop'):null;
+  const hag=!reg&&!vip&&!R.coach&&S.lv>=2&&Math.random()<.14?(Math.random()<.5?.1:.2):0;
   if(!vip&&S.lv>=2&&Math.random()<Math.min(.4,.1+.07*S.lv)){
     const other=own.filter(d=>DISHES[d].st!==DISHES[first].st);
     const pool=other.length&&Math.random()<.75?other:own.filter(d=>d!==first);
@@ -1556,7 +1561,7 @@ function spawnCustomer(){
   const rush=!reg&&Math.random()<Math.min(.28,.05+.025*S.lv);
   const rl=reg?affLv(S.reg[reg.id].aff):0;
   const max=(Math.max(26,41-.6*S.day)+(orders.length-1)*18)*(1+B().pat+(rl>1?.08*(rl-1):0))*(rush?.65:1)*(vip==='sop'?.6:vip==='blog'?1.3:1);
-  const c={id:++R.cid,vip,look:reg?reg.look:newLook(),reg,slot,rush,max,pat:max,state:'wait',leaveT:0,fx:null,w1:false,w2:false,bub:null,
+  const c={id:++R.cid,vip,hag,hagDone:false,look:reg?reg.look:newLook(),reg,slot,rush,max,pat:max,state:'wait',leaveT:0,fx:null,w1:false,w2:false,bub:null,
     orders:orders.map(d=>{const o={dish:d,done:false,reserved:false};const m=null;if(m){o.mod=m;o.ings=m.t==='no'?DISHES[d].ing.filter(x=>x!==m.i):DISHES[d].ing.concat(m.i)}return o})};
   R.customers.push(c);buildCustEl(c);
   R.D.arr++;c.orders.forEach(o=>{R.D.ord[o.dish]=(R.D.ord[o.dish]||0)+1});
@@ -1567,6 +1572,7 @@ function spawnCustomer(){
     const m=c.orders.map(o=>DISHES[o.dish].n.toLowerCase());
     let line;
     if(reg)line=pick(reg.greet).replace('{m}',m[0]);
+    else if(hag)line='Bán rẻ cho em đi, bớt '+Math.round(hag*100)+'% nha Bà!';
     else if(vip==='blog')line='Tôi làm review ẩm thực, cho '+m[0]+' nhé, nhớ làm thật ngon!';
     else if(vip==='sop')line='Cho '+m[0]+', trả gấp đôi, nhưng làm lẹ nha!';
     else if(c.orders.some(o=>o.mod)){const o=c.orders.find(o=>o.mod);line='Cho '+DISHES[o.dish].n.toLowerCase()+', '+modWord(o.mod)+' nha Bà!'}
@@ -1613,6 +1619,8 @@ function completeOrder(c,o,by,fx,ql){
   if(!(ql&&ql.pre))consume(o.dish,orderIngs(o));
   let price=priceOf(o.dish);if(c.rush)price=Math.round(price*1.3/500)*500;
   if(o.mod){price=Math.round(price*1.1/500)*500;R.D.mods=(R.D.mods||0)+1}
+  if(c.hag&&!c.hagDone&&by!=='player'){o.pm=1-c.hag;o.rv=1;c.hagDone=true;R.D.hag++}
+  if(o.pm)price=Math.round(price*o.pm/100)*100;
   if(c.vip==='sop')price*=2;
   if(c.vip==='blog'&&ql&&ql.k==='perfect')price=Math.round(price*1.5/500)*500;
   if(ql)price=Math.round(price*ql.m*(1+Math.min(Math.max(R.combo-1,0),5)*.03)/100)*100;
@@ -1626,6 +1634,8 @@ function completeOrder(c,o,by,fx,ql){
   S.life.served++;
   o.done=true;o.reserved=false;
   S.rating=clamp(S.rating+(f>.5?.05:f>.25?.02:0),1,5);
+  {let st=f>.6?5:f>.35?4:f>.15?3:2;if(ql){if(ql.k==='perfect')st=Math.min(5,st+(st<5?1:0));else if(ql.k==='ok')st-=1;if(ql.wrong)st=2}
+   st+=(o.rv||0);if(c.vip==='blog')st=(ql&&ql.k==='perfect')?5:3;addReview(c,st)}
   if(c.vip==='blog'){
     if(ql&&ql.k==='perfect'){S.rating=clamp(S.rating+.3,1,5);addXp(20);R.D.vip=(R.D.vip||0)+1;say(c,'Review 5 sao! Ngon tuyệt!','love',2600);toast('📸 Blogger đăng bài khen quán: +0,3 sao','good')}
     else{S.rating=clamp(S.rating-.1,1,5);say(c,'Cũng được, chưa đáng đăng bài.','bad',2200)}
@@ -1654,10 +1664,31 @@ function completeOrder(c,o,by,fx,ql){
   });
   save();markTargets();updTabs();refreshGrid();
 }
+const RV_NAMES=['Chị Hoa','Anh Nam','Cô Lan','Bạn Minh','Bác Sáu','Em Thảo','Chú Hùng','Chị Mai','Anh Tuấn','Bé Na'];
+const RV_TXT={5:['Bánh mì giòn, xôi dẻo, phục vụ nhanh!','Quán Bà Tuyền ngon nhất khu này.','Ăn một lần là nhớ.','Nóng hổi, đúng vị, sẽ quay lại!'],4:['Ngon, hơi đợi một chút.','Ổn áp, giá hợp lý.','Món ngon, quán sạch sẽ.'],3:['Tạm được, chờ khá lâu.','Bình thường thôi.','Món ổn nhưng phục vụ chậm.'],2:['Đợi hơi lâu, món chưa ngon lắm.','Không đúng vị mong đợi.','Hơi thất vọng.'],1:['Chờ mãi không được phục vụ!','Bỏ về vì quá lâu.','Sẽ không quay lại.']};
+function addReview(c,stars,txt){
+  stars=Math.max(1,Math.min(5,Math.round(stars)));
+  const r={d:S.day,s:stars,n:c.reg?c.reg.n:pick(RV_NAMES),t:txt||pick(RV_TXT[stars]),b:c.vip==='blog'?1:0};
+  R.D.rv.push(r);S.reviews.push(r);if(S.reviews.length>14)S.reviews.shift();
+}
+const stars$=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+function reviewsHTML(list){
+  if(!list.length)return '<p class="note">Hôm nay chưa có khách nào để lại đánh giá.</p>';
+  const avg=list.reduce((a,r)=>a+r.s,0)/list.length;
+  const pk=list.filter(r=>r.b).concat(list.slice().sort((a,b)=>b.s-a.s).slice(0,1),list.slice().sort((a,b)=>a.s-b.s).slice(0,1));
+  const seen=new Set(),sh=pk.filter(r=>!seen.has(r)&&seen.add(r)).slice(0,3);
+  return '<div class="kv"><span>Điểm trung bình ('+list.length+' lượt)</span><b>★ '+avg.toFixed(1)+'</b></div>'+sh.map(r=>'<div class="rvw'+(r.b?' bl':'')+'"><b>'+(r.b?'📸 ':'')+r.n+'</b> <span class="st">'+stars$(r.s)+'</span><br>“'+r.t+'”</div>').join('');
+}
+function applyReviews(D){
+  if(!D.rv.length)return;
+  const avg=D.rv.reduce((a,r)=>a+r.s,0)/D.rv.length;
+  const d=Math.max(-.15,Math.min(.15,(avg-S.rating)*.1));
+  S.rating=clamp(S.rating+d,1,5);D.rvAvg=avg;D.rvDelta=d;
+}
 function angryLeave(c,silent){
   c.state='angry';c.leaveT=.9;c.fx='angry';drawFace(c);c.el.classList.add('angry');
   if(!silent){
-    S.rating=clamp(S.rating-.2,1,5);R.streak=0;R.D.left++;
+    S.rating=clamp(S.rating-.2,1,5);R.streak=0;R.D.left++;addReview(c,1);
     if(c.reg){const st=S.reg[c.reg.id];st.aff=Math.max(0,st.aff-1)}
     say(c,pick(L_BYE),'bad',1100);pop(c.el,'Bỏ về!','bad');snd('angry');
     const r=$('#rate');r.classList.remove('dip');void r.offsetWidth;r.classList.add('dip');
@@ -1775,6 +1806,18 @@ function finishSkill(){
   R.combo=q.k==='ok'?0:R.combo+1;
   const pv=$('#pv');
   const fx={rect:pv.getBoundingClientRect(),html:pv.innerHTML.replace(/<i class="sp[^>]*>[^<]*<\/i>/g,'')};
+  if(c.hag&&!c.hagDone){R.hagP={st,c,o,q,fx};openModal('hag');return}
+  finalizeSkill(st,c,o,q,fx);
+}
+function resolveHag(give){
+  const h=R.hagP;if(!h)return;R.hagP=null;const {st,c,o,q,fx}=h;
+  c.hagDone=true;R.D.hag++;
+  if(give){o.pm=1-c.hag;o.rv=1;R.D.hagGive++}
+  else if(Math.random()<.5){o.rv=0}
+  else{o.rv=-2;say(c,'Keo kiệt quá, thôi trả tiền vậy!','bad',2200)}
+  closeModal();finalizeSkill(st,c,o,q,fx);
+}
+function finalizeSkill(st,c,o,q,fx){
   R.trays[st]=[];R.ready[st]=null;
   completeOrder(c,o,'player',{rect:fx.rect,html:fx.html.replace(/^<svg[^>]*>/,'<svg viewBox="0 -8 100 78">')},q);
   pop(c.el,q.t+(R.combo>=2?' x'+R.combo:''),q.k==='ok'?'bad':'love');
@@ -1992,6 +2035,7 @@ function endDay(){
     D.ctEnd.push({sup:sup(ct.sup).n,ing:ING[ct.ing].n,bought:ct.bought,min:ct.min,pen});
     return false;
   });
+  applyReviews(D);
   D.profit=D.rev+D.tips-D.cogs-D.waste-D.penalty-wages-rent;D.rating=S.rating;
   S.hist.push({d:S.day,p:D.profit});if(S.hist.length>7)S.hist.shift();
   S.life.days++;S.life.earned+=D.rev+D.tips;
@@ -2144,6 +2188,9 @@ function renderModal(){
     case 'menu':title='Thực đơn';body=menuHTML();break;
     case 'pause':title='Tạm dừng';body=pauseHTML();foot='<button class="b green wide" data-a="close">Tiếp tục chơi</button>';break;
     case 'tut':title=S.seenTut?'Cách chơi':'Chào mừng bạn!';body=S.seenTut?tutHTML():tutIntroHTML();foot=S.seenTut?'<button class="b green wide" data-a="tutok">Bắt đầu bán hàng</button>':'<div class="stack" style="width:100%"><button class="b green wide" data-a="tutok">Làm thử ngay (1 phút)</button><button class="b wide poor" data-a="tutskip">Bỏ qua, tự chơi</button></div>';closable=false;break;
+    case 'hag':{const h=R.hagP;const pr=h?priceOf(h.o.dish):0,pc=h?Math.round(h.c.hag*100):0;title='Khách trả giá';closable=false;
+      body='<div class="bigprofit"><small>Khách xin bớt</small><b class="neg">-'+pc+'%</b></div><p class="note" style="text-align:center">'+(h?DISHES[h.o.dish].n:'')+' giá '+fmt(pr)+'. Bớt thì khách vui, boa đều tay. Giữ giá thì được trọn tiền, nhưng có thể bị chê "keo kiệt" và mất sao.</p>';
+      foot='<div class="stack" style="width:100%"><button class="b green wide" data-a="hagok">Bớt '+pc+'% (còn '+fmt(Math.round(pr*(1-(h?h.c.hag:0))/100)*100)+')</button><button class="b wide" data-a="hagno">Giữ giá '+fmt(pr)+'</button></div>';break}
     case 'summary':title='Kết thúc ngày '+R.sum.day;body=summaryHTML();foot='<div class="stack" style="width:100%"><button class="b wide" data-a="gokho">📦 Nhập hàng cho ngày mai (giá thường)</button><button class="b green wide" data-a="next">Sang ngày '+S.day+'</button></div>';closable=false;break;
   }
   el.shTitle.textContent=title;el.shBody.innerHTML=body;el.shFoot.innerHTML=foot;
@@ -2418,6 +2465,7 @@ function questHTML(){
   const need=xpNeed(S.lv),nx=S.lv<MAXLV?PERKS[S.lv+1]:'Bạn đã đạt cấp cao nhất';
   let h='<div class="lvcard"><h3>Cấp quán '+S.lv+(S.lv>=MAXLV?' (tối đa)':'')+'</h3><div class="xpbar"><i style="width:'+(S.lv>=MAXLV?100:Math.min(100,S.xp/need*100))+'%"></i></div>'+
     '<p>'+(S.lv>=MAXLV?'':'Kinh nghiệm '+S.xp+'/'+need+'. ')+'Cấp kế tiếp: '+nx+'</p></div>';
+  h+='<div class="hd">Đánh giá gần đây</div>'+(S.reviews.length?S.reviews.slice(-5).reverse().map(r=>'<div class="rvw'+(r.b?' bl':'')+'"><b>'+(r.b?'📸 ':'')+r.n+'</b> <span class="st">'+stars$(r.s)+'</span><br>“'+r.t+'”</div>').join(''):'<p class="note">Chưa có đánh giá nào.</p>');
   h+='<div class="hd">Nhiệm vụ đang làm</div>';
   h+=S.quests.map(q=>{
     const ok=q.p>=q.t;
@@ -2493,6 +2541,7 @@ function summaryHTML(){
    '<div class="kv"><span>Thuê mặt bằng, điện nước</span><b class="neg">-'+fmt(D.rent)+'</b></div>'+
    '<div class="kv total"><span>Lợi nhuận</span><b class="'+(D.profit>=0?'pos':'neg')+'">'+fmt(D.profit)+'</b></div>'+
    (D.wasteQty?'<p class="note">Đã bỏ: '+Object.keys(D.wasteBy).map(i=>D.wasteBy[i].q+' '+ING[i].n.toLowerCase()+' ('+fmt(D.wasteBy[i].v)+')').join(', ')+'.</p>':'')+
+   '<div class="hd">Đánh giá hôm nay</div>'+reviewsHTML(D.rv)+(D.rvDelta?'<p class="note">Uy tín quán '+(D.rvDelta>=0?'tăng ':'giảm ')+Math.abs(D.rvDelta).toFixed(2)+' sao theo đánh giá.</p>':'')+(D.hag?'<div class="kv"><span>Khách trả giá (bớt '+D.hagGive+'/'+D.hag+')</span><b></b></div>':'')+
    '<div class="hd">Trong ngày</div>'+
    (D.fee?'<div class="kv"><span>Phí nhập khẩn cấp đã trả</span><b class="neg">'+fmt(D.fee)+'</b></div>':'')+
    '<div class="kv"><span>Khách đã phục vụ</span><b>'+D.cust+'</b></div>'+
@@ -2534,6 +2583,8 @@ document.addEventListener('click',e=>{
   const act=a.dataset.a;
   switch(act){
     case 'open':startDay();break;
+    case 'hagok':resolveHag(true);break;
+    case 'hagno':resolveHag(false);break;
     case 'gokho':openModal('kho');break;
     case 'goshop':openModal('shop');break;
     case 'close':closeModal();break;
