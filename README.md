@@ -73,3 +73,6 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 
 ## Hướng dẫn thực hành
 - Lần đầu chơi: lời chào ngắn rồi **hướng dẫn thực hành** 3 bước (ghép món, GIAO, hoàn thiện) với một khách thật; thời gian dừng trong lúc hướng dẫn, nút cần bấm được làm nổi, có nút Bỏ qua. Làm lại từ menu Tạm dừng.
+
+## Nâng cấp giao diện
+- Tia nắng + bụi sáng trong quán, nút bóng có vệt sáng, xu bay vào ví khi giao món, pháo giấy khi lãi cuối ngày.
