@@ -72,3 +72,7 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - **Múc xôi:** chạm liên tục cho đủ phần trước khi hết giờ, rồi hoàn thiện.
 - **Đơn dặn riêng** (từ cấp 2): khách dặn bỏ hoặc thêm một nguyên liệu; làm đúng được +10% giá, làm công thức thường thì khách không nhận. Nhân viên cũng làm đúng đơn dặn.
 - Chất lượng cuối cùng gộp từ các công đoạn.
+
+## Hướng dẫn thực hành và nấu song song
+- Lần đầu chơi: lời chào ngắn rồi **hướng dẫn thực hành** 4 bước (ghép món, GIAO, canh lửa, hoàn thiện) với một khách thật; thời gian dừng trong lúc hướng dẫn, nút cần bấm được làm nổi, có nút Bỏ qua. Làm lại từ menu Tạm dừng.
+- Xôi cũng nấu song song: GIAO đưa vào nồi hấp, chín thì lấy ra rồi múc. Tổng cộng **2 món cùng lúc** (bánh mì + xôi hoặc cùng loại).

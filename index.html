@@ -416,6 +416,7 @@ svg{display:block}
 .gchip{flex:1;min-width:0;display:flex;align-items:center;gap:5px;height:36px;padding:2px 6px;border:2px solid #7a3b1d;border-radius:12px;background:linear-gradient(#5b2e1b,#3d1e10);color:#fff;font:800 11px var(--font-b);box-shadow:0 2px 0 rgba(0,0,0,.35);touch-action:manipulation}
 .gchip .gd svg{width:28px;height:22px;display:block}
 .gchip .gb{position:relative;flex:1;height:14px;border-radius:7px;background:#8a3a22;overflow:hidden;border:1.5px solid #1b0d06}
+.gchip.xoi{background:linear-gradient(#2f6b4a,#1f4a33);border-color:#18402a}
 .gchip .gz{position:absolute;top:0;bottom:0;left:55%;width:25%;background:#f2c14e}
 .gchip .gz2{position:absolute;top:0;bottom:0;left:62%;width:12%;background:#ffd23f;box-shadow:inset 0 0 0 1.5px #fff9}
 .gchip .gm{position:absolute;top:-2px;bottom:-2px;left:0;width:4px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 4px #fff}
@@ -426,6 +427,13 @@ svg{display:block}
 .ord .md{display:block;font:800 8.5px/1.1 var(--font-b);color:#b3261e;margin-top:1px;overflow-wrap:anywhere}
 .ord .md.add{color:#1d7a3a}
 @media (max-height:420px){.ord .th{display:none}}
+.coachtip{position:absolute;left:8px;right:8px;top:4px;z-index:6;display:flex;gap:8px;align-items:flex-start;background:#fff7e0;border:3px solid var(--gold);border-radius:14px;padding:5px 8px 5px 10px;font:700 12px/1.25 var(--font-b);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.coachtip[hidden]{display:none}
+.coachtip .ct{flex:1;min-width:0}.coachtip .ct small{display:block;color:var(--ink2);font-weight:700;margin-bottom:1px}
+.coachtip button{flex:none;border:0;border-radius:10px;padding:5px 8px;font:800 11px var(--font-b);background:#eadfc3;color:var(--ink)}
+.coachtip button.go{background:var(--green,#3aa655);color:#fff}
+.coach-hl{outline:3px solid #ffd23f!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(255,210,63,.5)!important;animation:cpulse .6s infinite alternate;position:relative;z-index:4}
+@keyframes cpulse{from{outline-color:#ffd23f}to{outline-color:#fff}}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -446,6 +454,7 @@ svg{display:block}
   </div></header>
 
   <section class="scene" id="scene">
+    <div class="coachtip" id="coachTip" hidden></div>
     <div class="evb" id="evb" hidden></div>
     <div class="signrow"><div class="sign"><b>BÁNH MÌ XÔI MẶN</b><small>BÀ TUYỀN · NGON TỪ SÁNG SỚM</small></div></div>
     <div class="awning"></div><div class="valance"></div>
@@ -871,7 +880,7 @@ function faceSVG(L,mood){
 function freshState(){
   const s={v:1,day:1,money:120000,xp:0,lv:1,rating:3.5,stock:{},lots:{},avg:{},market:{},owned:{},reg:{},walk:{},dem:{},mprev:{},mhist:{},event:null,rumorEv:null,sup:{},supUsed:{},supTry:{},contracts:[],dh:[],
     up:{bm:0,xoi:0,seats:0,fridge:0},staff:{bm:0,xoi:0},decor:{},quests:[],qid:1,hist:[],
-    life:{served:0,earned:0,days:0},debt:0,settings:{sound:true,hints:true,music:false},seenTut:false};
+    life:{served:0,earned:0,days:0},debt:0,settings:{sound:true,hints:true,music:false},seenTut:false,coachDone:false};
   Object.keys(ING).forEach(i=>{s.stock[i]=0;s.avg[i]=ING[i].c;s.market[i]=1;s.walk[i]=1;s.dem[i]=0;s.mprev[i]=1;s.mhist[i]=[1];s.lots[i]=[]});
   START_DISHES.forEach(d=>{s.owned[d]=1;DISHES[d].ing.forEach(i=>s.stock[i]=8)});
   Object.keys(ING).forEach(i=>{if(s.stock[i]>0)s.lots[i]=[{q:s.stock[i],c:ING[i].c,d:1,e:1+shelfFor(i,0)}]});
@@ -1594,7 +1603,7 @@ function serveFromTray(st,target){
   }
   const o=c.orders.find(q=>orderFits(q,did,traySig(st)));
   if(!o){notWanted(c,did);return}
-  if(st==='bm')startGrill(st,c,o,did);else startRap(st,c,o,did);
+  startGrill(st,c,o,did);
 }
 /* ----- Chế biến có kỹ năng: chạm đúng lúc để món hoàn hảo ----- */
 const SK_Q={perfect:{k:'perfect',m:1.15,t:'Hoàn hảo!'},good:{k:'good',m:1,t:'Ngon!'},ok:{k:'ok',m:.8,t:'Tạm được'}};
@@ -1705,22 +1714,22 @@ function combineQ(ks){
 }
 /* ----- Bếp than: bánh mì chín dần, làm việc khác trong lúc chờ ----- */
 const GRILL_MAX=2;
-const grillDur=()=>Math.max(3.4,5.2-.04*S.day);
+const grillDur=st=>st==='bm'?Math.max(3.4,5.2-.04*S.day):Math.max(3,4.4-.03*S.day);
 function grillQ(p){return p<.3?null:p<.55?'ok':p<.62?'good':p<=.74?'perfect':p<=.8?'good':'ok'}
 function startGrill(st,c,o,did){
-  if(R.grills.length>=GRILL_MAX){toast('Bếp than đầy, lấy bánh ra trước','bad');plateShake();snd('nope');return}
+  if(R.grills.length>=GRILL_MAX){toast('Đang nấu '+GRILL_MAX+' món rồi, lấy một món ra trước','bad');plateShake();snd('nope');return}
   const ings=R.trays[st].slice();
   consume(did,ings);
   o.grill=true;
-  R.grills.push({st,c,o,did,ings,p:0,dur:grillDur()});
+  R.grills.push({st,c,o,did,ings,p:0,dur:grillDur(st)});
   R.trays[st]=[];R.ready[st]=null;
   snd('chop');refreshGrid();renderGrill();
-  toast('Bánh đang nướng. Làm món khác rồi quay lại lấy bánh khi vào vùng vàng.');
+  if(!R.coach)toast(st==='bm'?'Bánh đang nướng. Làm món khác rồi quay lại lấy khi vào vùng vàng.':'Xôi đang hấp. Làm món khác rồi quay lại lấy khi vào vùng vàng.');
 }
 function renderGrill(){
   const g=$('#grill');if(!g)return;
   g.hidden=!R.grills.length;
-  g.innerHTML=R.grills.map((x,i)=>'<button class="gchip" data-gi="'+i+'" aria-label="Lấy bánh"><span class="gd">'+dishSVG(x.st,x.ings,{steam:false})+'</span><span class="gb"><i class="gz"></i><i class="gz2"></i><b class="gm"></b></span></button>').join('');
+  g.innerHTML=R.grills.map((x,i)=>'<button class="gchip '+x.st+'" data-gi="'+i+'" aria-label="Lấy món"><span class="gd">'+dishSVG(x.st,x.ings,{steam:false})+'</span><span class="gb"><i class="gz"></i><i class="gz2"></i><b class="gm"></b></span></button>').join('');
 }
 function grillTick(dt){
   if(!R.grills.length)return;
@@ -1732,7 +1741,7 @@ function grillTick(dt){
       g.o.grill=false;changed=true;
       R.combo=0;g.c.pat=Math.max(1,g.c.pat-2);R.D.burnt=(R.D.burnt||0)+1;
       const ch=$('#grill [data-gi]');if(ch)smokeAt(ch.getBoundingClientRect());
-      toast('Bánh trên bếp cháy rồi! Mất nguyên liệu','bad');snd('nope');updCombo();refreshOrderEl(g.c);return false;
+      toast(g.st==='bm'?'Bánh trên bếp cháy rồi! Mất nguyên liệu':'Xôi bị khê rồi! Mất nguyên liệu','bad');snd('nope');updCombo();refreshOrderEl(g.c);return false;
     }
     return true;
   });
@@ -1749,17 +1758,18 @@ function takeGrill(i){
   R.grills.splice(i,1);renderGrill();
   if(!q){
     g.o.grill=false;R.combo=0;g.c.pat=Math.max(1,g.c.pat-2);R.D.burnt=(R.D.burnt||0)+1;
-    toast('Bánh còn sống! Mất nguyên liệu, lần sau đợi vàng hơn','bad');snd('nope');updCombo();return;
+    toast(g.st==='bm'?'Bánh còn sống! Mất nguyên liệu, lần sau đợi vàng hơn':'Xôi chưa chín! Mất nguyên liệu, lần sau đợi lâu hơn','bad');snd('nope');updCombo();return;
   }
-  startSkill(g.st,g.c,g.o,g.did,{pre:true,ings:g.ings,q1:q});
+  if(g.st==='xoi')startRap(g.st,g.c,g.o,g.did,{pre:true,ings:g.ings,q0:q});
+  else startSkill(g.st,g.c,g.o,g.did,{pre:true,ings:g.ings,q1:q});
 }
 $('#grill').addEventListener('pointerdown',e=>{const b=e.target.closest('.gchip');if(!b)return;e.preventDefault();takeGrill(+b.dataset.gi)});
 /* ----- Múc xôi: chạm liên tục cho đủ phần trước khi hết giờ ----- */
 const RAP_T=3.2;
-function startRap(st,c,o,did){
-  if(R.rap||R.skill)return;
-  const ings=R.trays[st].slice(),need=Math.min(12,Math.round(7+S.day*.15)+(ings.length>=4?1:0));
-  R.rap={st,c,o,did,ings,need,taps:0,left:RAP_T,t0:performance.now()};
+function startRap(st,c,o,did,x){
+  if(R.rap||R.skill)return;x=x||{};
+  const ings=x.ings||R.trays[st].slice(),need=Math.min(12,Math.round(7+S.day*.15)+(ings.length>=4?1:0));
+  R.rap={st,c,o,did,ings,need,taps:0,left:RAP_T,t0:performance.now(),pre:!!x.pre,q0:x.q0||null};
   $('#rapT').textContent='🥄 Múc '+DISHES[did].n.toLowerCase();
   $('#rapPrev').innerHTML=dishSVG(st,ings,{steam:true});
   $('#rapH').innerHTML='Chạm liên tục! Đủ <b>'+need+'</b> lần trước khi hết giờ.';
@@ -1781,16 +1791,103 @@ function rapTick(dt){
 function finishRap(){
   const r=R.rap;if(!r)return;
   R.rap=null;$('#rap').hidden=true;
-  const q=r.taps>=r.need?(r.left/RAP_T>=.3?'perfect':'good'):r.taps>=r.need*.6?'ok':null;
+  let q=r.taps>=r.need?(r.left/RAP_T>=.3?'perfect':'good'):r.taps>=r.need*.6?'ok':null;
+  if(q&&r.q0)q=combineQ([r.q0,q]).k;
   if(!q){
-    consume(r.did,r.ings);R.trays[r.st]=[];R.ready[r.st]=null;R.combo=0;
+    if(!r.pre)consume(r.did,r.ings);R.trays[r.st]=[];R.ready[r.st]=null;R.combo=0;
     r.c.pat=Math.max(1,r.c.pat-2);R.D.burnt=(R.D.burnt||0)+1;
     toast('Múc không kịp, xôi đổ hết! Mất nguyên liệu','bad');
     smokeAt($('#plate').getBoundingClientRect());plateShake();snd('nope');refreshGrid();updCombo();return;
   }
-  startSkill(r.st,r.c,r.o,r.did,{ings:r.ings,q1:q});
+  startSkill(r.st,r.c,r.o,r.did,{pre:r.pre,ings:r.ings,q1:q});
 }
 $('#rap').addEventListener('pointerdown',e=>{e.preventDefault();rapTap()});
+/* ----- Hướng dẫn thực hành: làm chiếc bánh mì đầu tiên ----- */
+const COACH_ING=['banh','pate','thit','dualeo'];
+function coachRestock(){COACH_ING.forEach(i=>{fixLot(i);if(S.stock[i]<1){addLot(i,1,ING[i].c)}})}
+function coachTip(txt,sub,btn){
+  const t=$('#coachTip');t.hidden=false;
+  const html='<div class="ct">'+(sub?'<small>'+sub+'</small>':'')+txt+'</div>'+(btn?'<button class="go" data-a="coachnext">'+btn+'</button>':'<button data-a="coachskip">Bỏ qua</button>');
+  if(t._h!==html){t.innerHTML=html;t._h=html}
+}
+function coachMark(sel){
+  $$('.coach-hl').forEach(e=>{if(!sel||!e.matches(sel))e.classList.remove('coach-hl')});
+  if(sel)$$(sel).forEach(e=>e.classList.add('coach-hl'));
+}
+function startCoach(){
+  closeModal();
+  cancelSkill();R.grills=[];renderGrill();
+  R.customers.forEach(c=>{if(c.bub)c.bub.remove();c.el.remove()});R.customers=[];R.bubbles=0;
+  R.trays={bm:[],xoi:[]};R.ready={bm:null,xoi:null};
+  coachRestock();
+  S.owned.bmThit=1;
+  R.coach={step:0,c:null};
+  R.phase='prep';renderPrep();updHUD();refreshGrid();
+  coachTip('Đây là quán của bạn. Bấm <b>MỞ CỬA</b> để đón vị khách đầu tiên.','Chào mừng!');coachMark('.btn.open');
+}
+function coachSpawn(){
+  const o={dish:'bmThit',done:false,reserved:false};
+  const c={id:++R.cid,look:newLook(),reg:null,slot:2,rush:false,max:1e5,pat:1e5,state:'wait',leaveT:0,fx:null,w1:false,w2:false,bub:null,orders:[o],coach:true};
+  R.customers.push(c);buildCustEl(c);R.D.arr++;markTargets();updTabs();snd('bell');
+  setTimeout(()=>{if(c.state==='wait')say(c,'Cho cô một ổ bánh mì thịt nghe!','',4000)},500);
+  return c;
+}
+function coachNeed(){
+  const t=R.trays.bm;return COACH_ING.find(i=>!t.includes(i));
+}
+function coachTick(){
+  const k=R.coach;if(!k)return;
+  if(k.step===0){
+    // đang chờ người chơi bấm MỞ CỬA (phase prep), startDay chuyển sang open
+    if(R.phase==='open'){k.step=1;k.c=coachSpawn()}
+    return;
+  }
+  const c=k.c;
+  if(k.step===1){
+    if(R.stall!=='bm')setStall('bm');
+    const need=coachNeed();
+    if(!need||trayDish('bm')==='bmThit'){k.step=2;return}
+    coachTip('Khách gọi <b>bánh mì thịt</b>. Chạm <b>'+ING[need].n+'</b> (đang nhấp nháy).','Bước 1/4 · Ghép món');
+    coachMark('.ing[data-i='+need+']');
+  }else if(k.step===2){
+    if(R.grills.length||R.skill){k.step=3;return}
+    if(trayDish('bm')!=='bmThit'){k.step=1;return}
+    coachTip('Đĩa khớp rồi ✔. Bấm <b>GIAO</b> cho bánh lên bếp.','Bước 2/4 · Nướng');
+    coachMark('#btnServe');
+  }else if(k.step===3){
+    if(R.skill){k.step=4;return}
+    if(!R.grills.length&&!R.skill){
+      // bánh hỏng: cho làm lại
+      coachRestock();
+      R.trays.bm=[];refreshGrid();k.step=1;toast('Không sao, thử lại nhé! Đợi chip chuyển sang vàng rồi mới chạm.');return;
+    }
+    const g=R.grills[0],hot=g.p>=.55&&g.p<=.8;
+    coachTip(hot?'<b>Chạm vào chip ngay!</b>':'Đợi thanh vào <b>vùng vàng</b> rồi chạm chip. Sớm thì sống, lâu thì cháy.','Bước 3/4 · Canh lửa');
+    coachMark('#grill .gchip');
+  }else if(k.step===4){
+    if(c&&c.orders[0].done){k.step=5;return}
+    if(!R.skill){
+      if(c&&c.orders[0].done)k.step=5;
+      else{coachRestock();k.step=1;R.trays.bm=[];refreshGrid()}
+      return;
+    }
+    coachTip('Chạm <b>bất kỳ đâu</b> khi vạch trắng vào <b>vùng vàng</b>.','Bước 4/4 · Hoàn thiện');
+    coachMark(null);
+  }else if(k.step===5){
+    coachMark(null);
+    coachTip('Giỏi lắm! Xôi cũng vậy: hấp rồi múc. Bạn nấu được <b>2 món cùng lúc</b>. Nhớ nhập hàng ở <b>Kho</b> mỗi ngày.','Xong rồi!','Bắt đầu bán');
+  }
+}
+function endCoach(skipped){
+  const k=R.coach;if(!k)return;
+  R.coach=null;
+  const t=$('#coachTip');t.hidden=true;t.innerHTML='';t._h=null;coachMark(null);
+  if(k.c){k.c.max=60;k.c.pat=60;if(k.c.orders[0].done&&k.c.state==='wait'){/* giữ nguyên */}}
+  S.coachDone=true;save();
+  if(R.phase==='open'){R.spawnT=2;R.t=Math.max(R.t,DAY_LEN)}
+  if(skipped)toast('Đã bỏ qua hướng dẫn. Xem lại trong menu Tạm dừng.');
+}
+window.endCoach=endCoach;
 function onCustomerTap(c){
   if(c.state!=='wait'||R.phase==='prep')return;
   let st=R.stall;const other=st==='bm'?'xoi':'bm';
@@ -1843,19 +1940,20 @@ function staffTick(dt){
 /* =====================  VÒNG LẶP NGÀY  ===================== */
 function startDay(){
   if(R.phase!=='prep')return;
-  fixAllLots();R.phase='open';R.t=DAY_LEN;R.spawnT=1;R.closeT=0;R.streak=0;R.regToday={};
+  fixAllLots();R.phase='open';R.t=DAY_LEN;R.spawnT=R.coach?1e9:1;R.closeT=0;R.streak=0;R.regToday={};
   snd('open');toast('Ngày '+S.day+': Mở cửa!','good');renderPrep();updHUD();
 }
 function step(dt){
   if(R.phase!=='open'&&R.phase!=='closing')return;
-  if(R.phase==='open'){
+  if(R.coach)coachTick(dt);
+  if(R.phase==='open'&&!R.coach){
     R.t-=dt;
     if(R.t<=0){R.t=0;R.phase='closing';R.closeT=0;snd('close');toast('Hết giờ bán! Phục vụ nốt khách nhé')}
     else{
       R.spawnT-=dt;
       if(R.spawnT<=0)R.spawnT=spawnCustomer()?spawnGap():1;
     }
-  }else R.closeT+=dt;
+  }else if(R.phase==='closing')R.closeT+=dt;
   R.customers.forEach(c=>{
     if(c.state==='wait'){c.pat-=dt;if(c.pat<=0)angryLeave(c)}
     else c.leaveT-=dt;
@@ -2031,7 +2129,7 @@ function renderModal(){
     case 'quest':title='Nhiệm vụ & Cấp quán';body=questHTML();break;
     case 'menu':title='Thực đơn';body=menuHTML();break;
     case 'pause':title='Tạm dừng';body=pauseHTML();foot='<button class="b green wide" data-a="close">Tiếp tục chơi</button>';break;
-    case 'tut':title='Cách chơi';body=tutHTML();foot='<button class="b green wide" data-a="tutok">Bắt đầu bán hàng</button>';closable=false;break;
+    case 'tut':title=S.seenTut?'Cách chơi':'Chào mừng bạn!';body=S.seenTut?tutHTML():tutIntroHTML();foot=S.seenTut?'<button class="b green wide" data-a="tutok">Bắt đầu bán hàng</button>':'<div class="stack" style="width:100%"><button class="b green wide" data-a="tutok">Làm thử ngay (1 phút)</button><button class="b wide poor" data-a="tutskip">Bỏ qua, tự chơi</button></div>';closable=false;break;
     case 'summary':title='Kết thúc ngày '+R.sum.day;body=summaryHTML();foot='<div class="stack" style="width:100%"><button class="b wide" data-a="gokho">📦 Nhập hàng cho ngày mai (giá thường)</button><button class="b green wide" data-a="next">Sang ngày '+S.day+'</button></div>';closable=false;break;
   }
   el.shTitle.textContent=title;el.shBody.innerHTML=body;el.shFoot.innerHTML=foot;
@@ -2341,16 +2439,23 @@ function pauseHTML(){
   return costHTML()+'<div class="sw"><span>Hiệu ứng âm thanh</span><button class="'+(S.settings.sound?'on':'')+'" data-a="snd" aria-label="Bật tắt âm thanh"></button></div>'+
     '<div class="sw"><span>Nhạc nền nhẹ</span><button class="'+(S.settings.music?'on':'')+'" data-a="music" aria-label="Bật tắt nhạc nền"></button></div>'+
     '<div class="sw"><span>Gợi ý nguyên liệu trên đơn</span><button class="'+(S.settings.hints?'on':'')+'" data-a="hint" aria-label="Bật tắt gợi ý"></button></div>'+
-    '<div class="stack" style="margin-top:12px"><button class="b wide" data-a="tut">Xem cách chơi</button>'+
+    '<div class="stack" style="margin-top:12px"><button class="b wide" data-a="tut">Xem cách chơi</button><button class="b wide" data-a="coachagain">Làm lại hướng dẫn thực hành</button>'+
     '<div class="hd">Sao lưu tiến trình</div><p class="note">Lưu mã này để chơi tiếp trên máy khác hoặc khi xóa dữ liệu trình duyệt.</p><textarea id="bkBox" rows="3" style="width:100%;box-sizing:border-box;font:12px monospace;border-radius:8px;padding:6px" placeholder="Mã sao lưu"></textarea><div class="two"><button class="b sm" data-a="bkexp">Tạo mã</button><button class="b sm" data-a="bkimp">Khôi phục từ mã</button></div>'+
     (R.confirmReset?'<button class="b red wide" data-a="resetOk">Xác nhận xóa hết và chơi lại</button><button class="b wide poor" data-a="resetNo">Hủy</button>':'<button class="b wide poor" data-a="reset">Chơi lại từ đầu</button>')+'</div>';
+}
+function tutIntroHTML(){
+  return '<p class="note" style="font-size:14px">Bạn là <b>Bà Tuyền</b>, bán bánh mì và xôi mặn ở góc phố. Mỗi ngày:</p><ol class="guide">'+
+   '<li><b>Nhập hàng</b> đủ nguyên liệu, tính tiền cho khéo vì giá chợ lên xuống.</li>'+
+   '<li><b>Bán hàng</b>: ghép món theo đơn của khách, nấu đúng lúc, giao trước khi khách hết kiên nhẫn.</li>'+
+   '<li><b>Cuối ngày</b> xem lãi lỗ, rồi đầu tư mở món, thuê người, nâng cấp quán.</li></ol>'+
+   '<p class="note">Mình sẽ cầm tay chỉ việc làm một chiếc bánh mì đầu tiên, rất nhanh thôi.</p>';
 }
 function tutHTML(){
   return '<ol class="guide">'+
    '<li>Khách đứng chờ dưới mái hiên với <b>bong bóng thoại</b> và <b>mặt biểu cảm</b>. Thanh kiên nhẫn cạn là khách bỏ về và quán mất sao.</li>'+
    '<li>Chọn tab <b>Bánh Mì</b> hoặc <b>Xôi</b>, rồi chạm các nguyên liệu để ghép món. Hình món hiện ngay trên đĩa. Chạm khách khi đĩa trống sẽ hiện công thức món họ gọi.</li>'+
    '<li>Đĩa khớp công thức sẽ sáng lên và hiện dấu ✔. Bấm <b>GIAO</b> (hoặc chạm khách) rồi <b>chạm đúng lúc</b> khi vạch trắng vào vùng vàng: hoàn hảo được giá cao, boa thêm và combo. Trượt ra ngoài là món cháy hoặc sống, mất nguyên liệu. Bấm GIAO khi đĩa sai công thức cũng mất nguyên liệu, chạm nhầm khách thì khách chờ mất thêm vài giây.</li>'+
-   '<li><b>Công đoạn</b>: bánh mì cho lên <b>bếp than</b> (tối đa 2 cái), bánh tự chín dần, chạm vào bánh khi thanh vào <b>vùng vàng</b> rồi hoàn thiện. Trong lúc đợi bạn làm tiếp món khác, để quá lửa là cháy. Xôi thì <b>chạm liên tục để múc</b> cho đủ phần trước khi hết giờ. Chín và múc đều khéo thì món hoàn hảo.</li>'+
+   '<li><b>Nấu song song</b>: bấm GIAO là món lên <b>bếp than</b> (bánh mì) hoặc <b>nồi hấp</b> (xôi), làm được <b>2 món cùng lúc</b>. Trong lúc chờ, bạn ghép và nấu món khác. Khi thanh chạy vào <b>vùng vàng</b> (chip nhấp nháy), chạm vào chip để lấy món. Lấy sớm thì sống, để quá thì cháy hoặc khê. Bánh mì rồi canh nhịp hoàn thiện. Xôi thì <b>chạm liên tục để múc</b> cho đủ phần, rồi mới hoàn thiện.</li>'+
    '<li><b>Đơn dặn riêng</b>: có khách dặn <b>bỏ</b> hoặc <b>thêm</b> một nguyên liệu (hiện trên đơn). Làm đúng ý được giá cao hơn 10%, làm theo công thức thường thì khách không nhận.</li>'+
    '<li>Hết hàng thì vào <b>Kho</b> nhập thêm. Giá chợ đổi mỗi ngày nên nhập lúc rẻ sẽ lời hơn.</li>'+
    '<li><b>Khách quen</b> (có ♥ trên mặt) ghé theo ngày. Giao nhanh để họ thân hơn: boa nhiều hơn, kiên nhẫn hơn và có quà.</li>'+
@@ -2481,7 +2586,11 @@ document.addEventListener('click',e=>{
     case 'music':S.settings.music=!S.settings.music;save();syncMusic();renderModal();break;
     case 'hint':S.settings.hints=!S.settings.hints;save();refreshAll();break;
     case 'tut':openModal('tut');break;
-    case 'tutok':S.seenTut=true;save();closeModal();break;
+    case 'tutok':{const first=!S.seenTut;S.seenTut=true;save();closeModal();if(first&&!S.coachDone)startCoach();break}
+    case 'tutskip':S.seenTut=true;S.coachDone=true;save();closeModal();break;
+    case 'coachskip':endCoach(true);break;
+    case 'coachnext':endCoach(false);break;
+    case 'coachagain':if(R.phase==='prep'){closeModal();startCoach()}else toast('Chỉ làm lại hướng dẫn thực hành khi chưa mở cửa','bad');break;
     case 'bkexp':{save();let t='';try{t=btoa(unescape(encodeURIComponent(localStorage.getItem(KEY)||JSON.stringify(S))))}catch(e){t=''}
       const b=$('#bkBox');if(b){b.value=t;b.select()}
       try{navigator.clipboard.writeText(t).then(()=>toast('Đã sao chép mã sao lưu','good'),()=>toast('Hãy chép mã trong ô','good'))}catch(e){toast('Hãy chép mã trong ô','good')}break}
