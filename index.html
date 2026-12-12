@@ -496,6 +496,20 @@ svg{display:block}
 .xno::after{content:"";position:absolute;left:-1px;right:-1px;top:50%;height:2px;background:#d32f2f;transform:rotate(-35deg);border-radius:2px}
 @media (max-height:700px){.signrow{display:none}.awning{margin-top:0}}
 @media (max-height:420px){.scene{flex:none}.work{flex:1}.slot{min-height:0;height:128px}}
+/* ---- patch17: thẻ khách gọn, đủ chỗ cho 2 đơn ---- */
+.cust{display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-areas:"av pat" "ords ords";align-items:center;gap:3px 4px;padding:3px 3px 4px}
+.cust .av{grid-area:av;width:30px;height:30px}
+.cust .av .fc svg{width:30px;height:30px}
+.cust .pat{grid-area:pat}
+.cust .ords{grid-area:ords}
+.cust:has(.ord+.ord) .av,.cust:has(.ord+.ord) .av .fc svg{width:30px;height:30px}
+.hb{left:-8px;top:-5px}
+.ord .th svg{width:34px;height:26px}
+.cust:has(.ord+.ord) .th svg{width:28px;height:21px}
+.ord .vn{font-size:11px}
+.ord .md{font:800 10.5px/1.15 var(--font-b);padding:1px 3px;letter-spacing:-.3px;white-space:nowrap}
+.ord em{font-size:10px}
+@media (max-height:700px){.cust:has(.ord+.ord) .th{display:none}.ing{min-height:46px}.plate{min-height:56px}.grid{gap:6px 6px}.work>.in{gap:4px;padding-top:6px}.decor{min-height:14px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){
   .amb,.conf{display:none}
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -1501,7 +1515,7 @@ function buildCustEl(c){
   const rl=c.reg?affLv(S.reg[c.reg.id].aff):0;
   el.innerHTML='<div class="av"><div class="fc"></div>'+(c.reg?'<span class="hb">♥'+rl+'</span>':'')+(c.rush?'<span class="rushtag" title="Khách vội">⚡</span>':'')+'</div>'+
     '<div class="pat"><i></i></div><div class="ords'+(c.orders.length>1?' two':'')+'">'+c.orders.map((o,i)=>{const d=DISHES[o.dish];
-      return '<div class="ord '+d.st+'" data-i="'+i+'"><span class="th">'+dishSVG(d.st,d.ing,{steam:false})+'</span><span class="vn">'+(d.st==='bm'?'🥖':'🍚')+' '+d.v+'</span>'+(o.mod?'<span class="md '+o.mod.t+'">'+(o.mod.t==='no'?'🚫 KHÔNG ':'➕ THÊM ')+ING[o.mod.i].n.toLowerCase()+'</span>':'')+'<em>'+(o.mod&&o.mod.t==='no'?d.ing:orderIngs(o)).map(x=>o.mod&&o.mod.t==='no'&&x===o.mod.i?'<b class="xno">'+ico(x)+'</b>':ico(x)).join('')+'</em></div>'}).join('')+'</div>';
+      return '<div class="ord '+d.st+'" data-i="'+i+'"><span class="th">'+dishSVG(d.st,d.ing,{steam:false})+'</span><span class="vn">'+(d.st==='bm'?'🥖':'🍚')+' '+d.v+'</span>'+(o.mod?'<span class="md '+o.mod.t+'">'+(o.mod.t==='no'?'✕ ':'+ ')+ING[o.mod.i].n.toLowerCase()+'</span>':'')+'<em>'+(o.mod&&o.mod.t==='no'?d.ing:orderIngs(o)).map(x=>o.mod&&o.mod.t==='no'&&x===o.mod.i?'<b class="xno">'+ico(x)+'</b>':ico(x)).join('')+'</em></div>'}).join('')+'</div>';
   c.el=el;c.bar=$('.pat i',el);c.fc=$('.fc',el);c.ordEls=$$('.ord',el);
   $('svg',el);el.style.setProperty('--bd',(-Math.random()*2.5).toFixed(2)+'s');
   $('.av',el).style.setProperty('--bd',(-Math.random()*2.5).toFixed(2)+'s');
