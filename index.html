@@ -487,7 +487,14 @@ svg{display:block}
 .plate{min-height:62px}
 .grid{gap:8px 7px}
 @media (min-width:700px) and (min-height:700px){.work{min-height:300px}}
-@media (max-height:680px){.cust:has(.ord+.ord) .ord em{display:none}}
+/* ---- patch16: đơn dặn nổi bật ---- */
+.ord .md{display:block;font:800 10px/1.15 var(--font-b);border-radius:6px;padding:1px 3px;margin-top:2px;text-align:center}
+.ord .md.no{background:#ffe1dc;color:#b3261e}
+.ord .md.add{background:#e3f6e8;color:#1d7a3a}
+.ord:has(.md.no){border-color:#e8604c;box-shadow:0 0 0 1.5px rgba(232,96,76,.35)}
+.xno{position:relative;display:inline-block;filter:grayscale(1);opacity:.5}
+.xno::after{content:"";position:absolute;left:-1px;right:-1px;top:50%;height:2px;background:#d32f2f;transform:rotate(-35deg);border-radius:2px}
+@media (max-height:700px){.signrow{display:none}.awning{margin-top:0}}
 @media (max-height:420px){.scene{flex:none}.work{flex:1}.slot{min-height:0;height:128px}}
 @media (prefers-reduced-motion:reduce){
   .amb,.conf{display:none}
@@ -986,6 +993,17 @@ const traySig=st=>sigOf(R.trays[st]);
 const orderIngs=o=>o.ings||DISHES[o.dish].ing;
 const canMakeOrder=o=>orderIngs(o).every(i=>S.stock[i]>=1);
 const orderFits=(o,did,sig)=>!o.done&&o.dish===did&&sigOf(orderIngs(o))===sig;
+const wrongFit=(o,did,sig)=>!o.done&&o.mod&&o.mod.t==='no'&&o.dish===did&&sigOf(DISHES[did].ing)===sig;
+function serveWrong(st,c,o,did){
+  const pv=$('#pv');const html=pv.innerHTML.replace(/<i class="sp[^>]*>[^<]*<\/i>/g,'');const rect=pv.getBoundingClientRect();
+  o.ings=DISHES[did].ing.slice();
+  R.trays[st]=[];R.ready[st]=null;
+  completeOrder(c,o,'player',{rect,html:html.replace(/^<svg[^>]*>/,'<svg viewBox="0 -8 100 78">')},{k:'ok',m:.55,t:'Sai dặn!',wrong:true});
+  R.combo=0;S.rating=clamp(S.rating-.15,1,5);R.D.wrongMods=(R.D.wrongMods||0)+1;
+  say(c,'Dặn không '+ING[o.mod.i].n.toLowerCase()+' mà, thôi cũng được!','bad',2200);
+  pop(c.el,'Sai dặn! -45%','bad');snd('nope');
+  refreshGrid();updCombo();
+}
 const modWord=m=>m.t==='no'?'bỏ '+ING[m.i].n.toLowerCase():'thêm '+ING[m.i].n.toLowerCase();
 function trayDish(st){
   const sig=traySig(st);
@@ -1483,7 +1501,7 @@ function buildCustEl(c){
   const rl=c.reg?affLv(S.reg[c.reg.id].aff):0;
   el.innerHTML='<div class="av"><div class="fc"></div>'+(c.reg?'<span class="hb">♥'+rl+'</span>':'')+(c.rush?'<span class="rushtag" title="Khách vội">⚡</span>':'')+'</div>'+
     '<div class="pat"><i></i></div><div class="ords'+(c.orders.length>1?' two':'')+'">'+c.orders.map((o,i)=>{const d=DISHES[o.dish];
-      return '<div class="ord '+d.st+'" data-i="'+i+'"><span class="th">'+dishSVG(d.st,d.ing,{steam:false})+'</span><span class="vn">'+(d.st==='bm'?'🥖':'🍚')+' '+d.v+'</span>'+(o.mod?'<span class="md '+o.mod.t+'">'+(o.mod.t==='no'?'✖ ':'➕ ')+ING[o.mod.i].n.toLowerCase()+'</span>':'')+'<em>'+orderIngs(o).map(x=>ico(x)).join('')+'</em></div>'}).join('')+'</div>';
+      return '<div class="ord '+d.st+'" data-i="'+i+'"><span class="th">'+dishSVG(d.st,d.ing,{steam:false})+'</span><span class="vn">'+(d.st==='bm'?'🥖':'🍚')+' '+d.v+'</span>'+(o.mod?'<span class="md '+o.mod.t+'">'+(o.mod.t==='no'?'🚫 KHÔNG ':'➕ THÊM ')+ING[o.mod.i].n.toLowerCase()+'</span>':'')+'<em>'+(o.mod&&o.mod.t==='no'?d.ing:orderIngs(o)).map(x=>o.mod&&o.mod.t==='no'&&x===o.mod.i?'<b class="xno">'+ico(x)+'</b>':ico(x)).join('')+'</em></div>'}).join('')+'</div>';
   c.el=el;c.bar=$('.pat i',el);c.fc=$('.fc',el);c.ordEls=$$('.ord',el);
   $('svg',el);el.style.setProperty('--bd',(-Math.random()*2.5).toFixed(2)+'s');
   $('.av',el).style.setProperty('--bd',(-Math.random()*2.5).toFixed(2)+'s');
@@ -1578,6 +1596,7 @@ function completeOrder(c,o,by,fx,ql){
   const f=c.pat/c.max;let tip=0;
   const rl=c.reg?affLv(S.reg[c.reg.id].aff):1;
   if(f>.5)tip=Math.round(price*.1*(1+B().tip)*(1+.25*(rl-1))/100)*100;
+  if(ql&&ql.wrong)tip=0;
   if(ql&&ql.k==='perfect')tip+=Math.round(price*.12/100)*100;
   S.money+=price+tip;R.D.rev+=price;R.D.tips+=tip;R.D.served++;
   R.D.byDish[o.dish]=(R.D.byDish[o.dish]||0)+1;
@@ -1644,12 +1663,13 @@ function serveFromTray(st,target){
     toast('Đĩa chưa khớp công thức nào, kiểm tra lại nguyên liệu','bad');plateShake();snd('nope');return}
   let c=target;
   if(!c){
-    const sg=traySig(st);const cands=R.customers.filter(x=>x.state==='wait'&&x.orders.some(q=>orderFits(q,did,sg)));
+    const sg=traySig(st);let cands=R.customers.filter(x=>x.state==='wait'&&x.orders.some(q=>orderFits(q,did,sg)));
+    if(!cands.length)cands=R.customers.filter(x=>x.state==='wait'&&x.orders.some(q=>wrongFit(q,did,sg)));
     if(!cands.length){toast('Chưa có khách nào gọi món này, món vẫn còn trên đĩa','bad');plateShake();snd('nope');return}
     cands.sort((a,b)=>a.pat/a.max-b.pat/b.max);c=cands[0];
   }
   const o=c.orders.find(q=>orderFits(q,did,traySig(st)));
-  if(!o){notWanted(c,did);return}
+  if(!o){const w=c.orders.find(q=>wrongFit(q,did,traySig(st)));if(w){serveWrong(st,c,w,did);return}notWanted(c,did);return}
   startSkill(st,c,o,did);
 }
 /* ----- Chế biến có kỹ năng: chạm đúng lúc để món hoàn hảo ----- */
@@ -1770,6 +1790,7 @@ const GARN={bm:['dualeo','duachua','tuong'],xoi:['hanhphi','mohanh','ruoc','dua'
 function makeMod(did){
   const d=DISHES[did],vis=visibleIng(d.st),opts=[];
   const clash=ings=>Object.keys(DISHES).some(id=>S.owned[id]&&DISHES[id].sig===sigOf(ings));
+  if(d.ing.length>=4)d.ing.forEach(i=>{if(GARN[d.st].includes(i)){const g=d.ing.filter(x=>x!==i);if(!clash(g)){opts.push({t:'no',i});opts.push({t:'no',i})}}});
   GARN[d.st].forEach(a=>{if(!d.ing.includes(a)&&vis.includes(a)){const g=d.ing.concat(a);if(!clash(g))opts.push({t:'add',i:a})}});
   return opts.length?pick(opts):null;
 }
@@ -1865,7 +1886,7 @@ function onCustomerTap(c){
   const o=did&&c.orders.find(q=>orderFits(q,did,traySig(st)));
   if(!o){
     if(!did){toast('Đĩa chưa khớp công thức nào','bad');plateShake();snd('nope')}
-    else notWanted(c,did);
+    else{const w=c.orders.find(q=>wrongFit(q,did,traySig(st)));if(w)serveWrong(st,c,w,did);else notWanted(c,did)}
     return;
   }
   serveFromTray(st,c);
