@@ -76,3 +76,4 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 
 ## Nâng cấp giao diện
 - Tia nắng + bụi sáng trong quán, nút bóng có vệt sáng, xu bay vào ví khi giao món, pháo giấy khi lãi cuối ngày.
+- Dọn gọn thẻ chuẩn bị (gom cảnh báo, bỏ nút trùng), thanh trên không cắt số tiền, bong bóng thoại nhỏ hơn.

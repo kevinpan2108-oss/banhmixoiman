@@ -439,6 +439,26 @@ svg{display:block}
 .coinfx{position:fixed;z-index:60;pointer-events:none;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,#f5b301 55%,#b8800a);color:#8a1d12;font:800 13px/22px var(--font-d);text-align:center;box-shadow:0 0 8px 2px rgba(255,210,63,.7),inset 0 -2px 0 rgba(0,0,0,.2)}
 .money.ping{animation:cbump .45s ease-out}
 .conf{position:fixed;z-index:70;pointer-events:none;width:8px;height:12px;border-radius:2px}
+/* ---- patch14: gọn, sạch ---- */
+.prepcard{padding:10px 14px 12px}
+.prepcard p.sub{margin:4px 0 0;font-size:12.5px}
+.prepcard p.ev{margin:6px 0 0;font-size:12px;background:#fff1c9;border-radius:10px;padding:4px 8px}
+.prepcard p.okp{margin:6px 0 0;color:var(--green,#23895a)}
+.prepcard .warns{list-style:none;margin:6px 0 0;padding:6px 10px;background:#fff0ec;border-radius:10px;text-align:left;font-size:12px;font-weight:700;color:var(--bad)}
+.prepcard .warns li{padding-left:14px;position:relative;line-height:1.35}
+.prepcard .warns li+li{margin-top:2px}
+.prepcard .warns li::before{content:"";position:absolute;left:2px;top:.55em;width:6px;height:6px;border-radius:50%;background:currentColor}
+.prepcard .two{margin-top:8px}
+.prepcard .two .b{min-height:40px}
+.btn.open{margin-top:8px;height:46px}
+.bubble{max-width:118px;font-size:10px;box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.chip{font-size:13px}
+.money{font-size:15px}
+.top{padding-block:6px 5px}
+.row2{margin-top:4px}
+.tab{letter-spacing:.2px}
+.sheet-h h2{font-size:19px}
+.sheet-b{scrollbar-width:thin}
 @media (prefers-reduced-motion:reduce){
   .amb,.conf{display:none}
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -1930,7 +1950,7 @@ function updHUD(dt){
   const mv=Math.round(R.dm);
   setT('money',el.moneyV,mv>=1e6?(mv/1e6).toFixed(2).replace('.',',')+' tr':fmtN(mv));
   const ph=R.phase==='open'?(Math.floor(R.t/60)+':'+String(Math.floor(R.t%60)).padStart(2,'0')):R.phase==='closing'?'Đóng cửa':'Chuẩn bị';
-  setT('day',el.day,'Ngày '+S.day+' · '+ph);
+  setT('day',el.day,R.phase==='prep'?'Ngày '+S.day:'Ngày '+S.day+' · '+ph);
   setT('rate',el.rate,'★ '+S.rating.toFixed(1));
   setT('lvl',el.lvl,'Cấp '+S.lv);
   const need=xpNeed(S.lv);
@@ -2008,14 +2028,17 @@ function renderPrep(){
   const low=['bm','xoi'].flatMap(visibleIng).filter(i=>S.stock[i]<4);
   const anyMake=Object.keys(DISHES).some(id=>S.owned[id]&&canMake(id));
   const lastP=S.hist.length?S.hist[S.hist.length-1].p:null;
+  const e1=expiring(1);
+  const warns=[];
+  if(!anyMake)warns.push('Chưa đủ nguyên liệu làm món nào, vào Kho nhập hàng.');
+  else if(low.length)warns.push('Sắp hết: '+low.slice(0,4).map(i=>ING[i].n).join(', ')+(low.length>4?'…':''));
+  if(e1.length)warns.push('Sắp hỏng: '+e1.slice(0,3).map(x=>x.q+' '+ING[x.i].n.toLowerCase()).join(', ')+(e1.length>3?'…':''));
+  const f=curFc();
   p.innerHTML='<div class="prepcard"><h3>Ngày '+S.day+'</h3>'+
-    (lastP!==null?'<p>Hôm qua lãi <b class="'+(lastP>=0?'pos':'neg')+'">'+fmt(lastP)+'</b></p>':'<p>Chào mừng đến quán Bà Tuyền!</p>')+
-    (low.length?'<p class="warn">Sắp hết: '+low.slice(0,5).map(i=>ING[i].n).join(', ')+(low.length>5?'…':'')+'</p>':'<p>Kho đủ hàng, sẵn sàng bán.</p>')+
-    (!anyMake?'<p class="warn">Chưa đủ nguyên liệu làm món nào! Hãy vào Kho nhập hàng.</p>':'')+
-    (function(){const e=expiring(1);return e.length?'<p class="warn">⏳ Sắp hỏng: '+e.slice(0,4).map(x=>x.q+' '+ING[x.i].n.toLowerCase()).join(', ')+(e.length>4?'…':'')+'</p>':''})()+
-    (S.event?'<p>'+EVENTS[S.event].e+' <b>'+EVENTS[S.event].n+'</b>: '+EVENTS[S.event].d+'</p>':'')+
-    (function(){const f=curFc();return '<p>Dự kiến hôm nay: <b>'+f.arr.lo+'–'+f.arr.hi+'</b> khách (ước tính)</p>'})()+
-    '<div class="two"><button class="b" data-a="gokho">📦 Nhập hàng</button><button class="b" data-a="gofc">📊 Dự báo &amp; chuẩn bị</button></div><div class="two"><button class="b" data-a="goshop">💼 Đầu tư</button></div>'+
+    '<p class="sub">'+(lastP!==null?'Hôm qua lãi <b class="'+(lastP>=0?'pos':'neg')+'">'+fmt(lastP)+'</b>':'Chào mừng đến quán Bà Tuyền')+' · dự kiến <b>'+f.arr.lo+'–'+f.arr.hi+'</b> khách</p>'+
+    (S.event?'<p class="ev">'+EVENTS[S.event].e+' <b>'+EVENTS[S.event].n+'</b>: '+EVENTS[S.event].d+'</p>':'')+
+    (warns.length?'<ul class="warns">'+warns.map(w=>'<li>'+w+'</li>').join('')+'</ul>':'<p class="okp">Kho đủ hàng, sẵn sàng bán</p>')+
+    '<div class="two"><button class="b" data-a="gokho">📦 Nhập hàng</button><button class="b" data-a="gofc">📊 Dự báo</button></div>'+
     '<button class="btn open" data-a="open">MỞ CỬA</button></div>';
 }
 function renderEvent(){
