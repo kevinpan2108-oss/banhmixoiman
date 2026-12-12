@@ -459,6 +459,36 @@ svg{display:block}
 .tab{letter-spacing:.2px}
 .sheet-h h2{font-size:19px}
 .sheet-b{scrollbar-width:thin}
+/* ---- patch15: order to rõ, không bị che ---- */
+.scene{flex:1 1 0;min-height:200px;overflow:hidden}
+.work{flex:0 1 auto;min-height:0}
+.work>.in{flex:1 1 auto;min-height:0;padding-bottom:6px}
+.queue{align-items:start}
+.slot{height:auto;min-height:146px}
+.slot.locked{min-height:146px}
+.cust{padding:4px 3px 5px;gap:4px}
+.ords{gap:4px}
+.ord{padding:3px 1px 3px;border-width:2px;border-radius:9px}
+.ord .th svg{width:40px;height:30px}
+.ord .vn{font-size:11px;line-height:1.15}
+.ord em{font-size:10.5px;letter-spacing:-.5px}
+.ord .md{font-size:10px;font-weight:800;background:#e3f6e8;border-radius:6px;padding:0 3px;margin-top:2px}
+.pat{height:6px}
+.av,.av .fc svg{width:38px;height:38px}
+.signrow{padding-top:5px}
+.sign b{font-size:16px}
+.sign small{display:none}
+.awning{margin-top:4px;height:12px}
+.valance{height:8px}
+.decor{min-height:18px;font-size:15px}
+.cust:has(.ord+.ord) .th svg{width:30px;height:23px}
+.cust:has(.ord+.ord) .ords{gap:3px}
+.cust:has(.ord+.ord) .av,.cust:has(.ord+.ord) .av .fc svg{width:32px;height:32px}
+.plate{min-height:62px}
+.grid{gap:8px 7px}
+@media (min-width:700px) and (min-height:700px){.work{min-height:300px}}
+@media (max-height:680px){.cust:has(.ord+.ord) .ord em{display:none}}
+@media (max-height:420px){.scene{flex:none}.work{flex:1}.slot{min-height:0;height:128px}}
 @media (prefers-reduced-motion:reduce){
   .amb,.conf{display:none}
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -1740,8 +1770,7 @@ const GARN={bm:['dualeo','duachua','tuong'],xoi:['hanhphi','mohanh','ruoc','dua'
 function makeMod(did){
   const d=DISHES[did],vis=visibleIng(d.st),opts=[];
   const clash=ings=>Object.keys(DISHES).some(id=>S.owned[id]&&DISHES[id].sig===sigOf(ings));
-  if(d.ing.length>=4)d.ing.forEach(i=>{if(GARN[d.st].includes(i)){const g=d.ing.filter(x=>x!==i);if(!clash(g))opts.push({t:'no',i})}});
-  (d.st==='bm'?['tuong']:['hanhphi','mohanh']).forEach(a=>{if(!d.ing.includes(a)&&vis.includes(a)){const g=d.ing.concat(a);if(!clash(g))opts.push({t:'add',i:a})}});
+  GARN[d.st].forEach(a=>{if(!d.ing.includes(a)&&vis.includes(a)){const g=d.ing.concat(a);if(!clash(g))opts.push({t:'add',i:a})}});
   return opts.length?pick(opts):null;
 }
 /* ----- Chất lượng nhiều công đoạn ----- */
