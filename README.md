@@ -90,3 +90,4 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Mini game ở Kho: chọn bánh mì ngon, nấu xôi giữ lửa (3 lượt/ngày).
 - Công cụ nâng cấp (dao bén, nồi hấp lớn, chổi và bình rót), bảng Tay nghề, 14 thành tựu, quán đổi diện mạo theo cấp.
 - Làm bánh mì: tách bánh + quét mỡ hành trước, rồi mới bỏ nhân; Nước tương là nguyên liệu riêng.
+- Bánh mì: cắt bánh trước khi bỏ nhân; xôi: múc xôi trước. Mỡ hành và xịt nước tương (ít/nhiều/không) theo khách dặn, đúng ý được thưởng, sai ý bị trừ tiền và sao.
