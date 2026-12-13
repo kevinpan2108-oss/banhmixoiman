@@ -543,6 +543,7 @@ svg{display:block}
 @keyframes tierTw{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.tierfx{animation:none!important}}
 .ord .md.ex{background:#fff1c9;color:#6a3a1a}
+.ord .md.ex{display:flex;align-items:center;justify-content:center;gap:1px;letter-spacing:-.4px}.ord .md.ex .ico{width:13px;height:13px;flex:none}.ord .md.ex i{font-style:normal}.ord .md.ex i.no{color:#b3261e;text-decoration:line-through}
 .chip2{position:relative}.chip2 .cnt{position:absolute;right:-4px;bottom:-5px;font:800 9px/1 var(--font-b);background:var(--gold);color:var(--ink);border-radius:7px;padding:1px 3px}
 .pre-card{max-width:330px}
 .pre-dots{display:flex;gap:4px;justify-content:center;margin:2px 0 4px;font:800 11px var(--font-b);color:#8a6a3a}
@@ -1659,7 +1660,7 @@ function updTabs(){
     if(+e.dataset.n!==n){e.dataset.n=n;e.textContent=n;if(n>0){e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}}
   });
 }
-const exLabel=x=>(x.mo?'🧅 ':'')+(x.sx===0?'🍶✕':x.sx===1?'🍶ít':'🍶nhiều');
+const exLabel=x=>(x.mo?ico('mobm'):'')+ico('nuoctuong')+'<i class="'+(x.sx===0?'no':'')+'">'+(x.sx===0?'Không':x.sx===1?'Ít':'Nhiều')+'</i>';
 function exMismatch(w,e){
   let n=0;if(!!w.mo!==!!e.mo)n++;
   const ok=w.sx===0?e.sx===0:w.sx===1?(e.sx>=1&&e.sx<=2):e.sx>=3;
@@ -2921,7 +2922,7 @@ function tutHTML(){
    '<li>Chọn tab <b>Bánh Mì</b> hoặc <b>Xôi</b>, rồi chạm các nguyên liệu để ghép món. Hình món hiện ngay trên đĩa. Chạm khách khi đĩa trống sẽ hiện công thức món họ gọi.</li>'+
    '<li>Đĩa khớp công thức sẽ sáng lên và hiện dấu ✔. Bấm <b>GIAO</b> (hoặc chạm khách) rồi <b>chạm đúng lúc</b> khi vạch trắng vào vùng vàng: hoàn hảo được giá cao, boa thêm và combo. Trượt ra ngoài là món cháy hoặc sống, mất nguyên liệu. Bấm GIAO khi đĩa sai công thức cũng mất nguyên liệu, chạm nhầm khách thì khách chờ mất thêm vài giây.</li>'+
    '<li><b>Hoàn thiện</b>: bấm GIAO rồi <b>chạm đúng lúc</b> khi vạch trắng vào vùng vàng. Chuẩn thì món hoàn hảo, giá cao và boa nhiều. Mỗi quầy có đĩa riêng nên bạn có thể ghép sẵn món ở quầy này rồi sang quầy kia.</li>'+
-   '<li><b>Bánh mì</b>: chạm ổ bánh trước và <b>vuốt cắt bánh</b>, rồi mới bỏ nhân. <b>Xôi</b>: <b>múc xôi</b> trước (kéo muỗng từ nồi sang tô). Khách dặn 🧅 thì chạm <b>Mỡ hành</b>; dặn 🍶ít/nhiều/✕ thì chạm <b>Nước tương</b> để xịt 1-2 lần (ít), 3 lần trở lên (nhiều) hoặc không xịt. Đúng ý được thưởng, sai ý bị trừ tiền và sao. Không thích thì tắt trong menu tạm dừng.</li>'+
+   '<li><b>Bánh mì</b>: chạm ổ bánh trước và <b>vuốt cắt bánh</b>, rồi mới bỏ nhân. <b>Xôi</b>: <b>múc xôi</b> trước (kéo muỗng từ nồi sang tô). Khách dặn 🧅 thì chạm <b>Mỡ hành</b>; dặn chai nước tương <b>Ít / Nhiều / Không</b> thì chạm <b>Nước tương</b> để xịt 1-2 lần (ít), 3 lần trở lên (nhiều) hoặc không xịt. Đúng ý được thưởng, sai ý bị trừ tiền và sao. Không thích thì tắt trong menu tạm dừng.</li>'+
    '<li><b>Khách đặc biệt</b>: 📸 blogger chỉ khen khi món hoàn hảo, 💎 khách sộp trả gấp đôi nhưng rất vội.</li>'+
    '<li>Hết hàng thì vào <b>Kho</b> nhập thêm. Giá chợ đổi mỗi ngày nên nhập lúc rẻ sẽ lời hơn.</li>'+
    '<li><b>Khách quen</b> (có ♥ trên mặt) ghé theo ngày. Giao nhanh để họ thân hơn: boa nhiều hơn, kiên nhẫn hơn và có quà.</li>'+
