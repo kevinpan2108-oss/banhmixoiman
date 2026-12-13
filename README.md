@@ -89,3 +89,4 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Bánh mì có 3 bước phụ: tách bánh, quét mỡ hành, rót nước tương (tắt được trong menu Tạm dừng).
 - Mini game ở Kho: chọn bánh mì ngon, nấu xôi giữ lửa (3 lượt/ngày).
 - Công cụ nâng cấp (dao bén, nồi hấp lớn, chổi và bình rót), bảng Tay nghề, 14 thành tựu, quán đổi diện mạo theo cấp.
+- Làm bánh mì: tách bánh + quét mỡ hành trước, rồi mới bỏ nhân; Nước tương là nguyên liệu riêng.

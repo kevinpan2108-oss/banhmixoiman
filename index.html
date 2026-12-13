@@ -659,6 +659,7 @@ const ING={
   heo:{n:'Heo quay',e:'🍖',c:3500,st:'bm'},
   xiumai:{n:'Xíu mại',e:'🧆',c:3000,st:'bm'},
   tuong:{n:'Tương ớt',e:'🌶️',c:300,st:'bm'},
+  nuoctuong:{n:'Nước tương',e:'🍶',c:200,st:'bm'},
   xoitrang:{n:'Xôi trắng',e:'🍚',c:1200,st:'xoi'},
   dauxanh:{n:'Xôi đậu xanh',e:'🟢',c:1800,st:'xoi'},
   xoigac:{n:'Xôi gấc',e:'🟠',c:2200,st:'xoi'},
@@ -675,10 +676,10 @@ const ING={
 Object.keys(ING).forEach(i=>{ING[i].c=Math.round(ING[i].c*1.7/100)*100});
 const DISHES={
   bmThit:{n:'Bánh mì thịt',v:'thịt',e:'🥪',st:'bm',ing:['banh','pate','thit','dualeo'],price:15000,lv:1,cost:0},
-  bmTrung:{n:'Bánh mì trứng',v:'trứng',e:'🍳',st:'bm',ing:['banh','trung','dualeo','tuong'],price:14000,lv:1,cost:0},
-  bmCha:{n:'Bánh mì chả',v:'chả',e:'🍥',st:'bm',ing:['banh','cha','pate','duachua'],price:16000,lv:2,cost:120000},
-  bmHeo:{n:'Bánh mì heo quay',v:'heo quay',e:'🍖',st:'bm',ing:['banh','heo','duachua','tuong'],price:22000,lv:3,cost:300000},
-  bmXiu:{n:'Bánh mì xíu mại',v:'xíu mại',e:'🧆',st:'bm',ing:['banh','xiumai','dualeo','tuong'],price:20000,lv:5,cost:500000},
+  bmTrung:{n:'Bánh mì trứng',v:'trứng',e:'🍳',st:'bm',ing:['banh','trung','dualeo','tuong','nuoctuong'],price:14000,lv:1,cost:0},
+  bmCha:{n:'Bánh mì chả',v:'chả',e:'🍥',st:'bm',ing:['banh','cha','pate','duachua','nuoctuong'],price:16000,lv:2,cost:120000},
+  bmHeo:{n:'Bánh mì heo quay',v:'heo quay',e:'🍖',st:'bm',ing:['banh','heo','duachua','tuong','nuoctuong'],price:22000,lv:3,cost:300000},
+  bmXiu:{n:'Bánh mì xíu mại',v:'xíu mại',e:'🧆',st:'bm',ing:['banh','xiumai','dualeo','tuong','nuoctuong'],price:20000,lv:5,cost:500000},
   xoiMan:{n:'Xôi mặn',v:'mặn',e:'🍚',st:'xoi',ing:['xoitrang','lapxuong','ruoc','hanhphi'],price:18000,lv:1,cost:0},
   xoiXeo:{n:'Xôi xéo',v:'xéo',e:'🟢',st:'xoi',ing:['dauxanh','hanhphi','mohanh'],price:12000,lv:1,cost:0},
   xoiGa:{n:'Xôi gà',v:'gà',e:'🍗',st:'xoi',ing:['xoitrang','ga','hanhphi'],price:17000,lv:2,cost:120000},
@@ -693,7 +694,7 @@ const UPS={
   fridge:{n:'Kho lạnh',e:'🧊',max:4,desc:'+20 sức chứa và +15% hạn dùng mỗi cấp (tối đa +60%)',cost:[100000,200000,400000,800000]},
   dao:{n:'Dao bén',e:'🔪',max:3,desc:'Dụng cụ: vùng vàng bánh mì rộng thêm 8% mỗi cấp, tách bánh dễ hơn',cost:[70000,160000,340000]},
   noi:{n:'Nồi hấp lớn',e:'♨️',max:3,desc:'Dụng cụ: vùng vàng xôi rộng thêm 8% mỗi cấp, nấu xôi dễ canh lửa hơn',cost:[70000,160000,340000]},
-  choi:{n:'Chổi và bình rót',e:'🖌️',max:3,desc:'Dụng cụ: quét mỡ hành nhanh hơn, vùng rót nước tương rộng hơn',cost:[60000,140000,300000]}
+  choi:{n:'Chổi và bình rót',e:'🖌️',max:3,desc:'Dụng cụ: quét mỡ hành nhanh hơn',cost:[60000,140000,300000]}
 };
 const STAFF={
   bm:{n:'Chị Hai',role:'Phụ quầy bánh mì',e:'👩‍🍳'},
@@ -763,7 +764,7 @@ const EVENTS={
 const evMult=(id,i)=>{const v=EVENTS[id];return (v.all||1)*((v.p&&v.p[i])||1)};
 const evCm=()=>S.event&&EVENTS[S.event]?EVENTS[S.event].cm:1;
 const SUPS=[
-  {id:'bay',n:'Chú Bảy',role:'Rau củ và bánh mì',lv:1,hard:.1,min:1,xd:0,items:['banh','dualeo','duachua','hanhphi','dua','tuong','duong'],look:{sk:2,hc:'#8a8a8a',hs:'nonla',shirt:'#58b368'}},
+  {id:'bay',n:'Chú Bảy',role:'Rau củ và bánh mì',lv:1,hard:.1,min:1,xd:0,items:['banh','dualeo','duachua','hanhphi','dua','tuong','nuoctuong','duong'],look:{sk:2,hc:'#8a8a8a',hs:'nonla',shirt:'#58b368'}},
   {id:'hoa',n:'Cô Hoa',role:'Thịt, chả và pate',lv:1,hard:.3,min:1,xd:0,items:['thit','cha','heo','xiumai','lapxuong','ga','ruoc','pate'],look:{sk:0,hc:'#2B1B14',hs:'bun',shirt:'#e0526a'}},
   {id:'nam',n:'Bà Năm',role:'Trứng, nếp và đậu',lv:2,hard:.2,min:1,xd:0,items:['trung','xoitrang','dauxanh','xoigac','mohanh','phong'],look:{sk:1,hc:'#a8a8a8',hs:'bun',shirt:'#9b6fd1'}},
   {id:'tai',n:'Anh Tài',role:'Đầu mối sỉ, đủ mọi loại, mua tối thiểu 20 phần',lv:4,hard:.45,min:20,xd:.04,items:Object.keys(ING),look:{sk:1,hc:'#1B1B1B',hs:'short',shirt:'#3a3a52',acc:'glasses'}}
@@ -789,6 +790,7 @@ const ICO={
  duachua:'<path d="M8 38L18 8" stroke="#F39A3B" stroke-width="8" '+K+'/><path d="M20 40L28 10" stroke="#F8F2DA" stroke-width="8" '+K+'/><path d="M32 38L40 14" stroke="#F39A3B" stroke-width="8" '+K+'/><path d="M8 38L18 8M32 38L40 14" stroke="#C86B1A" stroke-width="1.6" '+K+' opacity=".5"/><path d="M12 22h5M33 26h5" stroke="#FFD08A" stroke-width="2" '+K+'/>',
  heo:'<rect x="6" y="20" width="18" height="14" rx="4" fill="#D98E2F" stroke="#8B5313" stroke-width="2.2"/><rect x="22" y="12" width="20" height="14" rx="4" fill="#E5A044" stroke="#8B5313" stroke-width="2.2"/><rect x="18" y="28" width="22" height="12" rx="4" fill="#C77A22" stroke="#8B5313" stroke-width="2.2"/><path d="M10 25h8M27 18h10M24 34h12" stroke="#FFDA8A" stroke-width="2" '+K+'/>',
  xiumai:'<ellipse cx="24" cy="36" rx="18" ry="6" fill="#C93B2B" opacity=".85"/><circle cx="15" cy="27" r="8" fill="#A85A2E" stroke="#6E3516" stroke-width="2.2"/><circle cx="31" cy="25" r="8" fill="#B86A38" stroke="#6E3516" stroke-width="2.2"/><circle cx="23" cy="15" r="8" fill="#A85A2E" stroke="#6E3516" stroke-width="2.2"/><circle cx="20" cy="12" r="2" fill="#E6A877"/><circle cx="12" cy="24" r="2" fill="#E6A877"/><circle cx="28" cy="22" r="2" fill="#E6A877"/>',
+ nuoctuong:'<path d="M18 12h12v5l4 6v17a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3V23l4-6Z" fill="#5a2e12" stroke="#2c1306" stroke-width="2.2" '+K+'/><rect x="19" y="6" width="10" height="7" rx="2" fill="#e8c24a" stroke="#8a6a1a" stroke-width="1.6"/><rect x="17" y="26" width="14" height="9" rx="2" fill="#fff3d6"/>',
  tuong:'<path d="M10 14Q8 34 28 40Q40 42 42 34Q36 36 30 30Q20 24 20 12Z" fill="#E2271E" stroke="#8F1109" stroke-width="2.2" '+K+'/><path d="M10 14Q12 6 20 8L20 12Q14 10 10 14Z" fill="#4AA33A" stroke="#2D7A22" stroke-width="2" '+K+'/><path d="M14 22Q16 30 24 35" stroke="#FF8E86" stroke-width="2.4" fill="none" '+K+'/>',
  xoitrang:'<path d="M7 26Q7 8 24 8Q41 8 41 26Z" fill="#FFFDF3" stroke="#CFC6A2" stroke-width="2.2"/><path d="M5 26h38Q43 41 24 41Q5 41 5 26Z" fill="#E8B46E" stroke="#A56B2A" stroke-width="2.2"/><g fill="#E7DFC0"><ellipse cx="17" cy="17" rx="3" ry="1.5"/><ellipse cx="27" cy="13" rx="3" ry="1.5"/><ellipse cx="32" cy="21" rx="3" ry="1.5"/><ellipse cx="22" cy="22" rx="3" ry="1.5"/></g>',
  dauxanh:'<path d="M7 26Q7 8 24 8Q41 8 41 26Z" fill="#DDE88A" stroke="#98A846" stroke-width="2.2"/><path d="M5 26h38Q43 41 24 41Q5 41 5 26Z" fill="#E8B46E" stroke="#A56B2A" stroke-width="2.2"/><g fill="#F6FAC0"><ellipse cx="17" cy="17" rx="3" ry="1.5"/><ellipse cx="27" cy="13" rx="3" ry="1.5"/><ellipse cx="32" cy="21" rx="3" ry="1.5"/></g><circle cx="22" cy="20" r="3.2" fill="#8DAA2B"/>',
@@ -825,7 +827,7 @@ const STALL_SVG=[
 ];
 
 /* ----- Lô hàng, hạn dùng, phí nhập khẩn cấp ----- */
-const SHELF={banh:2,pate:6,thit:5,cha:5,trung:4,dualeo:3,duachua:8,heo:3,xiumai:3,tuong:12,xoitrang:3,dauxanh:3,xoigac:3,lapxuong:8,ruoc:8,hanhphi:6,mohanh:5,ga:3,dua:4,phong:10,duong:30};
+const SHELF={banh:2,pate:6,thit:5,cha:5,trung:4,dualeo:3,duachua:8,heo:3,xiumai:3,tuong:12,nuoctuong:20,xoitrang:3,dauxanh:3,xoigac:3,lapxuong:8,ruoc:8,hanhphi:6,mohanh:5,ga:3,dua:4,phong:10,duong:30};
 const FEE=.15;
 const shelfFor=(i,fr)=>Math.max(SHELF[i],Math.round(SHELF[i]*(1+.15*fr)));
 
@@ -850,6 +852,7 @@ const LY={
   xiumai:'<g fill="#A85A2E" stroke="#7A3A18" stroke-width="1"><circle cx="28" cy="34" r="7.5"/><circle cx="50" cy="31" r="7.5"/><circle cx="72" cy="34" r="7.5"/></g><g fill="#D98A5A" opacity=".8"><circle cx="25.5" cy="31.5" r="2"/><circle cx="47.5" cy="28.5" r="2"/><circle cx="69.5" cy="31.5" r="2"/></g>',
   duachua:'<g stroke-width="4.2" stroke-linecap="round"><path d="M20 41 L26 29" stroke="#F39A3B"/><path d="M30 41 L35 28" stroke="#F4EFD6"/><path d="M40 41 L46 29" stroke="#F39A3B"/><path d="M50 41 L55 28" stroke="#F4EFD6"/><path d="M60 41 L66 29" stroke="#F39A3B"/><path d="M70 41 L75 28" stroke="#F4EFD6"/></g>',
   dualeo:'<g fill="#77C464" stroke="#4E9B3F" stroke-width="1"><ellipse cx="20" cy="36" rx="7" ry="4.6"/><ellipse cx="32" cy="33" rx="7" ry="4.6"/><ellipse cx="44" cy="36" rx="7" ry="4.6"/><ellipse cx="56" cy="33" rx="7" ry="4.6"/><ellipse cx="68" cy="36" rx="7" ry="4.6"/><ellipse cx="80" cy="33" rx="7" ry="4.6"/></g><g fill="#BDE8A0"><ellipse cx="20" cy="36" rx="3.6" ry="2.2"/><ellipse cx="32" cy="33" rx="3.6" ry="2.2"/><ellipse cx="44" cy="36" rx="3.6" ry="2.2"/><ellipse cx="56" cy="33" rx="3.6" ry="2.2"/><ellipse cx="68" cy="36" rx="3.6" ry="2.2"/><ellipse cx="80" cy="33" rx="3.6" ry="2.2"/></g>',
+  nuoctuong:'<path d="M17 34 q5 -7 10 0 t10 0 t10 0 t10 0 t10 0" fill="none" stroke="#5a2e12" stroke-width="3" stroke-linecap="round" opacity=".9"/>',
   tuong:'<path d="M17 31 q5 -9 10 0 t10 0 t10 0 t10 0 t10 0 t10 0" fill="none" stroke="#E2271E" stroke-width="3.4" stroke-linecap="round"/>'
  },
  xoi:{
@@ -863,7 +866,7 @@ const LY={
   duong:'<g fill="#fff" stroke="#E2D4B0" stroke-width=".7"><rect x="25" y="25" width="3" height="3"/><rect x="33" y="30" width="3" height="3"/><rect x="41" y="22" width="3" height="3"/><rect x="48" y="28" width="3" height="3"/><rect x="56" y="22" width="3" height="3"/><rect x="63" y="30" width="3" height="3"/><rect x="70" y="26" width="3" height="3"/><rect x="37" y="36" width="3" height="3"/><rect x="55" y="36" width="3" height="3"/></g>'
  }
 };
-const BM_ORDER=['pate','thit','cha','trung','heo','xiumai','duachua','dualeo','tuong'];
+const BM_ORDER=['pate','thit','cha','trung','heo','xiumai','duachua','dualeo','tuong','nuoctuong'];
 const XOI_ORDER=['mohanh','lapxuong','ga','ruoc','dua','phong','duong','hanhphi'];
 const BM_LID='<path d="M10 36 Q10 12 50 11 Q90 12 90 36 Q90 40 84 40 L16 40 Q10 40 10 36Z" fill="#EDBA68" stroke="#B9782E" stroke-width="1.6" transform="rotate(-6 50 38)"/><path d="M28 15 l4 9 M44 13 l4 10 M60 14 l4 10 M74 17 l3 8" stroke="#C98A3F" stroke-width="2" stroke-linecap="round" transform="rotate(-6 50 38)"/><path d="M20 24 Q50 14 80 24" stroke="#F8D791" stroke-width="2" fill="none" stroke-linecap="round" transform="rotate(-6 50 38)"/>';
 const BM_BASE='<path d="M9 46 Q9 41 16 41 L84 41 Q91 41 91 46 Q91 57 78 58 L22 58 Q9 57 9 46Z" fill="#E9B45F" stroke="#B9782E" stroke-width="1.6"/><path d="M16 48 Q50 52 84 48" stroke="#F8D791" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M20 54 Q50 58 80 54" stroke="#C98A3F" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".6"/>';
@@ -1833,12 +1836,16 @@ function skillParams(did){
   const tl=S.up[d.st==='bm'?'dao':'noi']||0;
   return {hw:hw*(1+.08*tl),spd};
 }
-const PRE_T=3.6,PRE_NAMES=['Tách bánh','Quét mỡ hành','Rót nước tương'];
+const PRE_T=3.6,PRE_NAMES=['Tách bánh','Quét mỡ hành'];
 const PRE_HINT=['Vuốt dọc đường chấm →','Quét qua lại thật nhanh','Giữ để rót, thả ở vùng xanh'];
 function beginMake(st,c,o,did){
-  if(st!=='bm'||R.coach||S.settings.extra===false){startSkill(st,c,o,did);return}
+  const t=R.trays[st];startSkill(st,c,o,did,{bonus:(t&&t.pb)||0});
+}
+/* Bước chuẩn bị bánh: tách bánh + quét mỡ hành, làm TRƯỚC khi bỏ nguyên liệu */
+function needPrep(){return !R.coach&&S.settings.extra!==false&&R.stall==='bm'&&!R.trays.bm.includes('banh')}
+function beginPrep(pending){
   if(R.skill||R.pre)return;
-  R.pre={st,c,o,did,step:0,sc:[0,0,0],t:PRE_T,drag:false,hold:false,lvl:0,maxX:0,dev:0,acc:0,lx:0,lock:0,done:false};
+  R.pre={pending:pending||null,step:0,sc:[0,0],t:PRE_T,drag:false,hold:false,lvl:0,maxX:0,dev:0,acc:0,lx:0,lock:0,done:false};
   $('#pre3').hidden=false;renderPre();snd('chop');
 }
 function preStageHTML(s){
@@ -1850,31 +1857,33 @@ function preStageHTML(s){
 }
 function renderPre(){
   const p=R.pre;if(!p)return;
-  $('#pT').textContent='🥪 '+DISHES[p.did].n+' · '+PRE_NAMES[p.step];
+  $('#pT').textContent='🥖 Chuẩn bị bánh · '+PRE_NAMES[p.step];
   $('#pDots').innerHTML=PRE_NAMES.map((n,i)=>'<span class="'+(i<p.step?'dn':i===p.step?'cur':'')+'">'+(i<p.step?'✔ ':'')+n+'</span>').join('');
   $('#pStage').innerHTML=preStageHTML(p.step);
   $('#pH').textContent=PRE_HINT[p.step];
   p.t=PRE_T;p.drag=false;p.hold=false;p.lvl=0;p.maxX=0;p.dev=0;p.acc=0;p.lock=0;
-  if(p.step===2){const hw=.11+.03*(S.up.choi||0);const b=$('#pBand');b.style.left=((.66-hw)*100)+'%';b.style.width=(hw*200)+'%'}
 }
 function preDone(score){
   const p=R.pre;if(!p||p.lock>0)return;
   p.sc[p.step]=score;p.lock=.4;
   $('#pH').textContent=score>=.95?'Chuẩn!':score>=.5?'Được rồi':'Hơi ẩu, không sao';
   if(score>=.95)snd('coin');else snd('click');
-  setTimeout(()=>{if(R.pre!==p)return;p.step++;if(p.step>=3)finishPre();else renderPre()},380);
+  setTimeout(()=>{if(R.pre!==p)return;p.step++;if(p.step>=2)finishPre();else renderPre()},380);
 }
 function finishPre(){
   const p=R.pre;if(!p)return;R.pre=null;$('#pre3').hidden=true;
-  const bonus=(p.sc[0]+p.sc[1]+p.sc[2])/3;
-  S.stats.preP+=p.sc.filter(x=>x>=.95).length;S.stats.preN+=3;
-  if(p.c.state!=='wait'||p.o.done){toast('Khách đã đi mất, món vẫn còn trên đĩa','bad');return}
-  startSkill(p.st,p.c,p.o,p.did,{bonus});
+  const bonus=(p.sc[0]+p.sc[1])/2;
+  S.stats.preP+=p.sc.filter(x=>x>=.95).length;S.stats.preN+=2;
+  const t=R.trays.bm;
+  if(S.stock.banh<=0){toast('Hết bánh mì! Vào Kho để nhập','bad');return}
+  if(!t.includes('banh')){t.push('banh');t.pb=bonus;snd('tap',0)}
+  if(p.pending&&p.pending!=='banh'&&S.stock[p.pending]>0&&!t.includes(p.pending)&&t.length<6)t.push(p.pending);
+  refreshGrid('banh');
 }
 function cancelPre(msg){R.pre=null;$('#pre3').hidden=true;if(msg)toast(msg,'bad')}
 function preTick(dt){
   const p=R.pre;if(!p)return;
-  if(p.c.state!=='wait'||p.o.done||(R.phase!=='open'&&R.phase!=='closing')){cancelPre('Khách đã đi mất, món vẫn còn trên đĩa');return}
+  if(R.phase!=='open'&&R.phase!=='closing'){cancelPre();return}
   if(p.lock>0){p.lock-=dt;return}
   p.t-=dt;$('#pTime').style.width=Math.max(0,p.t/PRE_T*100)+'%';
   if(p.step===2&&p.hold){
@@ -2035,7 +2044,7 @@ function confetti(n){
 $('#skill').addEventListener('pointerdown',e=>{e.preventDefault();finishSkill()});
 $('#skGo').addEventListener('click',e=>{finishSkill()});
 /* ----- Đơn dặn riêng: bỏ / thêm một nguyên liệu ----- */
-const GARN={bm:['dualeo','duachua','tuong'],xoi:['hanhphi','mohanh','ruoc','dua','phong','duong']};
+const GARN={bm:['dualeo','duachua','tuong','nuoctuong'],xoi:['hanhphi','mohanh','ruoc','dua','phong','duong']};
 function makeMod(did){
   const d=DISHES[did],vis=visibleIng(d.st),opts=[];
   const clash=ings=>Object.keys(DISHES).some(id=>S.owned[id]&&DISHES[id].sig===sigOf(ings));
@@ -2312,11 +2321,12 @@ function renderPlate(newIng){
 }
 function toggleIng(i,tile){
   if(R.phase==='prep'){toast('Bấm MỞ CỬA để bắt đầu ngày mới');return}
-  if(R.skill)return;
+  if(R.skill||R.pre)return;
   const t=R.trays[R.stall],k=t.indexOf(i);
-  if(k>=0){t.splice(k,1);snd('untap');refreshGrid()}
+  if(k>=0){t.splice(k,1);if(i==='banh')delete t.pb;snd('untap');refreshGrid()}
   else{
     if(S.stock[i]<=0){toast('Hết '+ING[i].n+'! Vào Kho để nhập','bad');snd('nope');return}
+    if(needPrep()){if(S.stock.banh<=0){toast('Hết bánh mì! Vào Kho để nhập','bad');snd('nope');return}beginPrep(i);return}
     if(t.length>=6)return;
     t.push(i);snd('tap',t.length-1);flyIng(tile,ico(i));refreshGrid(i);
   }
@@ -2855,7 +2865,7 @@ function menuHTML(){
 function pauseHTML(){
   return costHTML()+'<div class="sw"><span>Hiệu ứng âm thanh</span><button class="'+(S.settings.sound?'on':'')+'" data-a="snd" aria-label="Bật tắt âm thanh"></button></div>'+
     '<div class="sw"><span>Nhạc nền nhẹ</span><button class="'+(S.settings.music?'on':'')+'" data-a="music" aria-label="Bật tắt nhạc nền"></button></div>'+
-    '<div class="sw"><span>Bước phụ làm bánh mì (tách, quét, rót)</span><button class="'+(S.settings.extra!==false?'on':'')+'" data-a="extra" aria-label="Bật tắt bước phụ"></button></div>'+
+    '<div class="sw"><span>Bước chuẩn bị bánh mì (tách bánh, quét mỡ hành)</span><button class="'+(S.settings.extra!==false?'on':'')+'" data-a="extra" aria-label="Bật tắt bước phụ"></button></div>'+
     '<div class="sw"><span>Gợi ý nguyên liệu trên đơn</span><button class="'+(S.settings.hints?'on':'')+'" data-a="hint" aria-label="Bật tắt gợi ý"></button></div>'+
     '<div class="stack" style="margin-top:12px"><button class="b wide" data-a="tut">Xem cách chơi</button><button class="b wide" data-a="coachagain">Làm lại hướng dẫn thực hành</button>'+
     '<div class="hd">Sao lưu tiến trình</div><p class="note">Lưu mã này để chơi tiếp trên máy khác hoặc khi xóa dữ liệu trình duyệt.</p><textarea id="bkBox" rows="3" style="width:100%;box-sizing:border-box;font:12px monospace;border-radius:8px;padding:6px" placeholder="Mã sao lưu"></textarea><div class="two"><button class="b sm" data-a="bkexp">Tạo mã</button><button class="b sm" data-a="bkimp">Khôi phục từ mã</button></div>'+
@@ -2874,7 +2884,7 @@ function tutHTML(){
    '<li>Chọn tab <b>Bánh Mì</b> hoặc <b>Xôi</b>, rồi chạm các nguyên liệu để ghép món. Hình món hiện ngay trên đĩa. Chạm khách khi đĩa trống sẽ hiện công thức món họ gọi.</li>'+
    '<li>Đĩa khớp công thức sẽ sáng lên và hiện dấu ✔. Bấm <b>GIAO</b> (hoặc chạm khách) rồi <b>chạm đúng lúc</b> khi vạch trắng vào vùng vàng: hoàn hảo được giá cao, boa thêm và combo. Trượt ra ngoài là món cháy hoặc sống, mất nguyên liệu. Bấm GIAO khi đĩa sai công thức cũng mất nguyên liệu, chạm nhầm khách thì khách chờ mất thêm vài giây.</li>'+
    '<li><b>Hoàn thiện</b>: bấm GIAO rồi <b>chạm đúng lúc</b> khi vạch trắng vào vùng vàng. Chuẩn thì món hoàn hảo, giá cao và boa nhiều. Mỗi quầy có đĩa riêng nên bạn có thể ghép sẵn món ở quầy này rồi sang quầy kia.</li>'+
-   '<li><b>Làm bánh mì</b> có 3 bước nhanh: <b>vuốt tách bánh</b>, <b>quét mỡ hành</b>, <b>giữ rót nước tương</b>. Làm chuẩn thì giá cao hơn tới 9%. Không thích thì tắt trong menu tạm dừng.</li>'+
+   '<li><b>Làm bánh mì</b>: chạm nguyên liệu đầu tiên là phải <b>tách bánh</b> (vuốt dọc đường chấm) rồi <b>quét mỡ hành</b> trước, sau đó mới bỏ nhân và <b>nước tương</b>. Làm chuẩn thì giá cao hơn tới 9%. Không thích thì tắt trong menu tạm dừng.</li>'+
    '<li><b>Khách đặc biệt</b>: 📸 blogger chỉ khen khi món hoàn hảo, 💎 khách sộp trả gấp đôi nhưng rất vội.</li>'+
    '<li>Hết hàng thì vào <b>Kho</b> nhập thêm. Giá chợ đổi mỗi ngày nên nhập lúc rẻ sẽ lời hơn.</li>'+
    '<li><b>Khách quen</b> (có ♥ trên mặt) ghé theo ngày. Giao nhanh để họ thân hơn: boa nhiều hơn, kiên nhẫn hơn và có quà.</li>'+
