@@ -85,3 +85,7 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Trả giá mua hàng: quen mặt người bán (mỗi lần mặc cả thành công tăng cơ hội), tâm trạng 3 kiên nhẫn/món/ngày (ép giá quá thì giận, mất quen mặt), khen hàng, dùng giá thương lái rẻ hơn làm đòn bẩy.
 - Đánh giá thực tế: khách chỉ đăng một phần (chê đăng nhiều hơn khen), bình luận theo trải nghiệm (món, tốc độ, chất lượng, giá), điểm quán = trung bình các đánh giá gần nhất, biểu đồ 5→1 sao, trả lời hoặc tặng phiếu 20.000đ để khách sửa đánh giá (tối đa 3 lượt/ngày). Bấm chip ★ để mở.
 - Đã bỏ tính năng khách trả giá khi bán (giữ trả giá khi mua nguyên liệu).
+
+- Bánh mì có 3 bước phụ: tách bánh, quét mỡ hành, rót nước tương (tắt được trong menu Tạm dừng).
+- Mini game ở Kho: chọn bánh mì ngon, nấu xôi giữ lửa (3 lượt/ngày).
+- Công cụ nâng cấp (dao bén, nồi hấp lớn, chổi và bình rót), bảng Tay nghề, 14 thành tựu, quán đổi diện mạo theo cấp.
