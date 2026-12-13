@@ -84,3 +84,4 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Khách trả giá (cấp 2+, ~14%, icon 💬): xin bớt 10-20%; chọn bớt thì khách vui, giữ giá thì 50% bị chê keo kiệt. Hệ thống đánh giá: mỗi khách để lại 1-5 sao + bình luận, tổng kết cuối ngày và mục "Đánh giá gần đây" trong Nhiệm vụ; điểm trung bình kéo uy tín quán (tối đa ±0,15 sao/ngày).
 - Trả giá mua hàng: quen mặt người bán (mỗi lần mặc cả thành công tăng cơ hội), tâm trạng 3 kiên nhẫn/món/ngày (ép giá quá thì giận, mất quen mặt), khen hàng, dùng giá thương lái rẻ hơn làm đòn bẩy.
 - Đánh giá thực tế: khách chỉ đăng một phần (chê đăng nhiều hơn khen), bình luận theo trải nghiệm (món, tốc độ, chất lượng, giá), điểm quán = trung bình các đánh giá gần nhất, biểu đồ 5→1 sao, trả lời hoặc tặng phiếu 20.000đ để khách sửa đánh giá (tối đa 3 lượt/ngày). Bấm chip ★ để mở.
+- Đã bỏ tính năng khách trả giá khi bán (giữ trả giá khi mua nguyên liệu).

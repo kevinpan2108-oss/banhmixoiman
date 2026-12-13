@@ -1560,7 +1560,7 @@ function spawnCustomer(){
   if(reg){R.regToday[reg.id]=1;if(!S.reg[reg.id])S.reg[reg.id]={aff:0,visits:0};first=S.owned[reg.fav]&&Math.random()<.65?reg.fav:first}
   const orders=[first];
   const vip=!reg&&!R.coach&&S.lv>=3&&Math.random()<.1?(Math.random()<.5?'blog':'sop'):null;
-  const hag=!reg&&!vip&&!R.coach&&S.lv>=2&&Math.random()<.14?(Math.random()<.5?.1:.2):0;
+  const hag=0;
   if(!vip&&S.lv>=2&&Math.random()<Math.min(.4,.1+.07*S.lv)){
     const other=own.filter(d=>DISHES[d].st!==DISHES[first].st);
     const pool=other.length&&Math.random()<.75?other:own.filter(d=>d!==first);
