@@ -518,6 +518,14 @@ svg{display:block}
 .rvw{background:#fff;border:2px solid var(--paper2);border-radius:12px;padding:6px 10px;margin:6px 0;font:700 13px/1.35 var(--font-b);color:var(--ink)}
 .rvw.bl{border-color:#7bb6ff;background:#f1f7ff}
 .rvw .st{color:#f5b301;letter-spacing:1px;font-size:13px}
+/* ---- patch20: review thực tế ---- */
+.rvw .lg{font:800 10px var(--font-b);font-style:normal;background:#e8eefc;color:#2a4a9a;border-radius:6px;padding:1px 5px;margin-left:4px}
+.rvw .own{margin-top:4px;padding:4px 8px;background:#fff5dc;border-radius:8px;font:700 12px/1.3 var(--font-b);color:#8a5a00}
+.hist{display:grid;grid-template-columns:30px 1fr 28px;align-items:center;gap:8px;margin:3px 0;font:800 12px var(--font-b)}
+.hist div{height:9px;background:var(--paper2);border-radius:6px;overflow:hidden}
+.hist i{display:block;height:100%;background:linear-gradient(#ffd23f,#f5b301);border-radius:6px}
+.hist b{text-align:right}
+.chip.rate{cursor:pointer}
 @media (prefers-reduced-motion:reduce){
   .amb,.conf{display:none}
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -531,7 +539,7 @@ svg{display:block}
     <div class="row1">
       <div class="chip" id="dayChip">Ngày 1</div>
       <div class="money" id="money"><i class="coin">đ</i><span id="moneyV">0</span></div>
-      <div class="chip rate" id="rate">★ 3.5</div>
+      <div class="chip rate" id="rate" data-a="rvopen">★ 3.5</div>
       <button class="pbtn" id="btnPause" aria-label="Tạm dừng">❚❚</button>
     </div>
     <div class="row2"><span id="lvlV">Cấp 1</span><div class="xpbar"><i id="xpBar"></i></div><span id="xpV">0/140</span></div>
@@ -956,7 +964,7 @@ function faceSVG(L,mood){
 function freshState(){
   const s={v:1,day:1,money:120000,xp:0,lv:1,rating:3.5,stock:{},lots:{},avg:{},market:{},owned:{},reg:{},walk:{},dem:{},mprev:{},mhist:{},event:null,rumorEv:null,sup:{},supUsed:{},supTry:{},contracts:[],dh:[],
     up:{bm:0,xoi:0,seats:0,fridge:0},staff:{bm:0,xoi:0},decor:{},quests:[],qid:1,hist:[],
-    life:{served:0,earned:0,days:0},debt:0,settings:{sound:true,hints:true,music:false},reviews:[],seenTut:false,coachDone:false};
+    life:{served:0,earned:0,days:0},debt:0,settings:{sound:true,hints:true,music:false},reviews:[],rvDist:[0,0,0,0,0],rvId:0,rvRep:0,carePend:0,mkLoy:{},mkMood:{},mkPraise:{},seenTut:false,coachDone:false};
   Object.keys(ING).forEach(i=>{s.stock[i]=0;s.avg[i]=ING[i].c;s.market[i]=1;s.walk[i]=1;s.dem[i]=0;s.mprev[i]=1;s.mhist[i]=[1];s.lots[i]=[]});
   START_DISHES.forEach(d=>{s.owned[d]=1;DISHES[d].ing.forEach(i=>s.stock[i]=8)});
   Object.keys(ING).forEach(i=>{if(s.stock[i]>0)s.lots[i]=[{q:s.stock[i],c:ING[i].c,d:1,e:1+shelfFor(i,0)}]});
@@ -972,7 +980,7 @@ function load(){
         const s=Object.assign(f,o);
         ['stock','avg','market','up','staff','decor','settings','life','walk','dem','mprev','sup','supUsed','supTry'].forEach(k=>{s[k]=Object.assign({},f[k],o[k]||{})});
         s.mhist=Object.assign({},f.mhist,o.mhist||{});Object.keys(ING).forEach(i=>{if(!Array.isArray(s.mhist[i])||!s.mhist[i].length)s.mhist[i]=[s.market[i]]});
-        s.debt=+s.debt||0;if(!Array.isArray(s.reviews))s.reviews=[];if(!Array.isArray(s.contracts))s.contracts=[];if(!Array.isArray(s.dh))s.dh=[];
+        s.debt=+s.debt||0;if(!Array.isArray(s.reviews))s.reviews=[];if(!Array.isArray(s.rvDist)||s.rvDist.length!==5)s.rvDist=[0,0,0,0,0];s.rvId=+s.rvId||0;s.rvRep=+s.rvRep||0;s.carePend=+s.carePend||0;['mkLoy','mkMood','mkPraise'].forEach(k=>{if(!s[k]||typeof s[k]!=='object')s[k]={}});s.reviews.forEach(r=>{if(!r.id)r.id=++s.rvId});if(!Array.isArray(s.contracts))s.contracts=[];if(!Array.isArray(s.dh))s.dh=[];
         /* chuyển save cũ: mỗi nguyên liệu tồn thành 1 lô với đủ hạn dùng, không mất hàng */
         s.lots={};
         Object.keys(ING).forEach(i=>{
@@ -1051,7 +1059,7 @@ function rollMarket(){
     const hh=S.mhist[i]||(S.mhist[i]=[]);hh.push(m);while(hh.length>7)hh.shift();
     S.dem[i]=S.dem[i]*.4;
   });
-  S.supUsed={};S.supTry={};S.mkTry=0;
+  S.supUsed={};S.supTry={};S.mkTry=0;S.mkMood={};S.mkPraise={};S.rvRep=0;
 }
 const visibleAll=()=>[...visibleIng('bm'),...visibleIng('xoi')];
 const histPrice=(i,m)=>Math.max(100,Math.round(ING[i].c*m/50)*50);
@@ -1635,7 +1643,7 @@ function completeOrder(c,o,by,fx,ql){
   o.done=true;o.reserved=false;
   S.rating=clamp(S.rating+(f>.5?.05:f>.25?.02:0),1,5);
   {let st=f>.6?5:f>.35?4:f>.15?3:2;if(ql){if(ql.k==='perfect')st=Math.min(5,st+(st<5?1:0));else if(ql.k==='ok')st-=1;if(ql.wrong)st=2}
-   st+=(o.rv||0);if(c.vip==='blog')st=(ql&&ql.k==='perfect')?5:3;addReview(c,st)}
+   st+=(o.rv||0);if(c.vip==='blog')st=(ql&&ql.k==='perfect')?5:3;addReview(c,st,{dish:o.dish,q:ql&&ql.k,f,hag:o.pm?'give':(o.rv===-2?'keo':''),wrong:ql&&ql.wrong})}
   if(c.vip==='blog'){
     if(ql&&ql.k==='perfect'){S.rating=clamp(S.rating+.3,1,5);addXp(20);R.D.vip=(R.D.vip||0)+1;say(c,'Review 5 sao! Ngon tuyệt!','love',2600);toast('📸 Blogger đăng bài khen quán: +0,3 sao','good')}
     else{S.rating=clamp(S.rating-.1,1,5);say(c,'Cũng được, chưa đáng đăng bài.','bad',2200)}
@@ -1664,31 +1672,76 @@ function completeOrder(c,o,by,fx,ql){
   });
   save();markTargets();updTabs();refreshGrid();
 }
-const RV_NAMES=['Chị Hoa','Anh Nam','Cô Lan','Bạn Minh','Bác Sáu','Em Thảo','Chú Hùng','Chị Mai','Anh Tuấn','Bé Na'];
-const RV_TXT={5:['Bánh mì giòn, xôi dẻo, phục vụ nhanh!','Quán Bà Tuyền ngon nhất khu này.','Ăn một lần là nhớ.','Nóng hổi, đúng vị, sẽ quay lại!'],4:['Ngon, hơi đợi một chút.','Ổn áp, giá hợp lý.','Món ngon, quán sạch sẽ.'],3:['Tạm được, chờ khá lâu.','Bình thường thôi.','Món ổn nhưng phục vụ chậm.'],2:['Đợi hơi lâu, món chưa ngon lắm.','Không đúng vị mong đợi.','Hơi thất vọng.'],1:['Chờ mãi không được phục vụ!','Bỏ về vì quá lâu.','Sẽ không quay lại.']};
-function addReview(c,stars,txt){
-  stars=Math.max(1,Math.min(5,Math.round(stars)));
-  const r={d:S.day,s:stars,n:c.reg?c.reg.n:pick(RV_NAMES),t:txt||pick(RV_TXT[stars]),b:c.vip==='blog'?1:0};
-  R.D.rv.push(r);S.reviews.push(r);if(S.reviews.length>14)S.reviews.shift();
+const RV_NAMES=['Chị Hoa','Anh Nam','Cô Lan','Bạn Minh','Bác Sáu','Em Thảo','Chú Hùng','Chị Mai','Anh Tuấn','Bé Na','Anh Khoa','Cô Út'];
+const dn=d=>DISHES[d].n.toLowerCase();
+function rvText(dish,stars,a){
+  const p=[];
+  if(a.q==='perfect')p.push(pick(['giòn rụm, đậm vị','nóng hổi, làm rất khéo','ngon xuất sắc']));
+  else if(a.q==='good')p.push(pick(['ngon, vừa miệng','đúng vị']));
+  else if(a.q==='ok')p.push(pick(['hơi cháy cạnh, tạm được','làm hơi ẩu']));
+  if(a.f>.6)p.push(pick(['ra món rất nhanh','không phải chờ']));
+  else if(a.f<.25)p.push(pick(['chờ khá lâu','đợi hơi mệt']));
+  if(a.hag==='give')p.push('bà chủ bớt giá, dễ thương');
+  if(a.hag==='keo')p.push('hỏi bớt giá bị từ chối thẳng');
+  if(a.wrong)p.push('quán làm không đúng ý');
+  const tail=stars>=5?pick(['Sẽ quay lại!','Giới thiệu bạn bè nha.']):stars===4?'Đáng thử.':stars===3?'Cũng tạm.':stars===2?'Hơi thất vọng.':'Không quay lại.';
+  const l=dn(dish);return l.charAt(0).toUpperCase()+l.slice(1)+': '+(p.length?p.join(', '):'bình thường')+'. '+tail;
+}
+function addReview(c,stars,a){
+  stars=Math.max(1,Math.min(5,Math.round(stars)));a=a||{};
+  R.D.rv.push({id:0,d:S.day,s:stars,n:c.reg?c.reg.n:pick(RV_NAMES),g:c.vip==='blog'?'blog':c.reg?'reg':Math.random()<.18?'guide':'',b:c.vip==='blog'?1:0,t:a.t||rvText(a.dish||'bmThit',stars,a)});
 }
 const stars$=n=>'★'.repeat(n)+'☆'.repeat(5-n);
-function reviewsHTML(list){
-  if(!list.length)return '<p class="note">Hôm nay chưa có khách nào để lại đánh giá.</p>';
-  const avg=list.reduce((a,r)=>a+r.s,0)/list.length;
-  const pk=list.filter(r=>r.b).concat(list.slice().sort((a,b)=>b.s-a.s).slice(0,1),list.slice().sort((a,b)=>a.s-b.s).slice(0,1));
-  const seen=new Set(),sh=pk.filter(r=>!seen.has(r)&&seen.add(r)).slice(0,3);
-  return '<div class="kv"><span>Điểm trung bình ('+list.length+' lượt)</span><b>★ '+avg.toFixed(1)+'</b></div>'+sh.map(r=>'<div class="rvw'+(r.b?' bl':'')+'"><b>'+(r.b?'📸 ':'')+r.n+'</b> <span class="st">'+stars$(r.s)+'</span><br>“'+r.t+'”</div>').join('');
+const rvTarget=()=>{const l=S.reviews.slice(-60);return (l.reduce((a,r)=>a+r.s,0)+4*8)/(l.length+8)};
+const canReply=r=>r.s<=3&&!r.rep&&S.day-r.d<=3;
+function postReviews(D){
+  const P={5:.5,4:.35,3:.4,2:.7,1:.9};D.rvPost=[];
+  D.rv.forEach(r=>{if(r.b||Math.random()<P[r.s]){r.id=++S.rvId;S.reviews.push(r);S.rvDist[r.s-1]++;D.rvPost.push(r)}});
+  while(S.reviews.length>60)S.reviews.shift();
+  if(!D.rvPost.length)return;
+  const old=S.rating;S.rating=clamp(S.rating*.5+rvTarget()*.5,1,5);
+  D.rvDelta=S.rating-old;D.rvAvg=D.rvPost.reduce((a,r)=>a+r.s,0)/D.rvPost.length;
 }
-function applyReviews(D){
-  if(!D.rv.length)return;
-  const avg=D.rv.reduce((a,r)=>a+r.s,0)/D.rv.length;
-  const d=Math.max(-.15,Math.min(.15,(avg-S.rating)*.1));
-  S.rating=clamp(S.rating+d,1,5);D.rvAvg=avg;D.rvDelta=d;
+const applyReviews=postReviews;
+function rvCard(r,btns){
+  return '<div class="rvw'+(r.b?' bl':'')+'"><b>'+(r.b?'📸 ':'')+r.n+'</b>'+(r.g==='guide'?' <em class="lg">Local Guide</em>':r.g==='reg'?' <em class="lg">Khách quen</em>':'')+' <span class="st">'+stars$(r.s)+'</span><br>“'+r.t+'”'+(r.rep?'<div class="own">Bà Tuyền đã trả lời'+(r.edit?' · khách đã sửa đánh giá':'')+'</div>':'')+(btns||'')+'</div>';
+}
+function reviewsHTML(list,total){
+  if(!total)return '<p class="note">Hôm nay chưa có khách nào ghé.</p>';
+  let h='<div class="kv"><span>Khách ghé '+total+' · đăng đánh giá '+list.length+'</span><b>'+(list.length?'★ '+(list.reduce((a,r)=>a+r.s,0)/list.length).toFixed(1):'chưa có')+'</b></div>';
+  if(!list.length)return h+'<p class="note">Khách chưa ai đăng đánh giá, thường chỉ vài người đăng thôi.</p>';
+  const pk=list.filter(r=>r.b).concat(list.slice().sort((a,b)=>a.s-b.s).slice(0,2),list.slice().sort((a,b)=>b.s-a.s).slice(0,1));
+  const seen=new Set(),sh=pk.filter(r=>!seen.has(r)&&seen.add(r)).slice(0,3);
+  h+=sh.map(r=>rvCard(r)).join('');
+  const n=S.reviews.filter(canReply).length;
+  h+='<button class="b sm wide" data-a="rvopen" style="margin-top:4px">Xem tất cả'+(n?' · '+n+' đánh giá có thể trả lời':'')+'</button>';
+  return h;
+}
+function rvModalHTML(){
+  const tot=S.rvDist.reduce((a,b)=>a+b,0),mx=Math.max(1,...S.rvDist);
+  let h='<div class="lvcard"><h3>★ '+S.rating.toFixed(1)+'</h3><p>'+tot+' đánh giá đã đăng. Điểm quán là trung bình các đánh giá gần nhất, nên khách chê cũng kéo điểm xuống.</p></div>';
+  h+=[5,4,3,2,1].map(n=>'<div class="hist"><span>'+n+'★</span><div><i style="width:'+(S.rvDist[n-1]/mx*100).toFixed(0)+'%"></i></div><b>'+S.rvDist[n-1]+'</b></div>').join('');
+  h+='<div class="hd">Đánh giá gần đây</div><p class="note">Trả lời đánh giá 1–3 sao trong 3 ngày để khách có thể sửa. Còn '+Math.max(0,3-S.rvRep)+' lượt hôm nay.</p>';
+  if(!S.reviews.length)return h+'<p class="note">Chưa có đánh giá nào.</p>';
+  return h+S.reviews.slice(-12).reverse().map(r=>rvCard(r,canReply(r)&&S.rvRep<3?'<div class="two" style="margin-top:6px"><button class="b sm" data-a="rvrep" data-id="'+r.id+'">Trả lời lịch sự</button><button class="b sm'+(S.money<20000?' poor':'')+'" data-a="rvvou" data-id="'+r.id+'">Tặng phiếu 20.000đ</button></div>':'')).join('');
+}
+function replyReview(id,vou){
+  const r=S.reviews.find(x=>x.id===id);if(!r||!canReply(r))return;
+  if(S.rvRep>=3){toast('Hôm nay đã trả lời đủ 3 đánh giá','bad');return}
+  if(vou){if(S.money<20000){toast('Không đủ tiền tặng phiếu','bad');return}S.money-=20000;S.carePend=(S.carePend||0)+20000;snd('coin')}
+  S.rvRep++;r.rep=1;
+  const pr=vou?.85:r.s===3?.65:r.s===2?.45:.3;
+  if(Math.random()<pr){
+    S.rvDist[r.s-1]--;r.s=Math.min(5,r.s+(vou?2:1));S.rvDist[r.s-1]++;r.edit=1;
+    r.t+=' (Đã sửa) '+(vou?'Bà chủ tặng phiếu, chu đáo quá!':'Bà chủ trả lời lịch sự.');
+    toast('Khách đã nâng lên '+r.s+' sao','good');snd('lvl');
+  }else toast('Đã trả lời, khách chưa đổi ý','');
+  S.rating=clamp(S.rating*.8+rvTarget()*.2,1,5);save();
 }
 function angryLeave(c,silent){
   c.state='angry';c.leaveT=.9;c.fx='angry';drawFace(c);c.el.classList.add('angry');
   if(!silent){
-    S.rating=clamp(S.rating-.2,1,5);R.streak=0;R.D.left++;addReview(c,1);
+    S.rating=clamp(S.rating-.2,1,5);R.streak=0;R.D.left++;addReview(c,1,{t:'Chờ rất lâu mà không có '+dn((c.orders.find(o=>!o.done)||c.orders[0]).dish)+', phải bỏ về.'});
     if(c.reg){const st=S.reg[c.reg.id];st.aff=Math.max(0,st.aff-1)}
     say(c,pick(L_BYE),'bad',1100);pop(c.el,'Bỏ về!','bad');snd('angry');
     const r=$('#rate');r.classList.remove('dip');void r.offsetWidth;r.classList.add('dip');
@@ -2035,8 +2088,8 @@ function endDay(){
     D.ctEnd.push({sup:sup(ct.sup).n,ing:ING[ct.ing].n,bought:ct.bought,min:ct.min,pen});
     return false;
   });
-  applyReviews(D);
-  D.profit=D.rev+D.tips-D.cogs-D.waste-D.penalty-wages-rent;D.rating=S.rating;
+  applyReviews(D);D.care=S.carePend||0;S.carePend=0;
+  D.profit=D.rev+D.tips-D.cogs-D.waste-D.penalty-D.care-wages-rent;D.rating=S.rating;
   S.hist.push({d:S.day,p:D.profit});if(S.hist.length>7)S.hist.shift();
   S.life.days++;S.life.earned+=D.rev+D.tips;
   const can=Object.keys(DISHES).some(id=>S.owned[id]&&canMake(id));
@@ -2188,6 +2241,7 @@ function renderModal(){
     case 'menu':title='Thực đơn';body=menuHTML();break;
     case 'pause':title='Tạm dừng';body=pauseHTML();foot='<button class="b green wide" data-a="close">Tiếp tục chơi</button>';break;
     case 'tut':title=S.seenTut?'Cách chơi':'Chào mừng bạn!';body=S.seenTut?tutHTML():tutIntroHTML();foot=S.seenTut?'<button class="b green wide" data-a="tutok">Bắt đầu bán hàng</button>':'<div class="stack" style="width:100%"><button class="b green wide" data-a="tutok">Làm thử ngay (1 phút)</button><button class="b wide poor" data-a="tutskip">Bỏ qua, tự chơi</button></div>';closable=false;break;
+    case 'reviews':title='Đánh giá của khách';body=rvModalHTML();foot='<button class="b wide" data-a="close">Đóng</button>';break;
     case 'hag':{const h=R.hagP;const pr=h?priceOf(h.o.dish):0,pc=h?Math.round(h.c.hag*100):0;title='Khách trả giá';closable=false;
       body='<div class="bigprofit"><small>Khách xin bớt</small><b class="neg">-'+pc+'%</b></div><p class="note" style="text-align:center">'+(h?DISHES[h.o.dish].n:'')+' giá '+fmt(pr)+'. Bớt thì khách vui, boa đều tay. Giữ giá thì được trọn tiền, nhưng có thể bị chê "keo kiệt" và mất sao.</p>';
       foot='<div class="stack" style="width:100%"><button class="b green wide" data-a="hagok">Bớt '+pc+'% (còn '+fmt(Math.round(pr*(1-(h?h.c.hag:0))/100)*100)+')</button><button class="b wide" data-a="hagno">Giữ giá '+fmt(pr)+'</button></div>';break}
@@ -2300,7 +2354,9 @@ function mkP(i,qty,pct){
   let p=.62-pct*3.2+(qty>=20?.08:qty>=10?.03:0);
   const m=S.market[i];if(m<.92)p-=.1;else if(m>1.1)p+=.06;
   p+=Math.min(.08,(S.rating-3.5)*.04);
-  return clamp(p,.05,.8);
+  p+=Math.min(.12,(S.mkLoy[i]||0)*.02);if(S.mkPraise[i])p+=.06;
+  const bs=bestSource(i,qty);if(bs.sid)p+=Math.min(.15,(buyPrice(i)-bs.u)/buyPrice(i)*1.2);
+  return clamp(p,.05,.85);
 }
 const mkUnit=(i,pct)=>Math.max(100,Math.round(buyPrice(i)*(1-pct)/10)*10);
 const chanceTxt=p=>p>=.55?'Dễ':p>=.3?'Vừa':'Khó';
@@ -2317,6 +2373,7 @@ function buyAt(i,n,u){
 function mkFinish(r,pct){
   const u=mkUnit(r.i,pct),k=buyAt(r.i,r.qty,u);
   if(!k){r.msg={k:'bad',t:'Không đủ tiền hoặc kho đầy.'};r.offer=null;return false}
+  S.mkLoy[r.i]=(S.mkLoy[r.i]||0)+1;
   const saved=(buyPrice(r.i)-u)*k;
   snd('coin');toast(buyMsg(k,ING[r.i].n+' (đã trả giá bớt '+Math.round(pct*100)+'%, tiết kiệm '+fmt(saved)+')',R.lastBuy),'good');
   R.mkH=null;save();return true;
@@ -2324,6 +2381,8 @@ function mkFinish(r,pct){
 function mkHaggle(pct){
   const r=R.mkH;if(!r)return;
   if(mkTries()<=0){r.msg={k:'bad',t:'Bà con trong chợ chê mặc cả nhiều rồi, mai hãy trả giá tiếp.'};r.offer=null;return}
+  const mood=S.mkMood[r.i]==null?3:S.mkMood[r.i];
+  if(mood<=0){r.msg={k:'bad',t:'"Tui hết kiên nhẫn với cô rồi, mai nói chuyện tiếp."'};r.offer=null;snd('nope');return}
   S.mkTry=(S.mkTry||0)+1;
   const p=mkP(r.i,r.qty,pct),x=Math.random();r.offer=null;
   if(x<p){mkFinish(r,pct);return}
@@ -2337,6 +2396,8 @@ function mkHaggle(pct){
     else if(S.market[r.i]<.92)why='Giá hôm nay rẻ sẵn rồi, không bớt thêm được.';
     else if(r.qty<10)why='Mua ít mà đòi bớt, lấy nhiều hơn tui mới tính.';
     else why='Hôm nay hàng đắt khách, không bớt được.';
+    S.mkMood[r.i]=mood-1;
+    if(mood-1<=0){S.mkLoy[r.i]=Math.max(0,(S.mkLoy[r.i]||0)-1);why='Cô cứ ép giá hoài, tui giận rồi đó!'}
     r.msg={k:'bad',t:'"'+why+'"'};snd('nope');
   }
 }
@@ -2346,7 +2407,8 @@ function mkHaggleHTML(){
   const ps=[5,10,15].map(p=>{const pp=mkP(i,r.qty,p/100);return '<button class="b sm" data-a="mkhp" data-p="'+p+'">Bớt '+p+'% · '+chanceTxt(pp)+'</button>'}).join('');
   return '<div class="fcard"><div class="fh"><b>Trả giá: '+ING[i].n+'</b><span class="tag">Còn '+mkTries()+' lượt hôm nay</span></div>'+
     '<div class="rs">Giá chợ '+fmt(pu)+'/phần. Xin bớt khi mua nhiều: mua '+r.qty+' phần, kho còn chỗ '+Math.max(0,cap-S.stock[i])+'.</div>'+
-    '<div class="two" style="margin:6px 0">'+qs+'</div><div class="two">'+ps+'</div>'+
+    (()=>{const md=S.mkMood[i]==null?3:S.mkMood[i],ly=S.mkLoy[i]||0,bs=bestSource(i,r.qty);return '<div class="rs" style="margin-top:4px">Người bán: '+['😠','😠','😐','😊'][md]+' ('+md+'/3 kiên nhẫn) · '+(ly?'Quen mặt '+'⭐'.repeat(Math.min(3,Math.ceil(ly/2))):'Chưa quen mặt')+(bs.sid?' · '+bs.n+' bán rẻ hơn, dùng làm đòn bẩy':'')+'</div>'})()+
+    '<div class="two" style="margin:6px 0">'+qs+'</div><div class="two">'+ps+'</div>'+(S.mkPraise[i]?'':'<button class="b sm wide" data-a="mkpraise" style="margin-top:6px">Khen hàng tươi (dễ mặc cả hơn)</button>')+
     (r.msg?'<p class="note '+(r.msg.k==='bad'?'warn':'')+'" style="margin-top:6px">'+r.msg.t+'</p>':'')+
     (r.offer?'<button class="b green wide" data-a="mkoffer" style="margin-top:6px">Chịu bớt '+Math.round(r.offer.pct*100)+'%: '+fmt(mkUnit(i,r.offer.pct))+' × '+r.qty+'</button>':'')+
     '<button class="b wide poor" data-a="mkhx" style="margin-top:6px">Thôi, không trả giá nữa</button></div>';
@@ -2465,7 +2527,7 @@ function questHTML(){
   const need=xpNeed(S.lv),nx=S.lv<MAXLV?PERKS[S.lv+1]:'Bạn đã đạt cấp cao nhất';
   let h='<div class="lvcard"><h3>Cấp quán '+S.lv+(S.lv>=MAXLV?' (tối đa)':'')+'</h3><div class="xpbar"><i style="width:'+(S.lv>=MAXLV?100:Math.min(100,S.xp/need*100))+'%"></i></div>'+
     '<p>'+(S.lv>=MAXLV?'':'Kinh nghiệm '+S.xp+'/'+need+'. ')+'Cấp kế tiếp: '+nx+'</p></div>';
-  h+='<div class="hd">Đánh giá gần đây</div>'+(S.reviews.length?S.reviews.slice(-5).reverse().map(r=>'<div class="rvw'+(r.b?' bl':'')+'"><b>'+(r.b?'📸 ':'')+r.n+'</b> <span class="st">'+stars$(r.s)+'</span><br>“'+r.t+'”</div>').join(''):'<p class="note">Chưa có đánh giá nào.</p>');
+  h+='<div class="hd">Đánh giá của khách</div><div class="kv"><span>Điểm quán · '+S.rvDist.reduce((x,y)=>x+y,0)+' đánh giá</span><b>★ '+S.rating.toFixed(1)+'</b></div><button class="b sm wide" data-a="rvopen">Xem & trả lời đánh giá</button>';
   h+='<div class="hd">Nhiệm vụ đang làm</div>';
   h+=S.quests.map(q=>{
     const ok=q.p>=q.t;
@@ -2536,12 +2598,13 @@ function summaryHTML(){
    '<div class="kv"><span>Tiền boa</span><b>'+fmt(D.tips)+'</b></div>'+
    '<div class="kv"><span>Giá vốn nguyên liệu đã dùng</span><b class="neg">-'+fmt(D.cogs)+'</b></div>'+
    '<div class="kv"><span>Hàng hỏng hết hạn ('+D.wasteQty+' phần)</span><b class="neg">-'+fmt(D.waste)+'</b></div>'+
+   (D.care?'<div class="kv"><span>Phiếu giảm giá tặng khách</span><b class="neg">-'+fmt(D.care)+'</b></div>':'')+
    (D.penalty?'<div class="kv"><span>Phạt hợp đồng thương lái</span><b class="neg">-'+fmt(D.penalty)+'</b></div>':'')+
    '<div class="kv"><span>Lương nhân viên</span><b class="neg">-'+fmt(D.wages)+'</b></div>'+
    '<div class="kv"><span>Thuê mặt bằng, điện nước</span><b class="neg">-'+fmt(D.rent)+'</b></div>'+
    '<div class="kv total"><span>Lợi nhuận</span><b class="'+(D.profit>=0?'pos':'neg')+'">'+fmt(D.profit)+'</b></div>'+
    (D.wasteQty?'<p class="note">Đã bỏ: '+Object.keys(D.wasteBy).map(i=>D.wasteBy[i].q+' '+ING[i].n.toLowerCase()+' ('+fmt(D.wasteBy[i].v)+')').join(', ')+'.</p>':'')+
-   '<div class="hd">Đánh giá hôm nay</div>'+reviewsHTML(D.rv)+(D.rvDelta?'<p class="note">Uy tín quán '+(D.rvDelta>=0?'tăng ':'giảm ')+Math.abs(D.rvDelta).toFixed(2)+' sao theo đánh giá.</p>':'')+(D.hag?'<div class="kv"><span>Khách trả giá (bớt '+D.hagGive+'/'+D.hag+')</span><b></b></div>':'')+
+   '<div class="hd">Đánh giá hôm nay</div>'+reviewsHTML(D.rvPost||[],D.arr)+(D.rvDelta?'<p class="note">Điểm quán '+(D.rvDelta>=0?'tăng ':'giảm ')+Math.abs(D.rvDelta).toFixed(2)+' sao theo đánh giá mới.</p>':'')+(D.hag?'<div class="kv"><span>Khách trả giá (bớt '+D.hagGive+'/'+D.hag+')</span><b></b></div>':'')+
    '<div class="hd">Trong ngày</div>'+
    (D.fee?'<div class="kv"><span>Phí nhập khẩn cấp đã trả</span><b class="neg">'+fmt(D.fee)+'</b></div>':'')+
    '<div class="kv"><span>Khách đã phục vụ</span><b>'+D.cust+'</b></div>'+
@@ -2583,6 +2646,10 @@ document.addEventListener('click',e=>{
   const act=a.dataset.a;
   switch(act){
     case 'open':startDay();break;
+    case 'rvopen':openModal('reviews');break;
+    case 'rvrep':replyReview(+a.dataset.id,false);renderModal();break;
+    case 'rvvou':replyReview(+a.dataset.id,true);refreshAll();renderModal();break;
+    case 'mkpraise':if(R.mkH&&!S.mkPraise[R.mkH.i]){S.mkPraise[R.mkH.i]=1;R.mkH.msg={k:'',t:'"Cô biết khen hàng là tui quý rồi đó!"'};snd('click')}renderModal();break;
     case 'hagok':resolveHag(true);break;
     case 'hagno':resolveHag(false);break;
     case 'gokho':openModal('kho');break;
