@@ -609,6 +609,36 @@ svg{display:block}
 .casres{text-align:center;font:800 18px/1.2 var(--font-d);margin:4px 0 6px}.casres.w{color:#2e9a4a}.casres.l{color:var(--red)}
 .cassub{text-align:center;font:700 12px/1.35 var(--font-b);color:var(--ink2);margin:0 0 6px}
 .casrow{display:flex;gap:8px}.casrow .b{flex:1;min-width:0}
+
+.sheet{position:relative}
+.dcs{position:relative;overflow:hidden}
+.dc{background:linear-gradient(145deg,#fff,#e6dcc6)}
+.dc.rv{animation:drv .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes drv{0%{transform:scale(.6) rotate(-25deg)}100%{transform:none}}
+.dc.win{box-shadow:0 0 0 3px var(--gold),0 0 16px 5px rgba(247,183,51,.95);animation:glow .8s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 3px #fff,0 0 22px 8px rgba(247,183,51,1)}}
+.bowl{position:absolute;left:8%;right:8%;top:4px;bottom:4px;border-radius:50% 50% 18px 18px/90% 90% 18px 18px;background:radial-gradient(circle at 35% 22%,#ff9a7c,#d63a2f 50%,#8e1d17);border:3px solid #ffd25e;box-shadow:0 6px 0 rgba(0,0,0,.4),inset 0 -8px 14px rgba(0,0,0,.3);z-index:2;transition:transform .55s cubic-bezier(.3,1.2,.4,1),opacity .55s}
+.bowl::before{content:"";position:absolute;left:50%;top:-9px;width:22px;height:12px;margin-left:-11px;border-radius:8px 8px 0 0;background:#ffd25e;border:2px solid #c98a10}
+.bowl.shake{animation:bshk .12s linear infinite}
+@keyframes bshk{0%{transform:translate(-4px,2px) rotate(-3deg)}25%{transform:translate(4px,-3px) rotate(3deg)}50%{transform:translate(-3px,-2px) rotate(-2deg)}75%{transform:translate(3px,3px) rotate(2deg)}100%{transform:translate(-4px,2px) rotate(-3deg)}}
+.bowl.lift{transform:translateY(-90px) rotate(-14deg);opacity:0}
+.bowl.gone{display:none}
+.dcs.sad{animation:lsx .45s}
+@keyframes lsx{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.felt{background:radial-gradient(circle at 50% 30%,#2a8c57,#145233);border:3px solid #7a4a1e;border-radius:16px;padding:10px;box-shadow:inset 0 0 18px rgba(0,0,0,.5),0 3px 0 rgba(0,0,0,.25)}
+.stk{position:absolute;left:6px;bottom:6px;width:20px;height:26px;pointer-events:none}
+.stk i{position:absolute;left:0;width:20px;height:8px;border-radius:50%;background:linear-gradient(#ffe08a,#c98a10);border:1.5px solid #8a5a08;box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.stk.drop i:last-child{animation:chipdrop .3s cubic-bezier(.3,1.5,.5,1)}
+@keyframes chipdrop{0%{transform:translateY(-34px) scale(1.4);opacity:0}100%{transform:none;opacity:1}}
+.chipb.v10{background:#2f7bd6;box-shadow:0 0 0 2px #1d4f93}.chipb.v50{background:#2e9a4a;box-shadow:0 0 0 2px #1d6b30}.chipb.v200{background:#4a2a6a;box-shadow:0 0 0 2px #2d1745}
+.chipb.on{background:var(--gold);color:var(--ink);box-shadow:0 0 0 3px var(--ink)}
+.casres b{font-size:26px}
+#casfx{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:22px 22px 0 0;z-index:30}
+.cn{position:absolute;top:-24px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b8,#f7b733 55%,#c98a10);border:2px solid #8a5a08;animation:cfall 1.6s ease-in both}
+@keyframes cfall{0%{transform:translateY(0) scaleX(1);opacity:1}25%{transform:translateY(25vh) scaleX(.2)}50%{transform:translateY(50vh) scaleX(1)}75%{transform:translateY(75vh) scaleX(.2)}100%{transform:translateY(105vh) scaleX(1);opacity:.9}}
+#casfx .flash{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,236,150,.85),transparent 70%);animation:fl .7s ease-out both}
+#casfx .flash.l{background:radial-gradient(circle,transparent 40%,rgba(214,58,47,.5))}
+@keyframes fl{from{opacity:1}to{opacity:0}}
 @media (prefers-reduced-motion:reduce){
   .amb,.conf{display:none}
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -1519,6 +1549,8 @@ const SFX={
   open(){tone(midi(79),.3,{v:.08});tone(midi(84),.3,{v:.08,at:.12});tone(midi(88),.5,{v:.08,at:.24});noise(.4,{f:600,to:3000,v:.04,a:.1})},
   close(){[88,84,79].forEach((n,i)=>tone(midi(n),.4,{v:.07,at:i*.14}))},
   chop(){noise(.05,{f:900,q:2.5,v:.12});noise(.05,{f:700,q:2.5,v:.1,at:.09})},
+  rattle(){noise(.06,{f:1500+Math.random()*1800,q:3,v:.07});tone(900+Math.random()*700,.03,{type:'square',v:.02})},
+  coins(){for(let i=0;i<7;i++){tone(1568*(1+i*.06),.1,{type:'square',v:.03,at:i*.07});tone(2093*(1+i*.05),.18,{type:'square',v:.025,at:i*.07+.04})}},
   love(){tone(midi(91),.22,{type:'triangle',v:.06});tone(midi(95),.3,{type:'triangle',v:.06,at:.09})}
 };
 function snd(name,a){
@@ -2580,14 +2612,13 @@ function locHTML(){
 }
 
 /* ----- Chiếu bạc: bầu cua tôm cá & tài xỉu ----- */
-const CAS_MAX=12,CAS_CAP=500000,CAS_CHIPS=[10000,50000,100000,200000];
+const CAS_CAP=500000,CAS_CHIPS=[10000,50000,100000,200000];
 const BC=[{k:'nai',n:'Nai',e:'🦌'},{k:'bau',n:'Bầu',e:'🎃'},{k:'ga',n:'Gà',e:'🐓'},{k:'ca',n:'Cá',e:'🐟'},{k:'cua',n:'Cua',e:'🦀'},{k:'tom',n:'Tôm',e:'🦐'}];
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-const casLeft=()=>CAS_MAX-(S.casN||0);
 const casTot=()=>R.cas?Object.keys(R.cas.bets).reduce((a,k)=>a+R.cas.bets[k],0):0;
 const casCap=()=>Math.min(CAS_CAP,Math.max(10000,Math.floor(S.money/2/10000)*10000));
 const kf=n=>n>=1000?fmtN(n/1000)+'k':String(n);
-function casNew(){return {g:(R.cas&&R.cas.g)||'bc',chip:10000,bets:{},ph:'bet',d:[0,1,2],last:null,total:0,pay:0,net:0,hit:{},bao:false,sum:0,before:S.money,run:(R.cas&&R.cas.run)||0}}
+function casNew(){return {g:(R.cas&&R.cas.g)||'bc',chip:10000,bets:{},ph:'bet',d:[0,1,2],last:null,total:0,pay:0,net:0,hit:{},bao:false,sum:0,before:S.money,run:(R.cas&&R.cas.run)||0,wrun:(R.cas&&R.cas.wrun)||0,lastK:null}}
 function casFace(g,v){
   if(g==='bc')return BC[v].e;
   const on=PIPS[v+1];let h='<div class="pg">';
@@ -2599,11 +2630,10 @@ function casBet(k){
   if(c.g==='tx'&&!c.bets[k])c.bets={};
   const cap=Math.min(casCap(),S.money),tot=casTot();
   if(tot+c.chip>cap){toast(S.money<tot+c.chip?'Không đủ tiền':'Tối đa '+fmt(casCap())+' một ván (nửa số tiền đang có)','bad');snd('nope');return}
-  c.bets[k]=(c.bets[k]||0)+c.chip;snd('tick');renderModal();
+  c.bets[k]=(c.bets[k]||0)+c.chip;c.lastK=k;snd('coin');renderModal();c.lastK=null;
 }
 function casRoll(){
   const c=R.cas;if(!c||c.ph!=='bet')return;
-  if(casLeft()<=0){toast('Hôm nay chơi đủ '+CAS_MAX+' ván rồi, mai tiếp','bad');return}
   const tot=casTot();
   if(tot<=0){toast(c.g==='bc'?'Chạm vào con muốn đặt trước đã':'Chọn Tài hoặc Xỉu trước đã','bad');return}
   if(tot>S.money){toast('Không đủ tiền','bad');return}
@@ -2622,20 +2652,49 @@ function casRoll(){
   c.pay=pay;c.net=pay-tot;c.hit=hit;
   S.money+=pay-tot;S.casN=(S.casN||0)+1;
   const st=S.stats;st.casNet=(st.casNet||0)+c.net;
+  c.wrun=c.net>0?(c.wrun||0)+1:0;
   if(c.net>0){st.casW=(st.casW||0)+1;c.run=0}else if(c.net<0){st.casL=(st.casL||0)+1;c.run=(c.run||0)+1}
   if(trip)st.casTrip=(st.casTrip||0)+1;
   c.ph='roll';save();snd('whoosh');renderModal();
   let n=0;const iv=setInterval(()=>{
-    n++;
-    document.querySelectorAll('#casDice .dc').forEach(e=>{e.innerHTML=casFace(c.g,Math.floor(Math.random()*6))});
-    snd('tick');
-    if(n>=14){clearInterval(iv);c.ph='res';snd(c.net>0?(c.net>=100000?'lvl':'coin'):c.net<0?'nope':'click');if(c.net>0)bumpMoney();refreshAll();renderModal()}
+    n++;snd('rattle');
+    if(n<18)return;
+    clearInterval(iv);
+    const dc=document.querySelectorAll('#casDice .dc'),bw=document.getElementById('casBowl');
+    dc.forEach((e,i)=>{e.innerHTML=casFace(c.g,c.d[i]);e.classList.add('rv')});
+    if(bw)bw.className='bowl lift';
+    snd('click');
+    setTimeout(()=>{
+      c.ph='res';
+      if(c.net>0){snd('coins');if(c.net>=100000||c.net>=c.total*2)snd('lvl');bumpMoney()}else if(c.net<0)snd('nope');
+      refreshAll();renderModal();casFx(c);
+    },650);
   },100);
+}
+function casFx(c){
+  const sh=document.querySelector('.sheet');if(!sh)return;
+  const old=document.getElementById('casfx');if(old)old.remove();
+  const f=document.createElement('div');f.id='casfx';sh.appendChild(f);
+  if(c.net>0){
+    const big=c.net>=100000||c.net>=c.total*2,n=big?44:16;let h=big?'<b class="flash"></b>':'';
+    for(let i=0;i<n;i++)h+='<i class="cn" style="left:'+(Math.random()*94+2).toFixed(1)+'%;animation-delay:'+(Math.random()*.7).toFixed(2)+'s;animation-duration:'+(1.2+Math.random()).toFixed(2)+'s"></i>';
+    f.innerHTML=h;
+  }else if(c.net<0){f.innerHTML='<b class="flash l"></b>';const d=document.getElementById('casDice');if(d)d.classList.add('sad')}
+  const nm=document.getElementById('casNum');
+  if(nm&&c.net!==0){const T=800,t0=performance.now(),tgt=Math.abs(c.net),sg=c.net>0?'+':'−';
+    (function tk(now){if(!document.body.contains(nm))return;const k=Math.min(1,(now-t0)/T);nm.textContent=sg+fmt(k<1?Math.round(tgt*k*k*(3-2*k)/1000)*1000:tgt);if(k<1)requestAnimationFrame(tk)})(t0)}
+  setTimeout(()=>{if(f.parentNode)f.remove()},2600);
+}
+function casStk(b,drop){
+  if(!b)return '';
+  const n=Math.min(5,Math.max(1,Math.ceil(b/50000)));let h='<span class="bb">'+kf(b)+'</span><span class="stk'+(drop?' drop':'')+'">';
+  for(let i=0;i<n;i++)h+='<i style="bottom:'+(i*4)+'px"></i>';
+  return h+'</span>';
 }
 function casMsg(c){
   if(c.g==='tx'&&c.bao)return 'Bão rồi! Ba xúc xắc giống nhau, nhà cái ăn hết';
   if(c.net>=c.total*2)return 'Thần Tài gõ cửa! Ăn đậm quá';
-  if(c.net>0)return 'Trúng rồi, ăn tiền!';
+  if(c.net>0)return c.wrun>=3?'Tay đang đỏ! Thắng liên tiếp '+c.wrun+' ván':'Trúng rồi, ăn tiền!';
   if(c.net===0)return 'Hòa vốn, lấy lại đủ tiền cược';
   if(c.run>=3)return 'Đen quá, nghỉ tay đi bà chủ ơi';
   return ['Hụt rồi, tiền cược về tay nhà cái','Chưa ra, ván sau gỡ','Cờ bạc là bác thằng bần đó nha'][Math.floor(Math.random()*3)];
@@ -2643,26 +2702,27 @@ function casMsg(c){
 function casHTML(){
   const c=R.cas;if(!c)return '';
   const rolling=c.ph==='roll',res=c.ph==='res',tot=casTot();
-  let h='<p class="cassub">Còn <b>'+casLeft()+'</b> ván hôm nay · cược tối đa <b>'+fmt(Math.min(casCap(),S.money))+'</b>/ván · tiền: <b>'+fmt(rolling?c.before:S.money)+'</b></p>';
+  let h='<p class="cassub">Ván thứ <b>'+((S.casN||0)+(c.ph==='bet'?1:0))+'</b> hôm nay · cược tối đa <b>'+fmt(Math.min(casCap(),S.money))+'</b>/ván · tiền: <b>'+fmt(rolling?c.before:S.money)+'</b></p>';
   h+='<div class="cas-tabs"><button class="b'+(c.g==='bc'?' on':'')+'" data-a="casg" data-g="bc"'+(rolling?' disabled':'')+'>🦀 Bầu cua</button><button class="b'+(c.g==='tx'?' on':'')+'" data-a="casg" data-g="tx"'+(rolling?' disabled':'')+'>🎲 Tài xỉu</button></div>';
-  h+='<div class="dcs" id="casDice">'+c.d.map(v=>'<div class="dc'+(rolling?' sh':'')+'">'+(c.ph==='bet'&&!c.last?'❓':casFace(c.g,v))+'</div>').join('')+'</div>';
-  if(res)h+='<div class="casres '+(c.net>0?'w':'l')+'">'+(c.net>0?'+'+fmt(c.net):c.net<0?'−'+fmt(-c.net):'0đ')+(c.g==='tx'?' · tổng '+c.sum+(c.bao?' (bão)':c.sum>=11?' (Tài)':' (Xỉu)'):'')+'</div><p class="cassub">'+casMsg(c)+'</p>';
-  else if(rolling)h+='<div class="casres">Đang lắc…</div>';
+  h+='<div class="dcs" id="casDice">'+c.d.map(v=>{const w=res&&c.net>0&&(c.g==='tx'||(c.bets[BC[v].k]||0)>0);return '<div class="dc'+(w?' win':'')+'">'+casFace(c.g,v)+'</div>'}).join('')+'<div class="bowl'+(rolling?' shake':(c.last?' gone':''))+'" id="casBowl"></div></div>';
+  if(res)h+='<div class="casres '+(c.net>0?'w':'l')+'"><b id="casNum">'+(c.net>0?'+'+fmt(c.net):c.net<0?'−'+fmt(-c.net):'0đ')+'</b>'+(c.g==='tx'?' · tổng '+c.sum+(c.bao?' (bão)':c.sum>=11?' (Tài)':' (Xỉu)'):'')+'</div><p class="cassub">'+casMsg(c)+'</p>';
   const can=c.ph==='bet';
+  h+='<div class="felt">';
   if(c.g==='bc'){
-    h+='<div class="bcg">'+BC.map(x=>{const b=c.bets[x.k]||0;return '<button class="bct'+(b?' has':'')+(res&&c.hit[x.k]?' hit':'')+'" data-a="casbet" data-k="'+x.k+'"'+(can?'':' disabled')+'>'+(b?'<span class="bb">'+kf(b)+'</span>':'')+(res&&c.hit[x.k]?'<span class="xk">×'+c.hit[x.k]+'</span>':'')+'<span class="em">'+x.e+'</span>'+x.n+'</button>'}).join('')+'</div>';
+    h+='<div class="bcg">'+BC.map(x=>{const b=c.bets[x.k]||0;return '<button class="bct'+(b?' has':'')+(res&&c.hit[x.k]?' hit':'')+'" data-a="casbet" data-k="'+x.k+'"'+(can?'':' disabled')+'>'+casStk(b,c.lastK===x.k)+(res&&c.hit[x.k]?'<span class="xk">×'+c.hit[x.k]+'</span>':'')+'<span class="em">'+x.e+'</span>'+x.n+'</button>'}).join('')+'</div>';
   }else{
-    h+='<div class="txg">'+[['xiu','XỈU','Tổng 4–10'],['tai','TÀI','Tổng 11–17']].map(x=>{const b=c.bets[x[0]]||0;return '<button class="bct tx'+(b?' has':'')+(res&&c.hit[x[0]]?' hit':'')+'" data-a="casbet" data-k="'+x[0]+'"'+(can?'':' disabled')+'>'+(b?'<span class="bb">'+kf(b)+'</span>':'')+x[1]+'<small>'+x[2]+'</small></button>'}).join('')+'</div>';
+    h+='<div class="txg">'+[['xiu','XỈU','Tổng 4–10'],['tai','TÀI','Tổng 11–17']].map(x=>{const b=c.bets[x[0]]||0;return '<button class="bct tx'+(b?' has':'')+(res&&c.hit[x[0]]?' hit':'')+'" data-a="casbet" data-k="'+x[0]+'"'+(can?'':' disabled')+'>'+casStk(b,c.lastK===x[0])+x[1]+'<small>'+x[2]+'</small></button>'}).join('')+'</div>';
   }
-  if(can){
-    h+='<div class="chips">'+CAS_CHIPS.map(v=>'<button class="chipb'+(c.chip===v?' on':'')+'" data-a="caschip" data-v="'+v+'">'+kf(v)+'</button>').join('')+'</div>';
-    h+='<p class="cassub">Đang cược <b>'+fmt(tot)+'</b>'+(c.g==='bc'?'. Trúng 1 xúc xắc ăn 1, trúng 2 ăn 2, trúng 3 ăn 3 (nhận lại tiền cược).':'. Thắng ăn 1 ăn 1. Ba xúc xắc giống nhau (bão) thì nhà cái ăn hết.')+'</p>';
-    h+='<div class="casrow"><button class="b" data-a="casclr"'+(tot?'':' disabled')+'>Xoá cược</button>'+(c.last?'<button class="b" data-a="casagain">Cược lại</button>':'')+'<button class="b green" data-a="casroll"'+(tot&&casLeft()>0?'':' disabled')+'>🎲 LẮC!</button></div>';
+  h+='</div>';
+  if(!res){
+    h+='<div class="chips">'+CAS_CHIPS.map(v=>'<button'+(rolling?' disabled':'')+' class="chipb v'+(v/1000)+(c.chip===v?' on':'')+'" data-a="caschip" data-v="'+v+'">'+kf(v)+'</button>').join('')+'</div>';
+    h+='<p class="cassub">'+(rolling?'<b>Đang lắc…</b> cược '+fmt(c.total)+'.':'Đang cược <b>'+fmt(tot)+'</b>')+(rolling?'':c.g==='bc'?'. Trúng 1 xúc xắc ăn 1, trúng 2 ăn 2, trúng 3 ăn 3 (nhận lại tiền cược).':'. Thắng ăn 1 ăn 1. Ba xúc xắc giống nhau (bão) thì nhà cái ăn hết.')+'</p>';
+    h+='<div class="casrow"><button class="b" data-a="casclr"'+(tot&&!rolling?'':' disabled')+'>Xoá cược</button>'+(c.last?'<button class="b" data-a="casagain"'+(rolling?' disabled':'')+'>Cược lại</button>':'')+'<button class="b green" data-a="casroll"'+(tot&&!rolling?'':' disabled')+'>🎲 LẮC!</button></div>';
   }else if(res){
     h+='<div class="casrow"><button class="b" data-a="casclr">Đổi cược</button><button class="b green" data-a="casagain">Cược lại</button></div>';
   }
   const st=S.stats;
-  h+='<p class="cassub" style="margin-top:10px">Thắng '+(st.casW||0)+' · thua '+(st.casL||0)+' ván · '+((st.casNet||0)>=0?'lời ':'lỗ ')+fmt(Math.abs(st.casNet||0))+'</p>';
+  h+='<p class="cassub" style="margin-top:10px">'+(rolling?'&nbsp;':'Thắng '+(st.casW||0)+' · thua '+(st.casL||0)+' ván · '+((st.casNet||0)>=0?'lời ':'lỗ ')+fmt(Math.abs(st.casNet||0)))+'</p>';
   return h;
 }
 function casOpen(){
