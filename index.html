@@ -640,6 +640,37 @@ svg{display:block}
 #casfx .flash.l{background:radial-gradient(circle,transparent 40%,rgba(214,58,47,.5))}
 @keyframes fl{from{opacity:1}to{opacity:0}}
 .bct .em svg{width:46px;height:46px;display:block;margin:0 auto}.dc svg{width:44px;height:44px;display:block}.bct .em{height:48px}
+
+/* ---- Màn hình chính: gọn, sạch, đẹp ---- */
+.top{background:var(--red);box-shadow:0 2px 0 rgba(0,0,0,.16);padding-block:8px 11px}
+.chip,.money,.pbtn{background:rgba(255,255,255,.16)}
+.chip{font-size:13px;line-height:24px;padding:3px 11px}
+.money{line-height:24px;padding:3px 12px 3px 4px}
+.coin{width:24px;height:24px;line-height:24px}
+.pbtn{width:36px;height:36px}
+.row2{margin-top:7px;font-size:11px;color:#ffe9e5}
+.xpbar{height:6px;background:rgba(0,0,0,.22)}
+.top .tbar{position:absolute;left:0;right:0;bottom:0;height:3px;margin:0;border-radius:0;background:rgba(0,0,0,.2)}
+.slot{background:rgba(255,255,255,.07)}
+.slot.locked{border:1.5px dashed rgba(255,255,255,.32);background:rgba(0,0,0,.04)}
+.slot.locked .lk{font-size:15px;opacity:.5}
+.amb i{opacity:.55}
+.tabs{padding-top:8px}
+.tab{border:0;background:rgba(255,255,255,.07);color:#e9cfae;padding:7px 8px 8px}
+.work{border-top-width:4px;background:linear-gradient(var(--wood-l),var(--wood))}
+.plate,.ing{box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.prep{background:linear-gradient(var(--wood-l),var(--wood));padding:8px 16px}
+.prepcard{border:0;border-radius:20px;box-shadow:0 8px 0 rgba(0,0,0,.18),0 14px 24px rgba(0,0,0,.16);padding:11px 14px 13px}
+.prepcard h3{font-size:20px}
+.btn.open{height:46px;margin-top:8px}
+.dock{border-top:1px solid rgba(255,255,255,.07)}
+.dock button{background:transparent;color:#e2cdb0;font-size:10.5px;padding:5px 0 4px}
+.dock button:active{background:rgba(255,255,255,.12)}
+.dock button i{font-size:21px}
+@media (max-width:340px){.dock button{font-size:10px}}
+@media (max-height:700px){.signrow{display:flex;position:absolute;left:0;right:0;top:2px;z-index:3;padding:0;pointer-events:none}.sign{padding:0 12px;border-width:2px;border-radius:9px;transform:none;animation:none;box-shadow:0 2px 0 rgba(0,0,0,.25)}.sign b{font-size:12px;line-height:1.35;letter-spacing:.3px}.sign small{display:none}}
+@media (max-width:340px){.prepcard .two.three .b{font-size:11px;padding-left:2px;padding-right:2px;gap:2px}}
+@media (max-height:600px){.prepcard{padding:8px 12px 10px}.prepcard h3{font-size:18px}.prepcard p{margin:3px 0 0;font-size:12px}.prepcard .two{margin-top:7px}.prepcard .two .b{min-height:34px}.btn.open{height:42px;margin-top:7px}.prepcard .warns{margin:5px 0 0;padding:4px 8px}.prepcard .okp{margin:5px 0 0}}
 @media (prefers-reduced-motion:reduce){
   .amb,.conf{display:none}
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -2574,7 +2605,7 @@ function renderPrep(){
     '<p class="sub">'+(lastP!==null?'Hôm qua lãi <b class="'+(lastP>=0?'pos':'neg')+'">'+fmt(lastP)+'</b>':'Chào mừng đến quán Bà Tuyền')+' · dự kiến <b>'+f.arr.lo+'–'+f.arr.hi+'</b> khách</p>'+
     (S.event?'<p class="ev">'+EVENTS[S.event].e+' <b>'+EVENTS[S.event].n+'</b>: '+EVENTS[S.event].d+'</p>':'')+
     (warns.length?'<ul class="warns">'+warns.map(w=>'<li>'+w+'</li>').join('')+'</ul>':'<p class="okp">Kho đủ hàng, sẵn sàng bán</p>')+
-    '<div class="two'+(S.lv>=LOC.truong.lv?' three':'')+'"><button class="b" data-a="gokho">📦 Nhập hàng</button><button class="b" data-a="gofc">📊 Dự báo</button>'+(S.lv>=LOC.truong.lv?'<button class="b locbtn" data-a="goloc">'+(locEvent()?locEvent().e:'📍')+' '+LOC[S.loc].n+'</button>':'')+'</div>'+
+    '<div class="two'+(S.lv>=LOC.truong.lv?' three':'')+'"><button class="b" data-a="gokho">📦 Nhập hàng</button><button class="b" data-a="gofc">📊 Dự báo</button>'+(S.lv>=LOC.truong.lv?'<button class="b locbtn" data-a="goloc">'+(locEvent()?locEvent().e:'📍')+' '+LOC[S.loc].n.replace('Quán ','')+'</button>':'')+'</div>'+
     '<button class="btn open" data-a="open">MỞ CỬA</button></div>';
 }
 function renderEvent(){

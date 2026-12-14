@@ -99,3 +99,4 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Chiếu bạc nâng cấp: chén úp lắc rồi nhấc, xúc xắc phát sáng, xu rơi, chồng chip trên ô cược; bỏ giới hạn số ván
 - Bầu cua: vẽ lại 6 biểu tượng bằng SVG (quả bầu hồ lô thay cho quả bí)
 - Chiếu bạc thành tab riêng trên thanh dưới (cạnh Kho, Đầu tư, Nhiệm vụ, Thực đơn)
+- Thiết kế lại màn hình chính: thanh trên phẳng gọn, thanh giờ mảnh, tab và thanh dưới sạch hơn, bảng chuẩn bị gọn hơn trên máy nhỏ
