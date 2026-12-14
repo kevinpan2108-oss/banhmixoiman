@@ -585,6 +585,30 @@ svg{display:block}
 .pre-card .b.sm{min-height:32px;padding:3px 12px;font-size:12px}
 .pre-card{padding:6px 10px 8px}.pre-card .sk-t{font-size:15px}.pre-h{display:block!important;font-size:11px;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pre-dots{flex-wrap:nowrap;white-space:nowrap;font-size:10px}.pre-dots span{padding:2px 5px}.pstage{width:min(100%,180px)}.pre-card .b.sm{min-height:30px}
 @media (max-height:660px){.pre-h{display:block!important;font-size:11px;margin:0 0 3px}.pstage{width:min(100%,150px)}.pre-card{padding:3px 10px 5px}.pre-dots{margin:0 0 2px}}
+
+.prepcard{position:relative}
+.dicecorner{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:12px;border:2px solid #fff;background:linear-gradient(var(--gold),var(--gold-d));font-size:19px;line-height:1;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.28);cursor:pointer}
+.dicecorner:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.cas-tabs{display:flex;gap:6px;margin-bottom:8px}.cas-tabs .b{flex:1;min-width:0}.cas-tabs .b.on{background:var(--gold);color:var(--ink)}
+.dcs{display:flex;gap:10px;justify-content:center;margin:4px 0 10px;padding:10px;border-radius:14px;background:radial-gradient(#1f7a4a,#14502f);box-shadow:inset 0 3px 8px rgba(0,0,0,.4)}
+.dc{width:58px;height:58px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:34px;line-height:1;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.dc.sh{animation:dsh .16s linear infinite}
+@keyframes dsh{0%{transform:rotate(-9deg) translateY(0)}50%{transform:rotate(9deg) translateY(-6px)}100%{transform:rotate(-9deg) translateY(0)}}
+.pg{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:42px;height:42px}
+.pp{width:9px;height:9px;border-radius:50%;margin:auto}.pp.on{background:var(--ink)}.pp.on.r{background:var(--red);width:13px;height:13px}
+.bcg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.txg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bct{position:relative;min-width:0;background:var(--paper2);border:2px solid #fff;border-radius:12px;padding:6px 2px 5px;font:800 12px/1.2 var(--font-d);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.28);cursor:pointer}
+.bct .em{display:block;font-size:30px;line-height:1.15}.bct small{display:block;font:700 10.5px var(--font-b);color:var(--ink2)}
+.bct.tx{padding:10px 4px;font-size:20px}.bct.tx .em{font-size:20px}
+.bct.has{background:#fff0b8;border-color:var(--gold)}.bct.hit{background:#c8f2c8;border-color:#2e9a4a}
+.bct .bb{position:absolute;top:-7px;right:-3px;background:var(--red);color:#fff;border-radius:9px;padding:0 6px;font:800 11px/18px var(--font-d);border:2px solid #fff}
+.bct .xk{position:absolute;top:-7px;left:-3px;background:#2e9a4a;color:#fff;border-radius:9px;padding:0 6px;font:800 11px/18px var(--font-d);border:2px solid #fff}
+.chips{display:flex;gap:6px;justify-content:center;margin:12px 0 8px}
+.chipb{flex:1;min-width:0;height:38px;border-radius:19px;border:3px dashed #fff;background:var(--red);color:#fff;font:800 13px var(--font-d);padding:0;box-shadow:0 0 0 2px var(--red-d);cursor:pointer}
+.chipb.on{background:var(--gold);color:var(--ink);box-shadow:0 0 0 3px var(--ink)}
+.casres{text-align:center;font:800 18px/1.2 var(--font-d);margin:4px 0 6px}.casres.w{color:#2e9a4a}.casres.l{color:var(--red)}
+.cassub{text-align:center;font:700 12px/1.35 var(--font-b);color:var(--ink2);margin:0 0 6px}
+.casrow{display:flex;gap:8px}.casrow .b{flex:1;min-width:0}
 @media (prefers-reduced-motion:reduce){
   .amb,.conf{display:none}
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -1189,7 +1213,7 @@ function rollMarket(){
     S.dem[i]=S.dem[i]*.4;
   });
   rollLocEv();
-  S.supUsed={};S.supTry={};S.mkTry=0;S.mgTry=0;S.mkMood={};S.mkPraise={};S.rvRep=0;
+  S.supUsed={};S.supTry={};S.mkTry=0;S.mgTry=0;S.casN=0;S.mkMood={};S.mkPraise={};S.rvRep=0;
 }
 const visibleAll=()=>[...visibleIng('bm'),...visibleIng('xoi')];
 const histPrice=(i,m)=>Math.max(100,Math.round(ING[i].c*m/50)*50);
@@ -2512,7 +2536,7 @@ function renderPrep(){
   else if(low.length)warns.push('Sắp hết: '+low.slice(0,4).map(i=>ING[i].n).join(', ')+(low.length>4?'…':''));
   if(e1.length)warns.push('Sắp hỏng: '+e1.slice(0,3).map(x=>x.q+' '+ING[x.i].n.toLowerCase()).join(', ')+(e1.length>3?'…':''));
   const f=curFc();
-  p.innerHTML='<div class="prepcard"><h3>Ngày '+S.day+'</h3>'+
+  p.innerHTML='<div class="prepcard"><button class="dicecorner" data-a="gocas" aria-label="Chiếu bạc">🎲</button><h3>Ngày '+S.day+'</h3>'+
     '<p class="sub">'+(lastP!==null?'Hôm qua lãi <b class="'+(lastP>=0?'pos':'neg')+'">'+fmt(lastP)+'</b>':'Chào mừng đến quán Bà Tuyền')+' · dự kiến <b>'+f.arr.lo+'–'+f.arr.hi+'</b> khách</p>'+
     (S.event?'<p class="ev">'+EVENTS[S.event].e+' <b>'+EVENTS[S.event].n+'</b>: '+EVENTS[S.event].d+'</p>':'')+
     (warns.length?'<ul class="warns">'+warns.map(w=>'<li>'+w+'</li>').join('')+'</ul>':'<p class="okp">Kho đủ hàng, sẵn sàng bán</p>')+
@@ -2534,6 +2558,7 @@ function refreshAll(){
 /* =====================  BẢNG NỔI (MODAL)  ===================== */
 function openModal(m){R.mkH=null;$('#toast').className='';R.modal=m;R.confirmReset=false;el.ov.hidden=false;renderModal();el.shBody.scrollTop=0}
 function closeModal(){
+  if(R.modal==='cas'&&R.cas&&R.cas.ph==='roll')return;
   if(R.modal==='summary'&&R.phase==='summary'){nextDay();return}
   if(R.phase==='summary'&&R.modal){openModal('summary');return}
   R.modal=null;el.ov.hidden=true;refreshAll();
@@ -2553,6 +2578,97 @@ function locHTML(){
   }).join('');
   return h;
 }
+
+/* ----- Chiếu bạc: bầu cua tôm cá & tài xỉu ----- */
+const CAS_MAX=12,CAS_CAP=500000,CAS_CHIPS=[10000,50000,100000,200000];
+const BC=[{k:'nai',n:'Nai',e:'🦌'},{k:'bau',n:'Bầu',e:'🎃'},{k:'ga',n:'Gà',e:'🐓'},{k:'ca',n:'Cá',e:'🐟'},{k:'cua',n:'Cua',e:'🦀'},{k:'tom',n:'Tôm',e:'🦐'}];
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const casLeft=()=>CAS_MAX-(S.casN||0);
+const casTot=()=>R.cas?Object.keys(R.cas.bets).reduce((a,k)=>a+R.cas.bets[k],0):0;
+const casCap=()=>Math.min(CAS_CAP,Math.max(10000,Math.floor(S.money/2/10000)*10000));
+const kf=n=>n>=1000?fmtN(n/1000)+'k':String(n);
+function casNew(){return {g:(R.cas&&R.cas.g)||'bc',chip:10000,bets:{},ph:'bet',d:[0,1,2],last:null,total:0,pay:0,net:0,hit:{},bao:false,sum:0,before:S.money,run:(R.cas&&R.cas.run)||0}}
+function casFace(g,v){
+  if(g==='bc')return BC[v].e;
+  const on=PIPS[v+1];let h='<div class="pg">';
+  for(let i=0;i<9;i++)h+='<i class="pp'+(on.includes(i)?' on':'')+(v===0&&on.includes(i)?' r':'')+'"></i>';
+  return h+'</div>';
+}
+function casBet(k){
+  const c=R.cas;if(!c||c.ph!=='bet')return;
+  if(c.g==='tx'&&!c.bets[k])c.bets={};
+  const cap=Math.min(casCap(),S.money),tot=casTot();
+  if(tot+c.chip>cap){toast(S.money<tot+c.chip?'Không đủ tiền':'Tối đa '+fmt(casCap())+' một ván (nửa số tiền đang có)','bad');snd('nope');return}
+  c.bets[k]=(c.bets[k]||0)+c.chip;snd('tick');renderModal();
+}
+function casRoll(){
+  const c=R.cas;if(!c||c.ph!=='bet')return;
+  if(casLeft()<=0){toast('Hôm nay chơi đủ '+CAS_MAX+' ván rồi, mai tiếp','bad');return}
+  const tot=casTot();
+  if(tot<=0){toast(c.g==='bc'?'Chạm vào con muốn đặt trước đã':'Chọn Tài hoặc Xỉu trước đã','bad');return}
+  if(tot>S.money){toast('Không đủ tiền','bad');return}
+  c.before=S.money;c.last=Object.assign({},c.bets);c.total=tot;
+  c.d=[0,1,2].map(()=>Math.floor(Math.random()*6));
+  let pay=0,hit={},trip=false;
+  if(c.g==='bc'){
+    const cnt=[0,0,0,0,0,0];c.d.forEach(v=>cnt[v]++);
+    BC.forEach((x,i)=>{const b=c.bets[x.k]||0;if(b&&cnt[i]){pay+=b*(1+cnt[i]);hit[x.k]=cnt[i]}});
+    trip=c.d[0]===c.d[1]&&c.d[1]===c.d[2]&&(c.bets[BC[c.d[0]].k]||0)>0;
+  }else{
+    const sum=c.d.reduce((a,v)=>a+v+1,0),bao=c.d[0]===c.d[1]&&c.d[1]===c.d[2];
+    c.sum=sum;c.bao=bao;const side=sum>=11?'tai':'xiu';
+    if(!bao&&c.bets[side]){pay=c.bets[side]*2;hit[side]=1}
+  }
+  c.pay=pay;c.net=pay-tot;c.hit=hit;
+  S.money+=pay-tot;S.casN=(S.casN||0)+1;
+  const st=S.stats;st.casNet=(st.casNet||0)+c.net;
+  if(c.net>0){st.casW=(st.casW||0)+1;c.run=0}else if(c.net<0){st.casL=(st.casL||0)+1;c.run=(c.run||0)+1}
+  if(trip)st.casTrip=(st.casTrip||0)+1;
+  c.ph='roll';save();snd('whoosh');renderModal();
+  let n=0;const iv=setInterval(()=>{
+    n++;
+    document.querySelectorAll('#casDice .dc').forEach(e=>{e.innerHTML=casFace(c.g,Math.floor(Math.random()*6))});
+    snd('tick');
+    if(n>=14){clearInterval(iv);c.ph='res';snd(c.net>0?(c.net>=100000?'lvl':'coin'):c.net<0?'nope':'click');if(c.net>0)bumpMoney();refreshAll();renderModal()}
+  },100);
+}
+function casMsg(c){
+  if(c.g==='tx'&&c.bao)return 'Bão rồi! Ba xúc xắc giống nhau, nhà cái ăn hết';
+  if(c.net>=c.total*2)return 'Thần Tài gõ cửa! Ăn đậm quá';
+  if(c.net>0)return 'Trúng rồi, ăn tiền!';
+  if(c.net===0)return 'Hòa vốn, lấy lại đủ tiền cược';
+  if(c.run>=3)return 'Đen quá, nghỉ tay đi bà chủ ơi';
+  return ['Hụt rồi, tiền cược về tay nhà cái','Chưa ra, ván sau gỡ','Cờ bạc là bác thằng bần đó nha'][Math.floor(Math.random()*3)];
+}
+function casHTML(){
+  const c=R.cas;if(!c)return '';
+  const rolling=c.ph==='roll',res=c.ph==='res',tot=casTot();
+  let h='<p class="cassub">Còn <b>'+casLeft()+'</b> ván hôm nay · cược tối đa <b>'+fmt(Math.min(casCap(),S.money))+'</b>/ván · tiền: <b>'+fmt(rolling?c.before:S.money)+'</b></p>';
+  h+='<div class="cas-tabs"><button class="b'+(c.g==='bc'?' on':'')+'" data-a="casg" data-g="bc"'+(rolling?' disabled':'')+'>🦀 Bầu cua</button><button class="b'+(c.g==='tx'?' on':'')+'" data-a="casg" data-g="tx"'+(rolling?' disabled':'')+'>🎲 Tài xỉu</button></div>';
+  h+='<div class="dcs" id="casDice">'+c.d.map(v=>'<div class="dc'+(rolling?' sh':'')+'">'+(c.ph==='bet'&&!c.last?'❓':casFace(c.g,v))+'</div>').join('')+'</div>';
+  if(res)h+='<div class="casres '+(c.net>0?'w':'l')+'">'+(c.net>0?'+'+fmt(c.net):c.net<0?'−'+fmt(-c.net):'0đ')+(c.g==='tx'?' · tổng '+c.sum+(c.bao?' (bão)':c.sum>=11?' (Tài)':' (Xỉu)'):'')+'</div><p class="cassub">'+casMsg(c)+'</p>';
+  else if(rolling)h+='<div class="casres">Đang lắc…</div>';
+  const can=c.ph==='bet';
+  if(c.g==='bc'){
+    h+='<div class="bcg">'+BC.map(x=>{const b=c.bets[x.k]||0;return '<button class="bct'+(b?' has':'')+(res&&c.hit[x.k]?' hit':'')+'" data-a="casbet" data-k="'+x.k+'"'+(can?'':' disabled')+'>'+(b?'<span class="bb">'+kf(b)+'</span>':'')+(res&&c.hit[x.k]?'<span class="xk">×'+c.hit[x.k]+'</span>':'')+'<span class="em">'+x.e+'</span>'+x.n+'</button>'}).join('')+'</div>';
+  }else{
+    h+='<div class="txg">'+[['xiu','XỈU','Tổng 4–10'],['tai','TÀI','Tổng 11–17']].map(x=>{const b=c.bets[x[0]]||0;return '<button class="bct tx'+(b?' has':'')+(res&&c.hit[x[0]]?' hit':'')+'" data-a="casbet" data-k="'+x[0]+'"'+(can?'':' disabled')+'>'+(b?'<span class="bb">'+kf(b)+'</span>':'')+x[1]+'<small>'+x[2]+'</small></button>'}).join('')+'</div>';
+  }
+  if(can){
+    h+='<div class="chips">'+CAS_CHIPS.map(v=>'<button class="chipb'+(c.chip===v?' on':'')+'" data-a="caschip" data-v="'+v+'">'+kf(v)+'</button>').join('')+'</div>';
+    h+='<p class="cassub">Đang cược <b>'+fmt(tot)+'</b>'+(c.g==='bc'?'. Trúng 1 xúc xắc ăn 1, trúng 2 ăn 2, trúng 3 ăn 3 (nhận lại tiền cược).':'. Thắng ăn 1 ăn 1. Ba xúc xắc giống nhau (bão) thì nhà cái ăn hết.')+'</p>';
+    h+='<div class="casrow"><button class="b" data-a="casclr"'+(tot?'':' disabled')+'>Xoá cược</button>'+(c.last?'<button class="b" data-a="casagain">Cược lại</button>':'')+'<button class="b green" data-a="casroll"'+(tot&&casLeft()>0?'':' disabled')+'>🎲 LẮC!</button></div>';
+  }else if(res){
+    h+='<div class="casrow"><button class="b" data-a="casclr">Đổi cược</button><button class="b green" data-a="casagain">Cược lại</button></div>';
+  }
+  const st=S.stats;
+  h+='<p class="cassub" style="margin-top:10px">Thắng '+(st.casW||0)+' · thua '+(st.casL||0)+' ván · '+((st.casNet||0)>=0?'lời ':'lỗ ')+fmt(Math.abs(st.casNet||0))+'</p>';
+  return h;
+}
+function casOpen(){
+  if(R.phase!=='prep'&&R.phase!=='summary'){toast('Chiếu bạc chỉ mở khi quán đã đóng cửa','bad');return}
+  R.cas=casNew();openModal('cas');
+}
 function renderModal(){
   const m=R.modal,st=el.shBody.scrollTop;let title='',body='',foot='',closable=true;
   switch(m){
@@ -2564,11 +2680,12 @@ function renderModal(){
     case 'tut':title=S.seenTut?'Cách chơi':'Chào mừng bạn!';body=S.seenTut?tutHTML():tutIntroHTML();foot=S.seenTut?'<button class="b green wide" data-a="tutok">Bắt đầu bán hàng</button>':'<div class="stack" style="width:100%"><button class="b green wide" data-a="tutok">Làm thử ngay (1 phút)</button><button class="b wide poor" data-a="tutskip">Bỏ qua, tự chơi</button></div>';closable=false;break;
     case 'mg':title=R.mg&&R.mg.t==='xoi'?'Nấu xôi':'Chọn bánh mì';body=mgHTML();foot=mgFoot();break;
     case 'loc':{title='Chọn điểm bán';body=locHTML();break}
+    case 'cas':title='Chiếu bạc';body=casHTML();foot='<button class="b wide" data-a="close"'+(R.cas&&R.cas.ph==='roll'?' disabled':'')+'>Xong, quay lại</button>';closable=!(R.cas&&R.cas.ph==='roll');break;
     case 'reviews':title='Đánh giá của khách';body=rvModalHTML();foot='<button class="b wide" data-a="close">Đóng</button>';break;
     case 'hag':{const h=R.hagP;const pr=h?priceOf(h.o.dish):0,pc=h?Math.round(h.c.hag*100):0;title='Khách trả giá';closable=false;
       body='<div class="bigprofit"><small>Khách xin bớt</small><b class="neg">-'+pc+'%</b></div><p class="note" style="text-align:center">'+(h?DISHES[h.o.dish].n:'')+' giá '+fmt(pr)+'. Bớt thì khách vui, boa đều tay. Giữ giá thì được trọn tiền, nhưng có thể bị chê "keo kiệt" và mất sao.</p>';
       foot='<div class="stack" style="width:100%"><button class="b green wide" data-a="hagok">Bớt '+pc+'% (còn '+fmt(Math.round(pr*(1-(h?h.c.hag:0))/100)*100)+')</button><button class="b wide" data-a="hagno">Giữ giá '+fmt(pr)+'</button></div>';break}
-    case 'summary':title='Kết thúc ngày '+R.sum.day;body=summaryHTML();foot='<div class="stack" style="width:100%"><button class="b wide" data-a="gokho">📦 Nhập hàng cho ngày mai (giá thường)</button><button class="b green wide" data-a="next">Sang ngày '+S.day+'</button></div>';closable=false;break;
+    case 'summary':title='Kết thúc ngày '+R.sum.day;body=summaryHTML();foot='<div class="stack" style="width:100%"><button class="b wide" data-a="gokho">📦 Nhập hàng cho ngày mai (giá thường)</button><button class="b wide" data-a="gocas">🎲 Chiếu bạc đêm</button><button class="b green wide" data-a="next">Sang ngày '+S.day+'</button></div>';closable=false;break;
   }
   el.shTitle.textContent=title;el.shBody.innerHTML=body;el.shFoot.innerHTML=foot;
   $('#shClose').style.display=closable?'':'none';
@@ -2983,6 +3100,8 @@ const ACH=[
  {k:'a13',n:'Có của ăn của để',d:'Có 2.000.000đ trong két',t:2000000,f:()=>S.money,r:100000},
  {k:'a15',n:'Thợ sắm sửa',d:'Tổng cấp nâng cấp đạt 10',t:10,f:()=>Object.keys(UPS).reduce((a,k)=>a+(S.up[k]||0),0),r:60000},
  {k:'a16',n:'Quán đầy đủ tiện nghi',d:'Tổng cấp nâng cấp đạt 30',t:30,f:()=>Object.keys(UPS).reduce((a,k)=>a+(S.up[k]||0),0),r:250000},
+ {k:'a17',n:'Máu đỏ đen',d:'Thắng 10 ván chiếu bạc',t:10,f:()=>S.stats.casW||0,r:30000},
+ {k:'a18',n:'Ba con trùng',d:'Trúng cả ba xúc xắc bầu cua',t:1,f:()=>S.stats.casTrip||0,r:50000},
  {k:'a14',n:'Một tuần bền bỉ',d:'Mở quán đến ngày 7',t:7,f:()=>S.day,r:50000}
 ];
 function checkAch(){
@@ -3158,6 +3277,13 @@ document.addEventListener('click',e=>{
     case 'hagno':resolveHag(false);break;
     case 'gokho':openModal('kho');break;
     case 'goloc':openModal('loc');break;
+    case 'gocas':casOpen();break;
+    case 'casg':{const c=R.cas;if(c&&c.ph!=='roll'){c.g=a.dataset.g;c.bets={};c.ph='bet';c.last=null;c.d=[0,1,2];snd('click');renderModal()}break}
+    case 'caschip':{if(R.cas&&R.cas.ph==='bet'){R.cas.chip=+a.dataset.v;snd('click');renderModal()}break}
+    case 'casbet':casBet(a.dataset.k);break;
+    case 'casclr':{const c=R.cas;if(c&&c.ph!=='roll'){c.bets={};c.ph='bet';snd('untap');renderModal()}break}
+    case 'casagain':{const c=R.cas;if(!c||c.ph==='roll'||!c.last)break;c.ph='bet';c.bets=Object.assign({},c.last);const t=casTot();if(t>Math.min(casCap(),S.money)){c.bets={};toast('Không đủ tiền cược lại như cũ, chọn lại nhé','bad')}renderModal();break}
+    case 'casroll':casRoll();break;
     case 'locpick':{const id=a.dataset.id;if(R.phase!=='prep'||!S.locOwn[id]&&id!=='quan')break;S.loc=id;snd('coin');save();refreshAll();break}
     case 'locbuy':{const id=a.dataset.id,L=LOC[id];if(S.lv<L.lv||S.locOwn[id])break;if(!spend(L.cost))break;S.locOwn[id]=1;S.loc=id;ev('up');snd('lvl');toast('Đã mở điểm bán: '+L.n,'good');save();refreshAll();bumpMoney();break}
     case 'mgstart':mgStart(a.dataset.i);break;

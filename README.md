@@ -95,3 +95,4 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Sửa lỗi giá NaN ở nguyên liệu mới; trứng cút vào Xôi mặn; múc xôi đổi thành chạm nồi 3 lần.
 - Nước tương 3 mức: Ít / Nhiều / bỏ. Thêm 7 nâng cấp (biển hiệu, ghế đệm, bảng giá, nụ cười, bếp than, sổ đi chợ, kệ kho) mở dần theo cấp quán.
 - Điểm bán: Cổng trường (cấp 5), Chợ sáng (cấp 7), Bến xe (cấp 9). Mỗi ngày chọn một nơi, có sự kiện riêng, danh tiếng riêng, tiền xe 30.000đ.
+- Chiếu bạc: bầu cua tôm cá và tài xỉu (nút 🎲 ở thẻ chuẩn bị và cuối ngày), tối đa 12 ván/ngày, cược tối đa nửa số tiền đang có
