@@ -169,7 +169,7 @@ svg{display:block}
 
 /* ---------- Thanh điều hướng ---------- */
 .dock{flex:none;background:var(--night);padding-top:6px;padding-bottom:6px;position:relative;z-index:4}
-.dock .in{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dock .in{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.dock button{min-width:0;white-space:nowrap}
 .dock button{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 0 3px;border-radius:12px;background:rgba(255,255,255,.08);color:#f6e6cc;font:700 11px/1.2 var(--font-d)}
 .dock button i{font-style:normal;font-size:20px;line-height:1.1}
 .dock button:active{background:rgba(255,255,255,.18)}
@@ -707,6 +707,7 @@ svg{display:block}
     <button data-m="shop"><i>💼</i>Đầu tư</button>
     <button data-m="quest"><i>📋</i>Nhiệm vụ<b class="badge" id="qBadge" data-n="0"></b></button>
     <button data-m="menu"><i>📖</i>Thực đơn</button>
+    <button data-m="cas"><i>🎲</i>Chiếu bạc</button>
   </div></nav>
 </div>
 
@@ -2569,7 +2570,7 @@ function renderPrep(){
   else if(low.length)warns.push('Sắp hết: '+low.slice(0,4).map(i=>ING[i].n).join(', ')+(low.length>4?'…':''));
   if(e1.length)warns.push('Sắp hỏng: '+e1.slice(0,3).map(x=>x.q+' '+ING[x.i].n.toLowerCase()).join(', ')+(e1.length>3?'…':''));
   const f=curFc();
-  p.innerHTML='<div class="prepcard"><button class="dicecorner" data-a="gocas" aria-label="Chiếu bạc">🎲</button><h3>Ngày '+S.day+'</h3>'+
+  p.innerHTML='<div class="prepcard"><h3>Ngày '+S.day+'</h3>'+
     '<p class="sub">'+(lastP!==null?'Hôm qua lãi <b class="'+(lastP>=0?'pos':'neg')+'">'+fmt(lastP)+'</b>':'Chào mừng đến quán Bà Tuyền')+' · dự kiến <b>'+f.arr.lo+'–'+f.arr.hi+'</b> khách</p>'+
     (S.event?'<p class="ev">'+EVENTS[S.event].e+' <b>'+EVENTS[S.event].n+'</b>: '+EVENTS[S.event].d+'</p>':'')+
     (warns.length?'<ul class="warns">'+warns.map(w=>'<li>'+w+'</li>').join('')+'</ul>':'<p class="okp">Kho đủ hàng, sẵn sàng bán</p>')+
@@ -3468,7 +3469,7 @@ $('#plate').addEventListener('click',e=>{
 $('#btnServe').addEventListener('click',()=>serveFromTray(R.stall,null));
 $('#btnClear').addEventListener('click',()=>{if(R.skill)return;if(R.trays[R.stall].length){R.trays[R.stall]=[];snd('untap');refreshGrid()}});
 $$('.tab').forEach(t=>t.addEventListener('click',()=>{if(R.stall!==t.dataset.st){snd('click');setStall(t.dataset.st)}}));
-$$('.dock [data-m]').forEach(b=>b.addEventListener('click',()=>{snd('click');openModal(b.dataset.m)}));
+$$('.dock [data-m]').forEach(b=>b.addEventListener('click',()=>{snd('click');if(b.dataset.m==='cas')casOpen();else openModal(b.dataset.m)}));
 $('#btnPause').addEventListener('click',()=>openModal('pause'));
 $('#shClose').addEventListener('click',closeModal);
 el.ov.addEventListener('click',e=>{if(e.target===el.ov&&R.modal!=='tut'&&R.modal!=='summary')closeModal()});
