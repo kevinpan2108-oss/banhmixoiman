@@ -97,3 +97,4 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Điểm bán: Cổng trường (cấp 5), Chợ sáng (cấp 7), Bến xe (cấp 9). Mỗi ngày chọn một nơi, có sự kiện riêng, danh tiếng riêng, tiền xe 30.000đ.
 - Chiếu bạc: bầu cua tôm cá và tài xỉu (nút 🎲 ở thẻ chuẩn bị và cuối ngày), tối đa 12 ván/ngày, cược tối đa nửa số tiền đang có
 - Chiếu bạc nâng cấp: chén úp lắc rồi nhấc, xúc xắc phát sáng, xu rơi, chồng chip trên ô cược; bỏ giới hạn số ván
+- Bầu cua: vẽ lại 6 biểu tượng bằng SVG (quả bầu hồ lô thay cho quả bí)
