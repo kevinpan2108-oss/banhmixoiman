@@ -93,3 +93,4 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Bánh mì: cắt bánh trước khi bỏ nhân; xôi: múc xôi trước. Mỡ hành và xịt nước tương (ít/nhiều/không) theo khách dặn, đúng ý được thưởng, sai ý bị trừ tiền và sao.
 - Khách dặn mỡ hành/nước tương ảnh hưởng việc nhận món; thêm Trứng cút, Chả lụa, Thịt kho, Muối mè và 3 món xôi (lạc muối mè, thịt kho, thập cẩm); múc xôi là giữ-thả xúc 2 muỗng; hiệu ứng cắt bánh và múc xôi mới.
 - Sửa lỗi giá NaN ở nguyên liệu mới; trứng cút vào Xôi mặn; múc xôi đổi thành chạm nồi 3 lần.
+- Nước tương 3 mức: Ít / Nhiều / bỏ. Thêm 7 nâng cấp (biển hiệu, ghế đệm, bảng giá, nụ cười, bếp than, sổ đi chợ, kệ kho) mở dần theo cấp quán.
