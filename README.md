@@ -91,3 +91,4 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Công cụ nâng cấp (dao bén, nồi hấp lớn, chổi và bình rót), bảng Tay nghề, 14 thành tựu, quán đổi diện mạo theo cấp.
 - Làm bánh mì: tách bánh + quét mỡ hành trước, rồi mới bỏ nhân; Nước tương là nguyên liệu riêng.
 - Bánh mì: cắt bánh trước khi bỏ nhân; xôi: múc xôi trước. Mỡ hành và xịt nước tương (ít/nhiều/không) theo khách dặn, đúng ý được thưởng, sai ý bị trừ tiền và sao.
+- Khách dặn mỡ hành/nước tương ảnh hưởng việc nhận món; thêm Trứng cút, Chả lụa, Thịt kho, Muối mè và 3 món xôi (lạc muối mè, thịt kho, thập cẩm); múc xôi là giữ-thả xúc 2 muỗng; hiệu ứng cắt bánh và múc xôi mới.
