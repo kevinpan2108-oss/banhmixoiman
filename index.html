@@ -671,6 +671,9 @@ svg{display:block}
 @media (max-height:700px){.signrow{display:flex;position:absolute;left:0;right:0;top:2px;z-index:3;padding:0;pointer-events:none}.sign{padding:0 12px;border-width:2px;border-radius:9px;transform:none;animation:none;box-shadow:0 2px 0 rgba(0,0,0,.25)}.sign b{font-size:12px;line-height:1.35;letter-spacing:.3px}.sign small{display:none}}
 @media (max-width:340px){.prepcard .two.three .b{font-size:11px;padding-left:2px;padding-right:2px;gap:2px}}
 @media (max-height:600px){.prepcard{padding:8px 12px 10px}.prepcard h3{font-size:18px}.prepcard p{margin:3px 0 0;font-size:12px}.prepcard .two{margin-top:7px}.prepcard .two .b{min-height:34px}.btn.open{height:42px;margin-top:7px}.prepcard .warns{margin:5px 0 0;padding:4px 8px}.prepcard .okp{margin:5px 0 0}}
+.prepcard .two.four{display:grid;grid-template-columns:1fr 1fr;gap:6px}.prepcard .two.four .b{min-height:36px;font-size:13px;padding-left:4px;padding-right:4px;min-width:0}
+@media (max-height:700px){.prep{padding:4px 16px}.prepcard{padding:8px 12px 10px}.prepcard .two{margin-top:7px}.prepcard .two.four .b{min-height:32px}.prepcard .sub{margin-top:2px}.btn.open{height:42px;margin-top:7px}}
+@media (max-height:600px){.prepcard .two.four{gap:4px}.prepcard .two.four .b{min-height:30px;font-size:12px}.prepcard h3{font-size:17px}.prepcard p{font-size:11.5px;margin-top:2px}.prepcard .warns{margin:3px 0 0;padding:3px 8px}.prepcard .two{margin-top:5px}.btn.open{height:40px;margin-top:5px}.prepcard{padding:6px 12px 8px}}
 @media (prefers-reduced-motion:reduce){
   .amb,.conf{display:none}
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -1169,6 +1172,7 @@ function freshState(){
     life:{served:0,earned:0,days:0},debt:0,settings:{sound:true,hints:true,music:false},reviews:[],rvDist:[0,0,0,0,0],rvId:0,rvRep:0,carePend:0,mkLoy:{},mkMood:{},mkPraise:{},seenTut:false,coachDone:false};
   Object.keys(ING).forEach(i=>{s.stock[i]=0;s.avg[i]=ING[i].c;s.market[i]=1;s.walk[i]=1;s.dem[i]=0;s.mprev[i]=1;s.mhist[i]=[1];s.lots[i]=[]});
   START_DISHES.forEach(d=>{s.owned[d]=1;DISHES[d].ing.forEach(i=>s.stock[i]=8)});
+  ['mobm','nuoctuong'].forEach(i=>s.stock[i]=8);s.starterEx=1;
   Object.keys(ING).forEach(i=>{if(s.stock[i]>0)s.lots[i]=[{q:s.stock[i],c:ING[i].c,d:1,e:1+shelfFor(i,0)}]});
   return s;
 }
@@ -2602,18 +2606,23 @@ function renderPrep(){
   if(e1.length)warns.push('Sắp hỏng: '+e1.slice(0,3).map(x=>x.q+' '+ING[x.i].n.toLowerCase()).join(', ')+(e1.length>3?'…':''));
   const f=curFc();
   p.innerHTML='<div class="prepcard"><h3>Ngày '+S.day+'</h3>'+
-    '<p class="sub">'+(lastP!==null?'Hôm qua lãi <b class="'+(lastP>=0?'pos':'neg')+'">'+fmt(lastP)+'</b>':'Chào mừng đến quán Bà Tuyền')+' · dự kiến <b>'+f.arr.lo+'–'+f.arr.hi+'</b> khách</p>'+
+    '<p class="sub">'+(lastP!==null?'Hôm qua lãi <b class="'+(lastP>=0?'pos':'neg')+'">'+fmt(lastP)+'</b>':'Chào mừng bạn')+' · dự kiến <b>'+f.arr.lo+'–'+f.arr.hi+'</b> khách</p>'+
     (S.event?'<p class="ev">'+EVENTS[S.event].e+' <b>'+EVENTS[S.event].n+'</b>: '+EVENTS[S.event].d+'</p>':'')+
     (warns.length?'<ul class="warns">'+warns.map(w=>'<li>'+w+'</li>').join('')+'</ul>':'<p class="okp">Kho đủ hàng, sẵn sàng bán</p>')+
-    '<div class="two'+(S.lv>=LOC.truong.lv?' three':'')+'"><button class="b" data-a="gokho">📦 Nhập hàng</button><button class="b" data-a="gofc">📊 Dự báo</button>'+(S.lv>=LOC.truong.lv?'<button class="b locbtn" data-a="goloc">'+(locEvent()?locEvent().e:'📍')+' '+LOC[S.loc].n.replace('Quán ','')+'</button>':'')+'</div>'+
+    '<div class="two '+(S.lv>=LOC.truong.lv?'four':'three')+'"><button class="b" data-a="gokho">📦 Nhập hàng</button><button class="b" data-a="gofc">📊 Dự báo</button>'+(S.lv>=LOC.truong.lv?'<button class="b locbtn" data-a="goloc">'+(locEvent()?locEvent().e:'📍')+' '+LOC[S.loc].n.replace('Quán ','')+'</button>':'')+'<button class="b" data-a="gomgm">🎮 Mini game</button></div>'+
     '<button class="btn open" data-a="open">MỞ CỬA</button></div>';
 }
 function renderEvent(){
   const b=$('#evb');
   if(S.event&&EVENTS[S.event]){b.hidden=false;b.textContent=EVENTS[S.event].e+' '+EVENTS[S.event].n}else b.hidden=true;
 }
+function starterExtras(){
+  if(S.starterEx)return;S.starterEx=1;
+  if(S.day>1)return;
+  ['mobm','nuoctuong'].forEach(i=>{if(!(S.stock[i]>0)&&(!S.lots[i]||!S.lots[i].length))addLot(i,8,ING[i].c)});
+}
 function refreshAll(){
-  ensureIngKeys();
+  ensureIngKeys();starterExtras();
   renderEvent();refreshSlots();renderDecor();updHUD();buildGrid();renderPrep();updTabs();
   $('#app').classList.toggle('nohint',!S.settings.hints);
   tierUpdate();checkAch();
@@ -2783,6 +2792,7 @@ function renderModal(){
     case 'tut':title=S.seenTut?'Cách chơi':'Chào mừng bạn!';body=S.seenTut?tutHTML():tutIntroHTML();foot=S.seenTut?'<button class="b green wide" data-a="tutok">Bắt đầu bán hàng</button>':'<div class="stack" style="width:100%"><button class="b green wide" data-a="tutok">Làm thử ngay (1 phút)</button><button class="b wide poor" data-a="tutskip">Bỏ qua, tự chơi</button></div>';closable=false;break;
     case 'mg':title=R.mg&&R.mg.t==='xoi'?'Nấu xôi':'Chọn bánh mì';body=mgHTML();foot=mgFoot();break;
     case 'loc':{title='Chọn điểm bán';body=locHTML();break}
+    case 'mgm':title='Mini game trước giờ mở cửa';body=mgmHTML();foot='<button class="b wide" data-a="close">Xong, quay lại</button>';break;
     case 'cas':title='Chiếu bạc';body=casHTML();foot='<button class="b wide" data-a="close"'+(R.cas&&R.cas.ph==='roll'?' disabled':'')+'>Xong, quay lại</button>';closable=!(R.cas&&R.cas.ph==='roll');break;
     case 'reviews':title='Đánh giá của khách';body=rvModalHTML();foot='<button class="b wide" data-a="close">Đóng</button>';break;
     case 'hag':{const h=R.hagP;const pr=h?priceOf(h.o.dish):0,pc=h?Math.round(h.c.hag*100):0;title='Khách trả giá';closable=false;
@@ -2995,7 +3005,17 @@ function mgFinish(){
 }
 function mgClose(){
   if(R.mg&&R.mg.ph==='play'){mgFinish();return}
+  if(R.mgFrom==='mgm'){R.mg=null;openModal('mgm');refreshAll();return}
   R.mg=null;R.khoTab='mk';openModal('kho');refreshAll();
+}
+
+function mgmHTML(){
+  const cap=capacity();
+  let h='<p class="note">Chơi trước khi mở cửa nếu muốn, không bắt buộc. Chơi tốt thì mua được hàng ngon hơn, rẻ hơn. Còn <b>'+mgTries()+'/'+mgMax()+'</b> lượt hôm nay.</p>';
+  const ids=['banh'].concat(['xoitrang','dauxanh','xoigac'].filter(i=>visibleAll().includes(i)));
+  h+=ids.map(i=>{const pu=withFee(buyPrice(i)),full=S.stock[i]>=cap,poor=S.money<pu;
+    return '<div class="row"><div class="tile">'+ico(i)+'</div><div class="rb"><div class="rt">'+MG_ING[i].replace(/^\S+\s/,'')+'</div><div class="rs">'+ING[i].n+' · giá '+fmt(pu)+' · kho '+S.stock[i]+'/'+cap+(full?' (đầy)':poor?' (không đủ tiền)':'')+'</div></div><button class="b gold" data-a="mgstart" data-i="'+i+'"'+(full||poor||mgTries()<=0?' disabled':'')+'>Chơi</button></div>'}).join('');
+  return h;
 }
 function mgHTML(){
   const g=R.mg;if(!g)return '';
@@ -3017,7 +3037,7 @@ function mgHTML(){
 }
 function mgFoot(){
   const g=R.mg;if(!g)return '';
-  if(g.ph==='done')return '<div class="stack" style="width:100%"><button class="b green wide" data-a="mgback">Về kho</button></div>';
+  if(g.ph==='done')return '<div class="stack" style="width:100%"><button class="b green wide" data-a="mgback">'+(R.mgFrom==='mgm'?'Quay lại':'Về kho')+'</button></div>';
   return '<button class="b wide" data-a="mgdone">'+(g.t==='ban'?'Chốt mua':'Xong, lấy xôi')+'</button>';
 }
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#mgHold')&&R.mg&&R.mg.t==='xoi'){R.mg.hold=true;e.preventDefault()}});
@@ -3389,7 +3409,8 @@ document.addEventListener('click',e=>{
     case 'casroll':casRoll();break;
     case 'locpick':{const id=a.dataset.id;if(R.phase!=='prep'||!S.locOwn[id]&&id!=='quan')break;S.loc=id;snd('coin');save();refreshAll();break}
     case 'locbuy':{const id=a.dataset.id,L=LOC[id];if(S.lv<L.lv||S.locOwn[id])break;if(!spend(L.cost))break;S.locOwn[id]=1;S.loc=id;ev('up');snd('lvl');toast('Đã mở điểm bán: '+L.n,'good');save();refreshAll();bumpMoney();break}
-    case 'mgstart':mgStart(a.dataset.i);break;
+    case 'gomgm':openModal('mgm');break;
+    case 'mgstart':R.mgFrom=R.modal==='mgm'?'mgm':'kho';mgStart(a.dataset.i);break;
     case 'mgpick':mgPick(+a.dataset.k);break;
     case 'mgdone':mgFinish();break;
     case 'mgback':mgClose();break;

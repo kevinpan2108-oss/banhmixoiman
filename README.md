@@ -100,3 +100,4 @@ Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages cho repo này
 - Bầu cua: vẽ lại 6 biểu tượng bằng SVG (quả bầu hồ lô thay cho quả bí)
 - Chiếu bạc thành tab riêng trên thanh dưới (cạnh Kho, Đầu tư, Nhiệm vụ, Thực đơn)
 - Thiết kế lại màn hình chính: thanh trên phẳng gọn, thanh giờ mảnh, tab và thanh dưới sạch hơn, bảng chuẩn bị gọn hơn trên máy nhỏ
+- Nút 🎮 Mini game ngay ở màn chuẩn bị (chọn chơi hoặc bỏ qua); ngày đầu có sẵn nước tương và mỡ hành
